@@ -477,32 +477,6 @@
    "pModel": 0.48
   },
   {
-   "league": "NBA",
-   "snapshotDate": "2026-11-28",
-   "pid": "4592829",
-   "name": "Quenton Jackson",
-   "team": "IND",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    14,
-    19
-   ],
-   "gameDate": "2026-11-28",
-   "opp": "CHI",
-   "pModel": 0.691
-  },
-  {
    "league": "NFL",
    "snapshotDate": "2026-11-28",
    "pid": "4887558",
@@ -15244,6 +15218,34 @@
     "gameDate": "2026-11-28",
     "opp": "OKC",
     "pModel": 0.735,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-11-28",
+    "pid": "4592829",
+    "name": "Quenton Jackson",
+    "team": "IND",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     14,
+     19
+    ],
+    "gameDate": "2026-11-28",
+    "opp": "CHI",
+    "pModel": 0.691,
     "value": null,
     "result": "DNP"
    }
