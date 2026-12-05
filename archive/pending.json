@@ -16,7 +16,8 @@
   "2026-12-01",
   "2026-12-02",
   "2026-12-03",
-  "2026-12-04"
+  "2026-12-04",
+  "2026-12-05"
  ],
  "pending": [
   {
@@ -2769,656 +2770,6 @@
    "pModel": 0.539
   },
   {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5211175",
-   "name": "Zaccharie Risacher",
-   "team": "DAL",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    17,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.709
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4278594",
-   "name": "Naji Marshall",
-   "team": "DAL",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Under",
-   "line": 2.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    15,
-    18
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.721
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4431678",
-   "name": "Tyrese Maxey",
-   "team": "PHI",
-   "key": "blocks",
-   "stat": "Blocks",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.645
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5037871",
-   "name": "Dylan Harper",
-   "team": "SA",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 4.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    11,
-    18
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "DAL",
-   "pModel": 0.545
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4066259",
-   "name": "De'Aaron Fox",
-   "team": "SA",
-   "key": "blocks",
-   "stat": "Blocks",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    12,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "DAL",
-   "pModel": 0.527
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5041939",
-   "name": "Cooper Flagg",
-   "team": "DAL",
-   "key": "blocks",
-   "stat": "Blocks",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    2,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    16,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.688
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4397183",
-   "name": "Aaron Wiggins",
-   "team": "ATL",
-   "key": "totalRebounds",
-   "stat": "Rebounds",
-   "dir": "Over",
-   "line": 2.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.664
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4395630",
-   "name": "Devin Vassell",
-   "team": "SA",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 2.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "DAL",
-   "pModel": 0.64
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "3059318",
-   "name": "Joel Embiid",
-   "team": "PHI",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    12,
-    16
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.706
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4278594",
-   "name": "Naji Marshall",
-   "team": "DAL",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    13,
-    18
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.717
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "6442",
-   "name": "Kyrie Irving",
-   "team": "DAL",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 5.5,
-   "l5": [
-    2,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    12,
-    17
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.675
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4278039",
-   "name": "Nickeil Alexander-Walker",
-   "team": "ATL",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 3.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.66
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4395630",
-   "name": "Devin Vassell",
-   "team": "SA",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 3.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "DAL",
-   "pModel": 0.582
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4431680",
-   "name": "Onyeka Okongwu",
-   "team": "ATL",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.691
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4431680",
-   "name": "Onyeka Okongwu",
-   "team": "ATL",
-   "key": "blocks",
-   "stat": "Blocks",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.66
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4869342",
-   "name": "Dyson Daniels",
-   "team": "ATL",
-   "key": "combo",
-   "stat": "Pts+Reb+Ast",
-   "dir": "Over",
-   "line": 23.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    12,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.563
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4701230",
-   "name": "Jalen Johnson",
-   "team": "ATL",
-   "key": "combo",
-   "stat": "Pts+Reb+Ast",
-   "dir": "Over",
-   "line": 37.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    10,
-    18
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.467
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "1966",
-   "name": "LeBron James",
-   "team": "PHI",
-   "key": "combo",
-   "stat": "Pts+Reb+Ast",
-   "dir": "Over",
-   "line": 31.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    9,
-    17
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.55
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5124612",
-   "name": "VJ Edgecombe",
-   "team": "PHI",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Over",
-   "line": 1.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    10,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.526
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "1966",
-   "name": "LeBron James",
-   "team": "PHI",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Over",
-   "line": 18.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    8,
-    17
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.532
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5124612",
-   "name": "VJ Edgecombe",
-   "team": "PHI",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 5.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    8,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.378
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5211175",
-   "name": "Zaccharie Risacher",
-   "team": "DAL",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SA",
-   "pModel": 0.655
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "4431678",
-   "name": "Tyrese Maxey",
-   "team": "PHI",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Over",
-   "line": 23.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.602
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "5149077",
-   "name": "Kingston Flemings",
-   "team": "ATL",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 3.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    11,
-    17
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "PHI",
-   "pModel": 0.591
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-04",
-   "pid": "1966",
-   "name": "LeBron James",
-   "team": "PHI",
-   "key": "totalRebounds",
-   "stat": "Rebounds",
-   "dir": "Over",
-   "line": 6.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    11,
-    17
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ATL",
-   "pModel": 0.59
-  },
-  {
    "league": "NFL",
    "snapshotDate": "2026-12-04",
    "pid": "4702555",
@@ -3915,604 +3266,6 @@
   {
    "league": "NHL",
    "snapshotDate": "2026-12-04",
-   "pid": "3899979",
-   "name": "Brock Boeser",
-   "team": "VAN",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "BUF",
-   "pModel": 0.695
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5080145",
-   "name": "Cutter Gauthier",
-   "team": "ANA",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SEA",
-   "pModel": 0.579
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4565223",
-   "name": "Kaapo Kakko",
-   "team": "SEA",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ANA",
-   "pModel": 0.599
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5291933",
-   "name": "Matthew Schaefer",
-   "team": "NYI",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SJ",
-   "pModel": 0.597
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5291952",
-   "name": "Victor Eklund",
-   "team": "NYI",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    13,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SJ",
-   "pModel": 0.636
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4565244",
-   "name": "Simon Holmstrom",
-   "team": "NYI",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    16,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SJ",
-   "pModel": 0.718
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4781556",
-   "name": "Owen Power",
-   "team": "BUF",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.579
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5149155",
-   "name": "Will Smith",
-   "team": "SJ",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "NYI",
-   "pModel": 0.67
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5080145",
-   "name": "Cutter Gauthier",
-   "team": "ANA",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SEA",
-   "pModel": 0.633
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5831",
-   "name": "Mikael Granlund",
-   "team": "ANA",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SEA",
-   "pModel": 0.659
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5291933",
-   "name": "Matthew Schaefer",
-   "team": "NYI",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    13,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SJ",
-   "pModel": 0.524
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4565229",
-   "name": "Philip Broberg",
-   "team": "STL",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    13,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "CHI",
-   "pModel": 0.583
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "3899979",
-   "name": "Brock Boeser",
-   "team": "VAN",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    16,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "BUF",
-   "pModel": 0.718
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4294163",
-   "name": "Rasmus Dahlin",
-   "team": "BUF",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 1.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    16,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.726
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5206628",
-   "name": "Macklin Celebrini",
-   "team": "SJ",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    11,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "NYI",
-   "pModel": 0.547
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4294163",
-   "name": "Rasmus Dahlin",
-   "team": "BUF",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    10,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.567
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5216858",
-   "name": "Beckett Sennecke",
-   "team": "ANA",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    9,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SEA",
-   "pModel": 0.56
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5149186",
-   "name": "Zach Benson",
-   "team": "BUF",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.744
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5080145",
-   "name": "Cutter Gauthier",
-   "team": "ANA",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    13,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "SEA",
-   "pModel": 0.662
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4697389",
-   "name": "Jack Quinn",
-   "team": "BUF",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    13,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.63
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4233868",
-   "name": "Conor Timmins",
-   "team": "BUF",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    8,
-    13
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "VAN",
-   "pModel": 0.547
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "4755729",
-   "name": "Ben Meyers",
-   "team": "SEA",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    12,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "ANA",
-   "pModel": 0.597
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
-   "pid": "5206628",
-   "name": "Macklin Celebrini",
-   "team": "SJ",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 3.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    12,
-    20
-   ],
-   "gameDate": "2026-12-04",
-   "opp": "NYI",
-   "pModel": 0.589
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-04",
    "pid": "4565234",
    "name": "Spencer Knight",
    "team": "CHI",
@@ -4561,6 +3314,1800 @@
    "gameDate": "2026-12-04",
    "opp": "NYI",
    "pModel": 0.464
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4251",
+   "name": "Paul George",
+   "team": "BOS",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    14,
+    18
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DET",
+   "pModel": 0.633
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4278562",
+   "name": "Paul Reed",
+   "team": "DET",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.604
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3078576",
+   "name": "Derrick White",
+   "team": "BOS",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DET",
+   "pModel": 0.673
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4279888",
+   "name": "Ja Morant",
+   "team": "POR",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Under",
+   "line": 16.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    5,
+    7
+   ],
+   "l20": [
+    5,
+    7
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.462
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3078576",
+   "name": "Derrick White",
+   "team": "BOS",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DET",
+   "pModel": 0.681
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3908845",
+   "name": "John Collins",
+   "team": "DET",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.692
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4065648",
+   "name": "Jayson Tatum",
+   "team": "BOS",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DET",
+   "pModel": 0.66
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3157465",
+   "name": "Duncan Robinson",
+   "team": "DET",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    11,
+    14
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.625
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4683021",
+   "name": "Deni Avdija",
+   "team": "POR",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.659
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4600663",
+   "name": "Zach Edey",
+   "team": "MEM",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Under",
+   "line": 9.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    17
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "POR",
+   "pModel": 0.47
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4431736",
+   "name": "Toumani Camara",
+   "team": "POR",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.644
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4065733",
+   "name": "Ty Jerome",
+   "team": "MEM",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    18
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "POR",
+   "pModel": 0.587
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3908845",
+   "name": "John Collins",
+   "team": "DET",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Under",
+   "line": 13.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.607
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4066372",
+   "name": "Kevin Huerter",
+   "team": "DET",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.556
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4278562",
+   "name": "Paul Reed",
+   "team": "DET",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.579
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "5107199",
+   "name": "Daniss Jenkins",
+   "team": "DET",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Over",
+   "line": 3.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.559
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4683021",
+   "name": "Deni Avdija",
+   "team": "POR",
+   "key": "combo",
+   "stat": "Pts+Reb+Ast",
+   "dir": "Over",
+   "line": 38.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    11,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.558
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4683021",
+   "name": "Deni Avdija",
+   "team": "POR",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 25.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    9,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.489
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4600663",
+   "name": "Zach Edey",
+   "team": "MEM",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    12,
+    17
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "POR",
+   "pModel": 0.719
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4066372",
+   "name": "Kevin Huerter",
+   "team": "DET",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.568
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4065733",
+   "name": "Ty Jerome",
+   "team": "MEM",
+   "key": "combo",
+   "stat": "Pts+Reb+Ast",
+   "dir": "Over",
+   "line": 27.5,
+   "l5": [
+    1,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    12,
+    18
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "POR",
+   "pModel": 0.516
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4683021",
+   "name": "Deni Avdija",
+   "team": "POR",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 5.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MEM",
+   "pModel": 0.609
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4278562",
+   "name": "Paul Reed",
+   "team": "DET",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Over",
+   "line": 6.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.518
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "4600663",
+   "name": "Zach Edey",
+   "team": "MEM",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    10,
+    17
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "POR",
+   "pModel": 0.61
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-05",
+   "pid": "3157465",
+   "name": "Duncan Robinson",
+   "team": "DET",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    8,
+    14
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.551
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4379399",
+   "name": "James Cook III",
+   "team": "BUF",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    10,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "NE",
+   "pModel": 0.747
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4702555",
+   "name": "Jonah Coleman",
+   "team": "DEN",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    5,
+    6
+   ],
+   "l20": [
+    5,
+    6
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "MIA",
+   "pModel": 0.636
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4702555",
+   "name": "Jonah Coleman",
+   "team": "DEN",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Under",
+   "line": 4.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    5,
+    6
+   ],
+   "l20": [
+    5,
+    6
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "MIA",
+   "pModel": 0.6
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4361579",
+   "name": "Javonte Williams",
+   "team": "DAL",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    10,
+    12
+   ],
+   "gameDate": "2026-12-07",
+   "opp": "SEA",
+   "pModel": 0.777
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3117251",
+   "name": "Christian McCaffrey",
+   "team": "SF",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    9,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "NYG",
+   "pModel": 0.774
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4430878",
+   "name": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    9,
+    11
+   ],
+   "gameDate": "2026-12-07",
+   "opp": "DAL",
+   "pModel": 0.732
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4431611",
+   "name": "Caleb Williams",
+   "team": "CHI",
+   "key": "rushingYards",
+   "stat": "Rush Yds",
+   "dir": "Under",
+   "line": 21.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    6,
+    8
+   ],
+   "l20": [
+    6,
+    8
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "JAX",
+   "pModel": 0.561
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "14880",
+   "name": "Kirk Cousins",
+   "team": "MIN",
+   "key": "passingYards",
+   "stat": "Pass Yds",
+   "dir": "Under",
+   "line": 255.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    9,
+    12
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "CAR",
+   "pModel": 0.642
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4430807",
+   "name": "Bijan Robinson",
+   "team": "ATL",
+   "key": "rushingYards",
+   "stat": "Rush Yds",
+   "dir": "Under",
+   "line": 101.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "DET",
+   "pModel": 0.645
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4427095",
+   "name": "DeMario Douglas",
+   "team": "NE",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "BUF",
+   "pModel": 0.653
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4426388",
+   "name": "Jameson Williams",
+   "team": "DET",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 3.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "ATL",
+   "pModel": 0.647
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4569173",
+   "name": "Rhamondre Stevenson",
+   "team": "NE",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 2.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "BUF",
+   "pModel": 0.566
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4036378",
+   "name": "Jordan Love",
+   "team": "GB",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "NO",
+   "pModel": 0.626
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4431611",
+   "name": "Caleb Williams",
+   "team": "CHI",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    5,
+    8
+   ],
+   "l20": [
+    5,
+    8
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "JAX",
+   "pModel": 0.614
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4887558",
+   "name": "Emanuel Wilson",
+   "team": "SEA",
+   "key": "rushingYards",
+   "stat": "Rush Yds",
+   "dir": "Over",
+   "line": 50.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    5,
+    8
+   ],
+   "l20": [
+    5,
+    8
+   ],
+   "gameDate": "2026-12-07",
+   "opp": "DAL",
+   "pModel": 0.434
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4431611",
+   "name": "Caleb Williams",
+   "team": "CHI",
+   "key": "passingYards",
+   "stat": "Pass Yds",
+   "dir": "Over",
+   "line": 259.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    5,
+    8
+   ],
+   "l20": [
+    5,
+    8
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "JAX",
+   "pModel": 0.461
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "14880",
+   "name": "Kirk Cousins",
+   "team": "MIN",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    8,
+    12
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "CAR",
+   "pModel": 0.536
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4596448",
+   "name": "Bucky Irving",
+   "team": "TB",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    7,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "LAC",
+   "pModel": 0.59
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4374302",
+   "name": "Amon-Ra St. Brown",
+   "team": "DET",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 6.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    7,
+    11
+   ],
+   "gameDate": "2026-12-06",
+   "opp": "ATL",
+   "pModel": 0.624
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4565236",
+   "name": "Cole Caufield",
+   "team": "MTL",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    10,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "FLA",
+   "pModel": 0.656
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3114736",
+   "name": "William Nylander",
+   "team": "TOR",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    10,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "CAR",
+   "pModel": 0.665
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "5103645",
+   "name": "Jackson Blake",
+   "team": "CAR",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    17,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "TOR",
+   "pModel": 0.754
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3114802",
+   "name": "Adrian Kempe",
+   "team": "LA",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    17,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "UTA",
+   "pModel": 0.683
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4874730",
+   "name": "Matt Coronato",
+   "team": "CGY",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    17,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "WSH",
+   "pModel": 0.655
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "5080159",
+   "name": "Jonathan Lekkerimaki",
+   "team": "VAN",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DAL",
+   "pModel": 0.66
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3120307",
+   "name": "Viktor Arvidsson",
+   "team": "DET",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "BOS",
+   "pModel": 0.681
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4233594",
+   "name": "Nick Suzuki",
+   "team": "MTL",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "FLA",
+   "pModel": 0.618
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "5149211",
+   "name": "Easton Cowan",
+   "team": "TOR",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "CAR",
+   "pModel": 0.672
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4024833",
+   "name": "Pierre-Luc Dubois",
+   "team": "WSH",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "CGY",
+   "pModel": 0.628
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3904183",
+   "name": "Roope Hintz",
+   "team": "DAL",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "VAN",
+   "pModel": 0.646
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4565230",
+   "name": "Trevor Zegras",
+   "team": "PHI",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MIN",
+   "pModel": 0.651
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3899979",
+   "name": "Brock Boeser",
+   "team": "VAN",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DAL",
+   "pModel": 0.697
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4874899",
+   "name": "Logan Stankoven",
+   "team": "CAR",
+   "key": "goals",
+   "stat": "Goals",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "TOR",
+   "pModel": 0.612
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "5149170",
+   "name": "Matvei Michkov",
+   "team": "PHI",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MIN",
+   "pModel": 0.674
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4781553",
+   "name": "Kent Johnson",
+   "team": "CBJ",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "NSH",
+   "pModel": 0.628
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4233555",
+   "name": "Nico Hischier",
+   "team": "NJ",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "PIT",
+   "pModel": 0.61
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4270247",
+   "name": "Michael Eyssimont",
+   "team": "BOS",
+   "key": "shotsTotal",
+   "stat": "Shots",
+   "dir": "Over",
+   "line": 2.5,
+   "l5": [
+    3,
+    4
+   ],
+   "l10": [
+    3,
+    4
+   ],
+   "l20": [
+    3,
+    4
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "DET",
+   "pModel": 0.438
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3151096",
+   "name": "Victor Olofsson",
+   "team": "VGK",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    17
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "WPG",
+   "pModel": 0.66
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4024123",
+   "name": "Auston Matthews",
+   "team": "TOR",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "CAR",
+   "pModel": 0.647
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "2968772",
+   "name": "Filip Forsberg",
+   "team": "NSH",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "CBJ",
+   "pModel": 0.696
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4319858",
+   "name": "Brady Tkachuk",
+   "team": "FLA",
+   "key": "shotsTotal",
+   "stat": "Shots",
+   "dir": "Over",
+   "line": 2.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "MTL",
+   "pModel": 0.611
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "3151187",
+   "name": "Brayden Point",
+   "team": "TB",
+   "key": "shotsTotal",
+   "stat": "Shots",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "OTT",
+   "pModel": 0.578
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "5349",
+   "name": "Nazem Kadri",
+   "team": "COL",
+   "key": "points",
+   "stat": "Points",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "NYR",
+   "pModel": 0.602
+  },
+  {
+   "league": "NHL",
+   "snapshotDate": "2026-12-05",
+   "pid": "4697384",
+   "name": "Tim Stutzle",
+   "team": "OTT",
+   "key": "shotsTotal",
+   "stat": "Shots",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-05",
+   "opp": "TB",
+   "pModel": 0.612
   }
  ],
  "graded": {
@@ -24244,6 +24791,1352 @@
     "opp": "UTA",
     "pModel": 0.639,
     "value": 1,
+    "result": "HIT"
+   }
+  ],
+  "2026-12-04": [
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4397183",
+    "name": "Aaron Wiggins",
+    "team": "ATL",
+    "key": "totalRebounds",
+    "stat": "Rebounds",
+    "dir": "Over",
+    "line": 2.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.664,
+    "value": 7,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5041939",
+    "name": "Cooper Flagg",
+    "team": "DAL",
+    "key": "blocks",
+    "stat": "Blocks",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     2,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     16,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.688,
+    "value": 1,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4066259",
+    "name": "De'Aaron Fox",
+    "team": "SA",
+    "key": "blocks",
+    "stat": "Blocks",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     12,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "DAL",
+    "pModel": 0.527,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4395630",
+    "name": "Devin Vassell",
+    "team": "SA",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 2.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "DAL",
+    "pModel": 0.64,
+    "value": 1,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4395630",
+    "name": "Devin Vassell",
+    "team": "SA",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 3.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "DAL",
+    "pModel": 0.582,
+    "value": 2,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5037871",
+    "name": "Dylan Harper",
+    "team": "SA",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 4.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     11,
+     18
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "DAL",
+    "pModel": 0.545,
+    "value": 4,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4869342",
+    "name": "Dyson Daniels",
+    "team": "ATL",
+    "key": "combo",
+    "stat": "Pts+Reb+Ast",
+    "dir": "Over",
+    "line": 23.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     12,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.563,
+    "value": 30,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4701230",
+    "name": "Jalen Johnson",
+    "team": "ATL",
+    "key": "combo",
+    "stat": "Pts+Reb+Ast",
+    "dir": "Over",
+    "line": 37.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     10,
+     18
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.467,
+    "value": 38,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "3059318",
+    "name": "Joel Embiid",
+    "team": "PHI",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     12,
+     16
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.706,
+    "value": 3,
+    "result": "MISS"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5149077",
+    "name": "Kingston Flemings",
+    "team": "ATL",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 3.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     11,
+     17
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.591,
+    "value": 9,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "6442",
+    "name": "Kyrie Irving",
+    "team": "DAL",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 5.5,
+    "l5": [
+     2,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     12,
+     17
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.675,
+    "value": 8,
+    "result": "MISS"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "1966",
+    "name": "LeBron James",
+    "team": "PHI",
+    "key": "combo",
+    "stat": "Pts+Reb+Ast",
+    "dir": "Over",
+    "line": 31.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     9,
+     17
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.55,
+    "value": 36,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "1966",
+    "name": "LeBron James",
+    "team": "PHI",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Over",
+    "line": 18.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     8,
+     17
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.532,
+    "value": 28,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "1966",
+    "name": "LeBron James",
+    "team": "PHI",
+    "key": "totalRebounds",
+    "stat": "Rebounds",
+    "dir": "Over",
+    "line": 6.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     11,
+     17
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.59,
+    "value": 4,
+    "result": "MISS"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4278594",
+    "name": "Naji Marshall",
+    "team": "DAL",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Under",
+    "line": 2.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     15,
+     18
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.721,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4278594",
+    "name": "Naji Marshall",
+    "team": "DAL",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     13,
+     18
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.717,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4278039",
+    "name": "Nickeil Alexander-Walker",
+    "team": "ATL",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 3.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.66,
+    "value": 2,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4431680",
+    "name": "Onyeka Okongwu",
+    "team": "ATL",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.691,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4431680",
+    "name": "Onyeka Okongwu",
+    "team": "ATL",
+    "key": "blocks",
+    "stat": "Blocks",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "PHI",
+    "pModel": 0.66,
+    "value": 2,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4431678",
+    "name": "Tyrese Maxey",
+    "team": "PHI",
+    "key": "blocks",
+    "stat": "Blocks",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.645,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "4431678",
+    "name": "Tyrese Maxey",
+    "team": "PHI",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Over",
+    "line": 23.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.602,
+    "value": 15,
+    "result": "MISS"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5124612",
+    "name": "VJ Edgecombe",
+    "team": "PHI",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Over",
+    "line": 1.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     10,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.526,
+    "value": 1,
+    "result": "MISS"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5124612",
+    "name": "VJ Edgecombe",
+    "team": "PHI",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 5.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     8,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ATL",
+    "pModel": 0.378,
+    "value": 6,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5211175",
+    "name": "Zaccharie Risacher",
+    "team": "DAL",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     17,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.709,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-04",
+    "pid": "5211175",
+    "name": "Zaccharie Risacher",
+    "team": "DAL",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SA",
+    "pModel": 0.655,
+    "value": 2,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5216858",
+    "name": "Beckett Sennecke",
+    "team": "ANA",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     9,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SEA",
+    "pModel": 0.56,
+    "value": 0,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4755729",
+    "name": "Ben Meyers",
+    "team": "SEA",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     12,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ANA",
+    "pModel": 0.597,
+    "value": 0,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "3899979",
+    "name": "Brock Boeser",
+    "team": "VAN",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "BUF",
+    "pModel": 0.695,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "3899979",
+    "name": "Brock Boeser",
+    "team": "VAN",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     16,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "BUF",
+    "pModel": 0.718,
+    "value": 1,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4233868",
+    "name": "Conor Timmins",
+    "team": "BUF",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     8,
+     13
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.547,
+    "value": 1,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5080145",
+    "name": "Cutter Gauthier",
+    "team": "ANA",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SEA",
+    "pModel": 0.579,
+    "value": 2,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5080145",
+    "name": "Cutter Gauthier",
+    "team": "ANA",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SEA",
+    "pModel": 0.633,
+    "value": 1,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5080145",
+    "name": "Cutter Gauthier",
+    "team": "ANA",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     13,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SEA",
+    "pModel": 0.662,
+    "value": 1,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4697389",
+    "name": "Jack Quinn",
+    "team": "BUF",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     13,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.63,
+    "value": 2,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4565223",
+    "name": "Kaapo Kakko",
+    "team": "SEA",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "ANA",
+    "pModel": 0.599,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5206628",
+    "name": "Macklin Celebrini",
+    "team": "SJ",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     11,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "NYI",
+    "pModel": 0.547,
+    "value": 0,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5206628",
+    "name": "Macklin Celebrini",
+    "team": "SJ",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 3.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     12,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "NYI",
+    "pModel": 0.589,
+    "value": 3,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5291933",
+    "name": "Matthew Schaefer",
+    "team": "NYI",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SJ",
+    "pModel": 0.597,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5291933",
+    "name": "Matthew Schaefer",
+    "team": "NYI",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     13,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SJ",
+    "pModel": 0.524,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5831",
+    "name": "Mikael Granlund",
+    "team": "ANA",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SEA",
+    "pModel": 0.659,
+    "value": 1,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4781556",
+    "name": "Owen Power",
+    "team": "BUF",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.579,
+    "value": 2,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4565229",
+    "name": "Philip Broberg",
+    "team": "STL",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     13,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "CHI",
+    "pModel": 0.583,
+    "value": 1,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4294163",
+    "name": "Rasmus Dahlin",
+    "team": "BUF",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 1.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     16,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.726,
+    "value": 1,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4294163",
+    "name": "Rasmus Dahlin",
+    "team": "BUF",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     10,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.567,
+    "value": 0,
+    "result": "MISS"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "4565244",
+    "name": "Simon Holmstrom",
+    "team": "NYI",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     16,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SJ",
+    "pModel": 0.718,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5291952",
+    "name": "Victor Eklund",
+    "team": "NYI",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     13,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "SJ",
+    "pModel": 0.636,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5149155",
+    "name": "Will Smith",
+    "team": "SJ",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "NYI",
+    "pModel": 0.67,
+    "value": 0,
+    "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-04",
+    "pid": "5149186",
+    "name": "Zach Benson",
+    "team": "BUF",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-04",
+    "opp": "VAN",
+    "pModel": 0.744,
+    "value": 4,
     "result": "HIT"
    }
   ]
