@@ -589,32 +589,6 @@
   {
    "league": "NBA",
    "snapshotDate": "2026-12-01",
-   "pid": "2991230",
-   "name": "Fred VanVleet",
-   "team": "HOU",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    14,
-    18
-   ],
-   "gameDate": "2026-12-01",
-   "opp": "TOR",
-   "pModel": 0.684
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-01",
    "pid": "5106060",
    "name": "Jarace Walker",
    "team": "IND",
@@ -637,58 +611,6 @@
    "gameDate": "2026-12-01",
    "opp": "CLE",
    "pModel": 0.424
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-01",
-   "pid": "4277919",
-   "name": "Mo Bamba",
-   "team": "UTAH",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    14,
-    16
-   ],
-   "gameDate": "2026-12-01",
-   "opp": "GS",
-   "pModel": 0.607
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-01",
-   "pid": "2991230",
-   "name": "Fred VanVleet",
-   "team": "HOU",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Over",
-   "line": 2.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    12,
-    18
-   ],
-   "gameDate": "2026-12-01",
-   "opp": "TOR",
-   "pModel": 0.513
   },
   {
    "league": "NFL",
@@ -2041,162 +1963,6 @@
    "gameDate": "2026-12-02",
    "opp": "MTL",
    "pModel": 0.583
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-02",
-   "pid": "5188366",
-   "name": "Sergei Murashov",
-   "team": "PIT",
-   "key": "saves",
-   "stat": "Saves",
-   "dir": "Over",
-   "line": 25.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    5,
-    10
-   ],
-   "l20": [
-    6,
-    11
-   ],
-   "gameDate": "2026-12-02",
-   "opp": "STL",
-   "pModel": 0.423
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-03",
-   "pid": "4277919",
-   "name": "Mo Bamba",
-   "team": "UTAH",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    14,
-    16
-   ],
-   "gameDate": "2026-12-03",
-   "opp": "POR",
-   "pModel": 0.608
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-03",
-   "pid": "4277919",
-   "name": "Mo Bamba",
-   "team": "UTAH",
-   "key": "steals",
-   "stat": "Steals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    8,
-    10
-   ],
-   "l20": [
-    12,
-    16
-   ],
-   "gameDate": "2026-12-03",
-   "opp": "POR",
-   "pModel": 0.617
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-03",
-   "pid": "4277919",
-   "name": "Mo Bamba",
-   "team": "UTAH",
-   "key": "assists",
-   "stat": "Assists",
-   "dir": "Under",
-   "line": 1.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    13,
-    16
-   ],
-   "gameDate": "2026-12-03",
-   "opp": "POR",
-   "pModel": 0.658
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-03",
-   "pid": "4277919",
-   "name": "Mo Bamba",
-   "team": "UTAH",
-   "key": "points",
-   "stat": "Points",
-   "dir": "Under",
-   "line": 8.5,
-   "l5": [
-    5,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    12,
-    16
-   ],
-   "gameDate": "2026-12-03",
-   "opp": "POR",
-   "pModel": 0.59
-  },
-  {
-   "league": "NBA",
-   "snapshotDate": "2026-12-03",
-   "pid": "2995706",
-   "name": "Mario Hezonja",
-   "team": "CLE",
-   "key": "threePointersMade",
-   "stat": "3PM",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    14,
-    20
-   ],
-   "gameDate": "2026-12-03",
-   "opp": "CHI",
-   "pModel": 0.709
   },
   {
    "league": "NFL",
@@ -22705,6 +22471,90 @@
     "pModel": 0.532,
     "value": null,
     "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-01",
+    "pid": "2991230",
+    "name": "Fred VanVleet",
+    "team": "HOU",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     14,
+     18
+    ],
+    "gameDate": "2026-12-01",
+    "opp": "TOR",
+    "pModel": 0.684,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-01",
+    "pid": "2991230",
+    "name": "Fred VanVleet",
+    "team": "HOU",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Over",
+    "line": 2.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     12,
+     18
+    ],
+    "gameDate": "2026-12-01",
+    "opp": "TOR",
+    "pModel": 0.513,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-01",
+    "pid": "4277919",
+    "name": "Mo Bamba",
+    "team": "UTAH",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     14,
+     16
+    ],
+    "gameDate": "2026-12-01",
+    "opp": "GS",
+    "pModel": 0.607,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-02": [
@@ -23967,6 +23817,34 @@
     "pModel": 0.724,
     "value": 0,
     "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-02",
+    "pid": "5188366",
+    "name": "Sergei Murashov",
+    "team": "PIT",
+    "key": "saves",
+    "stat": "Saves",
+    "dir": "Over",
+    "line": 25.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     5,
+     10
+    ],
+    "l20": [
+     6,
+     11
+    ],
+    "gameDate": "2026-12-02",
+    "opp": "STL",
+    "pModel": 0.423,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-03": [
@@ -25313,6 +25191,146 @@
     "pModel": 0.639,
     "value": 1,
     "result": "HIT"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-03",
+    "pid": "2995706",
+    "name": "Mario Hezonja",
+    "team": "CLE",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     14,
+     20
+    ],
+    "gameDate": "2026-12-03",
+    "opp": "CHI",
+    "pModel": 0.709,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-03",
+    "pid": "4277919",
+    "name": "Mo Bamba",
+    "team": "UTAH",
+    "key": "threePointersMade",
+    "stat": "3PM",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     14,
+     16
+    ],
+    "gameDate": "2026-12-03",
+    "opp": "POR",
+    "pModel": 0.608,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-03",
+    "pid": "4277919",
+    "name": "Mo Bamba",
+    "team": "UTAH",
+    "key": "steals",
+    "stat": "Steals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     8,
+     10
+    ],
+    "l20": [
+     12,
+     16
+    ],
+    "gameDate": "2026-12-03",
+    "opp": "POR",
+    "pModel": 0.617,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-03",
+    "pid": "4277919",
+    "name": "Mo Bamba",
+    "team": "UTAH",
+    "key": "assists",
+    "stat": "Assists",
+    "dir": "Under",
+    "line": 1.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     13,
+     16
+    ],
+    "gameDate": "2026-12-03",
+    "opp": "POR",
+    "pModel": 0.658,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NBA",
+    "snapshotDate": "2026-12-03",
+    "pid": "4277919",
+    "name": "Mo Bamba",
+    "team": "UTAH",
+    "key": "points",
+    "stat": "Points",
+    "dir": "Under",
+    "line": 8.5,
+    "l5": [
+     5,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     12,
+     16
+    ],
+    "gameDate": "2026-12-03",
+    "opp": "POR",
+    "pModel": 0.59,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-04": [
