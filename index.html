@@ -34,17 +34,17 @@
 <meta name="description" content="The LegLock prop board: L5, L10 and L20 hit rates for NBA, NFL and NHL player props, at research lines set from each player's own recent average." />
 <link rel="canonical" href="https://leglock.online/" />
 <link rel="stylesheet" href="/assets/site.css?v=18" />
+<link rel="stylesheet" href="/assets/board.css?v=1" />
 </head>
 <body>
 
 <div class="wrap">
 
   <div class="brand">
-    <a href="/" aria-label="LegLock home"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="LegLock" width="1179" height="280" /></a>
+    <a href="/" aria-label="LegLock home"><img id="brandLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="LegLock" width="1179" height="280" /></a>
     <div class="tagline">Player-prop research · NBA · NFL · NHL</div>
   </div>
 
-  <!-- ======= TOP BAR ======= -->
   <div class="topbar">
     <div class="toprow">
       <div class="leagues" role="group" aria-label="League picker">
@@ -53,94 +53,26 @@
         <button class="pill" data-league="NHL" aria-pressed="false">NHL</button>
       </div>
       <div class="tools">
-        <button class="toolbtn" id="filterBtn" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-          Filters
-        </button>
         <a class="toolbtn" href="/donation/" style="text-decoration:none" aria-label="Donate to support LegLock">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           Donate
         </a>
-        <button class="toolbtn" id="refreshBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-          Refresh
-        </button>
       </div>
     </div>
-
-    <div class="searchrow">
-      <input class="search" type="search" id="searchInput" placeholder="Search players, teams, props…" aria-label="Search players, teams and props" />
-    </div>
-
     <div class="gamesrow">
-      <button class="garrow" id="gamesPrev" aria-label="Scroll games back" hidden>&#8249;</button>
-      <div class="games" id="gamesStrip" role="group" aria-label="Game selector"></div>
-      <button class="garrow" id="gamesNext" aria-label="Scroll to more games">&#8250;</button>
-    </div>
-
-    <div class="h2hpanel" id="teamH2hPanel" aria-live="polite"></div>
-
-    <div class="filters" id="filtersPanel">
-      <h3>Filters</h3>
-      <p>Props board only.</p>
-      <p><button type="button" class="wizlaunchbtn" data-wizlaunch="matchup">Matchup Hunter wizard &rarr;</button></p>
-      <div class="frow">
-        <div class="fgroup">
-          <label>Stat type</label>
-          <div class="chips" id="filterStatChips"></div>
-        </div>
-        <div class="fgroup">
-          <label for="minRate">Minimum hit rate (<span id="minRateWinLab">Last 10</span>) — <span id="minRateVal">0%</span></label>
-          <input type="range" id="minRate" min="0" max="100" step="5" value="0" />
-        </div>
-        <div class="fgroup">
-          <label>Direction</label>
-          <div class="chips" id="filterDirChips">
-            <button class="chip" data-dir="Over" aria-pressed="true">Overs</button>
-            <button class="chip" data-dir="Under" aria-pressed="true">Unders</button>
-          </div>
-        </div>
-        <div class="gamesfold" id="gamesFold">
-          <button class="gamesfold-head" id="gamesFoldHead" type="button" aria-expanded="false" aria-controls="gamesFoldBody">
-            <span class="gf-title">Games</span>
-            <span class="gf-sum" id="gamesFoldSum">&middot; Last 10</span>
-            <span class="gf-chev" aria-hidden="true"></span>
-          </button>
-          <div class="gamesfold-body" id="gamesFoldBody" hidden>
-            <div class="fgroup">
-              <label>Games — hit-rate window</label>
-              <div class="chips" id="winChipsPanel"></div>
-            </div>
-            <div class="fgroup">
-              <label>Min games (in window)</label>
-              <div class="chips" id="minGamesPanel"></div>
-            </div>
-          </div>
-        </div>
-        <div class="fgroup">
-          <label>Min average (in window)</label>
-          <div class="minavg" id="minAvgPanel"></div>
-        </div>
-        <div class="fgroup" id="xgfFilterGroup" hidden>
-          <label for="sortXgfPanel">Sort by xGF% — NHL only</label>
-          <div><button class="chip sortbtn sortXgfBtn" id="sortXgfPanel" type="button" aria-pressed="false">xGF%</button></div>
-          <div class="xgfnote2">xGF% data: MoneyPuck · 2026-27 season · on-ice xGF% (all situations). Players with no xGF% value sort last.</div>
-        </div>
-      </div>
+      <div class="games" id="gamesStrip" role="group" aria-label="Games — tap a game for Players to Watch"></div>
     </div>
   </div>
 
-  <!-- ======= TABS ======= -->
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <a class="tab" role="tab" aria-selected="true" data-view="discover" href="/">Props</a>
-    <a class="tab" role="tab" aria-selected="false" data-view="live" href="/live/">Live <span class="n" id="liveTabCount" style="display:none">0</span></a>
-    <a class="tab" role="tab" aria-selected="false" data-view="underdogs" href="/underdogs/">Risers</a>
-    <a class="tab" role="tab" aria-selected="false" data-view="randomizer" href="/shuffle/">Shuffle</a>
-    <a class="tab" role="tab" aria-selected="false" data-view="logs" href="/game-logs/">Game Logs</a>
-    <a class="tab" role="tab" aria-selected="false" data-view="injuries" href="/injuries/">Injuries</a>
-    <a class="tab" role="tab" aria-selected="false" data-view="cheatsheet" href="/cheatsheet/">Cheatsheet</a>
+  <nav class="bnav" aria-label="Board sections">
+    <button type="button" data-view="props" aria-selected="true">Top Props</button>
+    <button type="button" data-view="streaks" aria-selected="false">Streaks</button>
+    <button type="button" data-view="teams" aria-selected="false">Team Props</button>
+    <button type="button" data-view="risers" aria-selected="false">Risers</button>
+    <button type="button" data-view="shuffle" aria-selected="false">Shuffle</button>
   </nav>
-<!-- Adsterra banner (320x50 mobile / 728x90 desktop) -->
+
+  <!-- Adsterra banner (320x50 mobile / 728x90 desktop) -->
 <div class="ll-ad-banner" style="display:flex;justify-content:center;margin:12px auto 4px;max-width:100%;overflow:hidden" aria-label="Advertisement"><div class="ll-ad-m"><script>
   atOptions = {
     'key' : '41511eddd1de1947044b7cc781c75331',
@@ -160,478 +92,28 @@
   };
 </script>
 <script src="https://bauval.org/22/96057d5b2a021c3090b1ab5615230461"></script></div></div>
-<style>.ll-ad-d{display:none}@media (min-width:760px){.ll-ad-d{display:block}.ll-ad-m{display:none}}</style>
 
+  <div class="bdir" id="dirFilter" role="group" aria-label="Direction filter">
+    <button type="button" data-dir="All" aria-pressed="false">All</button>
+    <button type="button" data-dir="Over" aria-pressed="true">OVERS</button>
+    <button type="button" data-dir="Under" aria-pressed="false">UNDERS</button>
+  </div>
 
-  <!-- ======= PROPS (Top Props / Streaks / Watchlist — one board, three cuts) ======= -->
-  <section class="view active" id="view-discover">
-    <div class="propsec" id="secPlayer">
-      <div class="sechead propsec-headrow">
-        <button class="propsec-head" id="secPlayerHead" type="button" aria-expanded="false" aria-controls="secPlayerBody">
-          <span class="gf-titleblock">
-            <span class="gf-title">Player Props</span>
-            <span class="gf-sub">Lines from last-10 averages · hit rates from game logs.</span>
-          </span>
-          <span class="gf-chev" aria-hidden="true"></span>
-        </button>
-      </div>
-      <div class="propsec-body" id="secPlayerBody" hidden>
-    <div class="chips" id="dsegChips" role="group" aria-label="Board view" style="margin:2px 0 12px">
-      <button class="chip" data-dseg="props" aria-pressed="true">Top Props</button>
-      <button class="chip" data-dseg="streaks" aria-pressed="false">Streaks</button>
-      <button class="chip" data-dseg="watch" aria-pressed="false">Watchlist</button>
+  <div class="bfold">
+    <button type="button" id="foldBtn" aria-expanded="false" aria-controls="foldBody">Filters &amp; method</button>
+    <div class="bfoldbody" id="foldBody" hidden>
+      <input class="search" type="search" id="searchInput" placeholder="Search players, teams, props…" aria-label="Search players, teams and props" />
+      <details class="bmethod">
+        <summary>How the long-stats model works</summary>
+        <p>Every tracked player with more than 10 games this season is on the board. For each prop the model looks at a long window — the last 82 games for NBA and NHL, the last 30 for NFL — reaching into last season when needed. Recent games count more (a 20-game half-life in the NBA/NHL, 8 in the NFL; last-season games are weighted at 0.55), and the weighted hit rate is shrunk toward 50% as (weighted hits + 3) ÷ (weighted games + 6) so small samples don't shout. Weak Unders are removed: if a player's long-run average is under 60% of the line (or under 0.3 against a 0.5 line), the Under doesn't make the board. In the All view, Unders are capped at half of what's shown. Lines are research lines set from each player's own recent average — not sportsbook lines. Tap any card to switch stats and move the line yourself; tap a game up top for Players to Watch.</p>
+      </details>
     </div>
-    <div id="dseg-props">
-      <div class="boardrow boardrow-stats">
-      <div class="statfold" id="statFold">
-        <button class="statfold-head" id="statFoldHead" type="button" aria-expanded="false" aria-controls="statFoldBody">
-          <span class="gf-title">Stats</span>
-          <span class="gf-sum" id="statFoldSum">&middot; All</span>
-          <span class="gf-chev" aria-hidden="true"></span>
-        </button>
-        <div class="statfold-body" id="statFoldBody" hidden>
-          <div class="statfilter" id="statChips" role="group" aria-label="Stat filter"></div>
-        </div>
-      </div>
-      <div class="xgfbar" id="qualBoardBar">
-        <span class="xgfnote">Min avg</span>
-        <div class="minavg" id="minAvgBoard"></div>
-      </div>
-      </div>
-      <div class="xgfbar" id="xgfBoardBar" hidden>
-        <button class="chip sortbtn sortXgfBtn" id="sortXgfBoard" type="button" aria-pressed="false">xGF%</button>
-        <span class="xgfnote">xGF% data: MoneyPuck · 2026-27</span>
-      </div>
-      <div class="boardrow boardrow-gr">
-      <div class="xgfbar" id="winBoardBar">
-        <span class="xgfnote">Games</span>
-        <div class="chips" id="winChipsBoard"></div>
-      </div>
-      <div class="rankbar" id="rankBoardBar">
-        <span class="rlabel" id="rankModeLabel">Rank</span>
-        <div class="rseg" id="rankSeg" role="group" aria-labelledby="rankModeLabel">
-          <button type="button" data-rank="signal" aria-pressed="true">Signal</button>
-          <button type="button" data-rank="classic" aria-pressed="false">Classic</button>
-        </div>
-        <button type="button" class="rankinfo" data-rankinfo="1" aria-haspopup="true" aria-expanded="false" aria-controls="rankPop" aria-label="What Signal and Classic ranking mean">i</button>
-      </div>
-      </div>
-      <div class="countline" id="propCount"></div>
-      <div class="grid" id="propGrid"></div>
-    </div>
-    <div id="dseg-streaks" hidden>
-      <div class="streakdirbar">
-        <span class="rlabel" id="streakDirLabel">Streak</span>
-        <div class="rseg" id="streakDir" role="group" aria-labelledby="streakDirLabel">
-          <button type="button" data-sd="Both" aria-pressed="true">Both</button>
-          <button type="button" data-sd="Over" aria-pressed="false">Over</button>
-          <button type="button" data-sd="Under" aria-pressed="false">Under</button>
-        </div>
-      </div>
-      <div id="sheets"></div>
-    </div>
-    <div id="dseg-watch" hidden>
-      <div class="rankbar" style="margin:0 0 8px"><span class="rlabel">Rank</span><span class="ranknote">Same Signal / Classic setting as the board</span><button type="button" class="rankinfo" data-rankinfo="1" aria-haspopup="true" aria-expanded="false" aria-controls="rankPop" aria-label="What Signal and Classic ranking mean">i</button></div>
-      <div class="countline" style="margin-bottom:4px">Single-game marks 35%+ above the player&rsquo;s own season average, from the last 4 games.</div>
-      <div class="countline" id="watchCount"></div>
-      <div class="wlist" id="watchGrid"></div>
-    </div>
-      </div>
-    </div>
-    <div class="propsec" id="secTeam">
-      <button class="propsec-head" id="secTeamHead" type="button" aria-expanded="false" aria-controls="secTeamBody">
-        <span class="gf-title">Team Props</span>
-        <span class="gf-chev" aria-hidden="true"></span>
-      </button>
-      <div class="propsec-body" id="secTeamBody" hidden>
-        <div class="teamfrow">
-          <div class="statfold" id="teamStatFold">
-            <button class="statfold-head" id="teamStatFoldHead" type="button" aria-expanded="false" aria-controls="teamStatFoldBody">
-              <span class="gf-title">Stats</span>
-              <span class="gf-sum" id="teamStatFoldSum">&middot; All</span>
-              <span class="gf-chev" aria-hidden="true"></span>
-            </button>
-            <div class="statfold-body" id="teamStatFoldBody" hidden>
-              <div class="statfilter" id="teamStatChips" role="group" aria-label="Team stat filter"></div>
-            </div>
-          </div>
-          <div class="rankbar teamdirbar">
-            <span class="rlabel" id="teamDirLabel">Direction</span>
-            <div class="rseg" id="teamDirSeg" role="group" aria-labelledby="teamDirLabel">
-              <button type="button" data-tdir="Both" aria-pressed="true">Both</button>
-              <button type="button" data-tdir="Over" aria-pressed="false">Over</button>
-              <button type="button" data-tdir="Under" aria-pressed="false">Under</button>
-            </div>
-          </div>
-        </div>
-        <div class="teamratebar">
-          <label for="teamMinRate">Minimum hit rate (Last 10) &mdash; <span id="teamMinRateVal">0%</span></label>
-          <input type="range" id="teamMinRate" min="0" max="100" step="5" value="0" />
-        </div>
-        <div class="countline" id="teamPropCount"></div>
-        <div class="grid" id="teamPropGrid"></div>
-      </div>
-    </div>
-  </section>
+  </div>
 
-  <!-- ======= LIVE ======= -->
-  <section class="view" id="view-live">
-    <div class="sechead">
-      <h2>Live</h2>
-      <span class="sub">All leagues · auto-refreshes about every 20 seconds during games · tap a game for players to watch.</span>
-    </div>
-    <div class="countline" id="liveMeta"></div>
-    <div id="liveWrap"></div>
-  </section>
+  <main id="board" aria-live="polite"></main>
+  <button type="button" class="bmore" id="showMore" hidden>Show more</button>
 
-  <!-- ======= RISERS ======= -->
-  <section class="view" id="view-underdogs">
-    <div class="sechead">
-      <h2>Risers</h2>
-      <span class="sub">Bottom-half last-20 baseline. NBA and NFL are ranked by a Riser Score — consistency and streak first, jump capped, minutes trend counted in the NBA and usage trend in the NFL — top 10 with a game today or tomorrow (NFL: in the Thu–Mon game week). The NHL keeps the 50%+ surge bar.</span>
-    </div>
-    <div class="countline" id="udCount"></div>
-    <div class="wlist" id="udGrid"></div>
-  </section>
-
-  <!-- ======= RANDOMIZER ======= -->
-  <section class="view" id="view-randomizer">
-    <div class="sechead">
-      <h2>Shuffle Picks</h2>
-      <span class="sub">Random picks from the highest hit-rate props.</span>
-      <button type="button" class="wizlaunchbtn" data-wizlaunch="smart">Smart Shuffle wizard &rarr;</button>
-    </div>
-    <div class="randbar">
-      <div class="rrow">
-        <span class="rlabel">Games</span>
-        <div class="chips rscroll">
-          <button class="chip" id="randToday" type="button" aria-pressed="false">Today&rsquo;s games</button>
-          <button class="chip" id="randTomorrow" type="button" aria-pressed="false">Tomorrow&rsquo;s games</button>
-          <button class="chip" id="randGamesClear" type="button" hidden>Clear</button>
-        </div>
-      </div>
-      <div class="rrow">
-        <span class="rlabel">Slate</span>
-        <div class="chips rscroll" id="randGames" role="group" aria-label="Filter shuffle by game"></div>
-      </div>
-      <div class="rrow rrow-main">
-        <div class="rfield">
-          <label for="randCount">Picks</label>
-          <select class="sel" id="randCount">
-            <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option>
-          </select>
-        </div>
-        <div class="rfield">
-          <label for="randMin">Min Season &mdash; <span id="randMinVal">80%</span></label>
-          <input type="range" id="randMin" min="50" max="100" step="1" value="80" />
-        </div>
-        <div class="rfield">
-          <span class="rlabel" id="randDirLabel">Direction</span>
-          <div class="rseg" id="randDir" role="group" aria-labelledby="randDirLabel">
-            <button type="button" data-rd="Both" aria-pressed="true">Both</button>
-            <button type="button" data-rd="Over" aria-pressed="false">Over</button>
-            <button type="button" data-rd="Under" aria-pressed="false">Under</button>
-          </div>
-        </div>
-        <button class="bigbtn" id="dealBtn" aria-label="Deal picks"><img class="deal-face deal-rest" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" draggable="false"><img class="deal-face deal-glow" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" aria-hidden="true" draggable="false"></button>
-      </div>
-      <div class="rrow">
-        <span class="rlabel">Leagues</span>
-        <div class="chips rscroll" id="randLeagues">
-          <button class="chip" data-rl="NBA" aria-pressed="true">NBA</button>
-          <button class="chip" data-rl="NFL" aria-pressed="true">NFL</button>
-          <button class="chip" data-rl="NHL" aria-pressed="true">NHL</button>
-        </div>
-      </div>
-      <div class="rrow">
-        <span class="rlabel">Stats</span>
-        <div class="chips rscroll" id="randStats" role="group" aria-label="Stat filter for shuffle picks"></div>
-      </div>
-      <div class="rrow">
-        <span class="rlabel">Lines</span>
-        <div class="chips rscroll">
-          <button class="chip" id="randNoHalf" type="button" aria-pressed="false">No 0.5 lines</button>
-        </div>
-      </div>
-      <p class="poolnote" id="poolNote"></p>
-    </div>
-    <p class="dealwarn" id="dealWarn" hidden></p>
-    <div class="grid dealgrid" id="dealGrid"></div>
-  </section>
-
-  <!-- ======= GAME LOGS — searchable player index (the log itself opens as a popup) ======= -->
-  <section class="view" id="view-logs">
-    <div class="sechead">
-      <h2>Game Logs</h2>
-      <span class="sub">Top 25 by average per category · search at the top filters the list · tap a player for the full log popup.</span>
-    </div>
-    <div class="statfilter" id="logStatChips" role="group" aria-label="Stat category"></div>
-    <div class="statfilter" id="logWinChips" role="group" aria-label="Games window" style="margin-top:-6px"></div>
-    <div class="countline" id="playerIndexCount"></div>
-    <div class="pindex" id="playerIndex"></div>
-  </section>
-
-  <!-- ======= INJURIES ======= -->
-  <section class="view" id="view-injuries">
-    <div class="sechead">
-      <h2>Injuries</h2>
-      <span class="sub">Injury report · newest first.</span>
-    </div>
-    <p class="injwizrow"><button type="button" class="wizlaunchbtn" data-wizlaunch="nextman">Next Man Up wizard &rarr; who gains with these players out?</button></p>
-    <div class="injteamrow">
-      <label for="injTeamSel">Team</label>
-      <select class="sel" id="injTeamSel" aria-label="Filter injuries by team"></select>
-    </div>
-    <div class="statfilter" id="injChips" role="group" aria-label="Injury status filter"></div>
-    <div class="countline" id="injCount"></div>
-    <div id="injList"></div>
-  </section>
-
-  <!-- ======= PRIVACY POLICY (static text) ======= -->
-  <section class="view" id="view-cheatsheet">
-    <div id="wizBar" hidden><button type="button" class="wizback" data-hub="hub" aria-label="Back to all wizards">&larr; Wizards</button><span id="wizTitle"></span></div>
-    <div id="csHub"></div>
-    <div id="csWizard"></div>
-    <div id="csResults" hidden></div>
-    <div id="ssRoot" hidden></div>
-    <div id="mhRoot" hidden></div>
-    <div id="efRoot" hidden></div>
-    <div id="nmRoot" hidden></div>
-  </section>
-  <section class="view doc" id="view-privacy">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button></div>
-    <h2>Privacy Policy</h2>
-    <p class="updated">Last updated: November 11, 2026</p>
-    <p>LegLock is a player-prop research page for NBA, NFL and NHL fans. This policy explains, in plain language, what data the page uses, what it does not collect, and how advertising cookies work. By using LegLock you agree to the practices described here.</p>
-    <h3>The data this page uses</h3>
-    <p>Everything on the board — player statistics, game logs, schedules, scores and injury reports — comes from publicly available sports data. That is public information about professional athletes and games. It is not personal information about you, and displaying it does not identify or track any visitor.</p>
-    <h3>No accounts, and no personal data collected by us</h3>
-    <p>LegLock has no sign-up, no login and no user accounts. There are no forms that ask for your name, address, phone number or payment details, and we do not ask you to send us any of those things to use the page. LegLock takes no bets, holds no betting accounts or wallets, and contains no links to sportsbooks. The only personal information we ever receive is what you choose to send us yourself — for example, if you email us, we receive your email address and the contents of your message, and we use them only to read and reply to that message.</p>
-    <h3>Cookies and advertising</h3>
-    <p>LegLock is supported by advertising served through Google AdSense. That means cookies matter here, and we want to be specific about how they work:</p>
-    <ul>
-      <li>Third-party vendors, including Google, use cookies to serve ads based on a user&rsquo;s prior visits to this website and to other websites on the internet.</li>
-      <li>Google&rsquo;s use of advertising cookies enables Google and its partners to serve ads to visitors based on their visits to this site and/or other sites.</li>
-      <li>You can opt out of personalised advertising by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google Ads Settings</a>. You can also opt out of some third-party vendors&rsquo; use of cookies for personalised advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>.</li>
-      <li>Opting out does not remove ads; it means the ads you see are no longer personalised based on your browsing.</li>
-      <li>Most browsers also let you block or delete cookies through their own settings. Doing so will not stop the research board itself from working.</li>
-    </ul>
-    <p>Beyond advertising, the page relies on ordinary technical delivery — web fonts and the sports data feeds the board is built from. Those services are governed by their own privacy policies.</p>
-    <h3>How information is used</h3>
-    <p>We use the public sports data described above to operate and improve the research pages: building the prop board, calculating hit rates, and keeping scores, schedules and injury information current. If you contact us, your message is used only to respond to you and to fix any problem you reported, such as an incorrect stat line.</p>
-    <h3>Sharing</h3>
-    <p>We do not sell, rent or trade personal information — we do not collect any in the first place. Advertising on the page is handled by Google under Google&rsquo;s own policies, and the sports data comes from public feeds under their providers&rsquo; terms.</p>
-    <h3>Who this page is for</h3>
-    <p>LegLock is a research and entertainment page about professional sports statistics. It is intended for adults who are of legal age in their jurisdiction — 19 or older in Ontario. It is not directed at children.</p>
-    <h3>Changes to this policy</h3>
-    <p>If this policy changes, the updated version will be posted on this page with a new date at the top. Continuing to use LegLock after a change means you accept the updated policy.</p>
-    <h3>Contact about privacy</h3>
-    <p>Questions about this policy or about your privacy can be sent to <a href="mailto:support@leglock.online">support@leglock.online</a>, or through the <a href="#" data-page="contact">Contact page</a>.</p>
-  </section>
-
-  <!-- ======= ABOUT (static text) ======= -->
-  <section class="view doc" id="view-about">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button></div>
-    <h2>About LegLock</h2>
-    <p>LegLock is a free player-prop research tool for the NBA, NFL and NHL. It takes the raw material of prop research — box scores, game logs, schedules and injury reports — and organises it into one board so you can see, at a glance, which players have been clearing which numbers, how often, and what is likely to affect them next. It exists for fans who enjoy the research side of props: the streaks, the splits and the matchup homework, without a sportsbook attached.</p>
-    <div class="callout"><p>LegLock is a sports statistics and information site. Nothing here is gambling or betting advice — the statistics, averages and hit rates are historical information provided for research and entertainment only, and past performance does not guarantee future results.</p></div>
-    <h3>What you can do here</h3>
-    <ul>
-      <li><b>Props board.</b> The main board has three segments. Top Props ranks player props by hit rate. Streaks groups players by their current over or under streaks. Watchlist flags single-game performances that came in far above a player&rsquo;s own season average — often the first sign of a bigger role.</li>
-      <li><b>Live.</b> Scores for every league, updating about every 20 seconds while games are in progress, with the tracked players to watch in each game and how close they are to their lines.</li>
-      <li><b>Risers.</b> Players whose recent form has jumped well above a cold longer-term baseline — lower-profile names trending up before the market of public opinion catches on.</li>
-      <li><b>Shuffle Picks.</b> A random deal drawn from the highest hit-rate props, for when you want a fresh set of names to research rather than the same top of the board.</li>
-      <li><b>Game Logs.</b> A searchable player index. Tap any player to open the full game-log popup: their line, hit rates, a per-game chart and every individual game line.</li>
-      <li><b>Injuries.</b> The current injury report for the selected league, newest first, so a prop is never researched without checking who is actually available.</li>
-    </ul>
-    <h3>Where the numbers come from</h3>
-    <p>All statistics, schedules, scores and injury statuses come from publicly available sports data and are refreshed regularly. Player headshots and team information come from the same public sources. LegLock adds the organisation and the calculations on top of that data — nothing on the board is invented or estimated by hand.</p>
-    <h3>Research lines are not sportsbook odds</h3>
-    <p>This distinction matters, so we state it plainly. Every player line on LegLock is a <b>research line</b>: it is calculated from that player&rsquo;s own last-10-game average, rounded to the nearest half point. It is not a price set by a sportsbook, it is not available to bet on here, and it will often differ from the line a sportsbook is offering for the same player on the same night. Research lines exist to frame a question — &ldquo;how often has this player cleared his own recent average?&rdquo; — not to quote a market. Where game odds (spread, total, moneyline) appear next to a game, they are the listed odds for the game, provided by DraftKings, shown for context only. LegLock has no sportsbook links and takes no bets.</p>
-    <h3>Hit rates are history, not promises</h3>
-    <p>The L5, L10 and L20 percentages on every card describe the past: in that player&rsquo;s last 5, 10 or 20 games, how often the stat landed on the side of the line shown. A 90% hit rate means it happened nine times out of ten in that window — it does not mean there is a 90% chance it happens tonight. Minutes change, opponents change, injuries happen, and small samples mislead. LegLock&rsquo;s job is to make the history easy to read; what you conclude from it is up to you. Our <a href="#" data-page="guides">Guides</a> explain the numbers in more depth.</p>
-    <h3>What LegLock is not</h3>
-    <p>LegLock is not a sportsbook, a tipster service or financial advice. It sells no picks, guarantees no results and holds no accounts. It is a research and entertainment page, built for adults of legal age in their jurisdiction (19+ in Ontario), and it should be read alongside our <a href="#" data-page="responsible">Responsible Play</a> page.</p>
-  </section>
-
-  <!-- ======= GUIDES INDEX (static text) ======= -->
-  <section class="view doc" id="view-guides">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button></div>
-    <h2>Guides</h2>
-    <p>LegLock is simple to open and start tapping, but the numbers mean more when you know exactly how they are built. These five short guides explain the board in plain language: how to find your way around, how hit rates are calculated, why the lines here are research lines rather than sportsbook odds, how to read a prop card from top to bottom, and how to keep the whole thing in a healthy place. They are written for this site specifically — every feature mentioned is one you can open from the tabs above.</p>
-    <div class="guidelist">
-      <button class="grow" data-page="guide-start"><span><span class="gt">Getting Started</span><span class="gd">A first tour: pick a league, read the games strip, open the board, and tap a player for the full game-log popup.</span></span><span class="chev">&rsaquo;</span></button>
-      <button class="grow" data-page="guide-hitrates"><span><span class="gt">How Hit Rates Work</span><span class="gd">What L5, L10 and L20 really measure, how the line is set, how the Signal Score ranks the board, and why a hot percentage is a description of the past — not a promise.</span></span><span class="chev">&rsaquo;</span></button>
-      <button class="grow" data-page="guide-lines"><span><span class="gt">Research Lines vs Real Odds</span><span class="gd">The difference between a line calculated from a player&rsquo;s last-10 average and a price set by a sportsbook — and why they rarely match.</span></span><span class="chev">&rsaquo;</span></button>
-      <button class="grow" data-page="guide-board"><span><span class="gt">How to Read a Prop Board</span><span class="gd">Card by card: the line box, the hit-rate bars, the streak badge, plus the Streaks and Risers views and the game-log popup.</span></span><span class="chev">&rsaquo;</span></button>
-      <button class="grow" data-page="guide-responsible"><span><span class="gt">Responsible Play</span><span class="gd">Keeping research fun: limits, warning signs, and where to get help, including the ConnexOntario helpline.</span></span><span class="chev">&rsaquo;</span></button>
-    </div>
-    <p style="margin-top:16px">Looking for something else? The <a href="#" data-page="about">About page</a> explains what LegLock is and where its numbers come from, and the <a href="#" data-page="contact">Contact page</a> is the place for corrections and questions.</p>
-    <p>Sports statistics &amp; information only — not gambling advice.</p>
-  </section>
-
-  <!-- ======= GUIDE: GETTING STARTED (static text) ======= -->
-  <section class="view doc" id="view-guide-start">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button><button class="backbtn" data-page="guides">All guides</button></div>
-    <h2>Getting Started</h2>
-    <p>LegLock puts NBA, NFL and NHL player-prop research on one board. There is nothing to install and no account to create — open the page and the board is already built from the latest data. This guide walks through a first visit in the order most people actually use the site.</p>
-    <h3>1. Pick your league</h3>
-    <p>The three pills at the top — NBA, NFL, NHL — switch everything below them: the games strip, the prop board, the player index and the injury report. Each league has its own stat menu. Points, rebounds and assists headline the NBA; passing, rushing and receiving yards lead the NFL; goals, assists, points and shots lead the NHL, with saves for goaltenders.</p>
-    <h3>2. Read the games strip</h3>
-    <p>Under the search bar sits a strip of game boxes for the selected league, ordered with live games first, then finals, then upcoming games. Each box shows the teams, the score if the game has started, and a status line — tip-off or kickoff time for upcoming games, the period and clock for live ones, Final for finished ones. Games in progress get a red outline. Tapping any game box opens the Players to Watch popup for that game, which is the fastest way to see which tracked players are involved and how they are doing.</p>
-    <h3>3. Work the Props board</h3>
-    <p>The Props tab is the home board. Start with the stat chips to narrow to one stat, or leave it on All. The three segments under the heading cut the board three ways: Top Props ranks the props &mdash; by Signal Score, which adjusts the hit rate for sample size and how far the average clears the line, or by Classic raw hit-rate order, switchable beside the small &ldquo;i&rdquo; button &mdash; Streaks groups players by current streaks, and Watchlist surfaces players whose recent single-game marks spiked well above their season averages. Each card shows the player&rsquo;s median next to his average, plus a short opponent context line. The Filters button at the top sets the Games window and a minimum hit rate over that window, and lets you switch overs and unders on or off. Below Player Props sits the Team Props section: every team&rsquo;s props &mdash; totals, win margins, first-half and first-period numbers &mdash; grouped under collapsible team menus.</p>
-    <h3>4. Tap a player</h3>
-    <p>Almost everything with a player&rsquo;s name on it is tappable, and every tap opens the same thing: the game-log popup. It leads with a summary strip — the player&rsquo;s research line with a stepper to test nearby lines, the over/under direction, and hit rates for the last 5, 10 and 20 games — followed by a per-game chart and a compact list of individual games. The summary also carries the median and the average margin for the stat, an alt-line ladder showing the hit rate one and two steps either side of the line, and &mdash; when a key teammate is out &mdash; a with/without split of the player&rsquo;s average in the games that teammate missed. Splits and head-to-head numbers against the next opponent sit in collapsed sections at the bottom when you want more depth. Our <a href="#" data-page="guide-board">Prop Board guide</a> walks through every element.</p>
-    <h3>5. Follow along live, then check injuries</h3>
-    <p>While games are on, the Live tab shows every league&rsquo;s scores in one place, refreshing about every 20 seconds, with the players to watch in each game and live progress toward their lines. Before trusting any prop, finish on the Injuries tab — it mirrors the injury report for the league, newest first, and any player on it has his props hidden from the boards until he comes off it — and the Game Logs tab, which ranks the top 25 players per stat category when you want to start from a player rather than a prop.</p>
-    <h3>A simple routine</h3>
-    <ul>
-      <li>Pick the league and scan the games strip for tonight&rsquo;s matchups.</li>
-      <li>On the Props board, filter to the stat you care about and sort by the segment that fits — Top Props for consistency, Streaks for momentum, Watchlist for emerging roles.</li>
-      <li>Open two or three game-log popups and check the L10 and L20 hit rates, not just the L5.</li>
-      <li>Cross-check the Injuries tab and the player&rsquo;s minutes trend before drawing a conclusion.</li>
-    </ul>
-    <p>That is the whole loop. Two more tabs cut the same data differently: Risers surfaces players surging above their own last-20 baseline, ranked by a Riser Score that weights consistency most, and Shuffle deals random sample combos from the board. <a href="/our-picks/">Our Picks</a> is where the site posts its own picks for the day, and the Donate button in the header is there if you want to chip in toward running the site. The remaining guides explain each piece in depth.</p>
-  </section>
-
-  <!-- ======= GUIDE: HOW HIT RATES WORK (static text) ======= -->
-  <section class="view doc" id="view-guide-hitrates">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button><button class="backbtn" data-page="guides">All guides</button></div>
-    <h2>How Hit Rates Work</h2>
-    <p>The hit rate is the single most-used number on LegLock, and the most commonly misunderstood. This guide defines it exactly: what is counted, over which games, against which line, and what the resulting percentage does and does not mean.</p>
-    <h3>The definition</h3>
-    <p>A hit rate answers one narrow question: <b>in a defined set of past games, how often did a player&rsquo;s stat finish on the chosen side of the line?</b> For an over, a game counts as a hit when the stat is strictly greater than the line; for an under, when it is strictly less. Landing exactly on the line — a push — is not counted as a hit for either side. The rate is simply hits divided by games in the window, shown as a percentage, with the number of games always displayed beside it.</p>
-    <h3>The three windows: L5, L10 and L20</h3>
-    <p>Every prop card shows three windows. L5 covers the player&rsquo;s last 5 games, L10 the last 10, and L20 the last 20. They are nested — the L5 games are inside the L10, which are inside the L20 — so the three numbers are three readings of the same recent history at different zoom levels. L5 reacts fastest to a hot or cold week and is the noisiest. L20 is the steadiest and slowest to move. L10 sits between them, which is one reason the board&rsquo;s lines are built from it. When all three windows agree, the pattern has held across a decent stretch. When L5 is far above L20, something changed recently — a bigger role, a weaker run of opponents, a teammate&rsquo;s injury — and the game-log popup is where you find out what.</p>
-    <h3>Where the line comes from</h3>
-    <p>Hit rates need a line to measure against, and LegLock&rsquo;s lines are research lines: the player&rsquo;s own average over their last 10 games, rounded to the nearest half point. A player averaging 24.3 points over his last 10 gets a research line of 24.5. Measuring a player against his own recent average makes the hit rate a statement about consistency — how regularly he plays above or below his current level — rather than a statement about any sportsbook&rsquo;s opinion. The stepper in the game-log popup lets you move the line up or down by half points and watch every hit rate recalculate, which is the quickest way to feel how sensitive a rate is to the number it is measured against. The <a href="#" data-page="guide-lines">Research Lines vs Real Odds</a> guide covers the difference in full.</p>
-    <h3>What a hit rate is not</h3>
-    <ul>
-      <li><b>It is not a probability.</b> An 80% L10 hit rate means the stat cleared the line in 8 of the last 10 games. It does not mean there is an 80% chance it clears tonight — tonight&rsquo;s opponent, minutes and game context are not in the percentage.</li>
-      <li><b>It is not sample-proof.</b> 100% over 5 games is five games. The board always shows the game count next to the percentage; weight the two together.</li>
-      <li><b>It does not see the future on the schedule.</b> Rates are built from games already played, against whoever those opponents happened to be. The head-to-head section in the game-log popup exists precisely to check the rate against the specific team coming up.</li>
-      <li><b>It ignores availability.</b> A player&rsquo;s rate says nothing about whether he plays tonight. That is what the Injuries tab is for.</li>
-    </ul>
-    <h3>Reading the three numbers together</h3>
-    <p>A useful habit: start at L20 for the baseline, check L10 for the current level the line is built from, then use L5 as a form flag. Rising windows (L5 above L10 above L20) suggest a player trending up; the reverse suggests cooling off. Streaks, on the board&rsquo;s Streaks segment, are the same idea in a different shape — consecutive games on one side of the line, counted in a row rather than as a percentage. Neither shape is a prediction. Both are organised history, and organised history is all LegLock claims to offer.</p>
-    <h3>Ranking: Signal Score and Classic</h3>
-    <p>Top Props and the Watchlist can be ordered two ways. <b>Classic</b> is the raw hit-rate order. <b>Signal</b> ranks by a Signal Score that blends the hit rate &mdash; shrunk toward the league norm in proportion to the sample, so a 9-for-9 doesn&rsquo;t outrank a proven 80% over 20 games &mdash; with how far the average clears the line, the sample size, and how meaningful the line is. The &ldquo;i&rdquo; button beside the switch explains both in place, and each card&rsquo;s Why? popover shows its own four pieces.</p>
-    <h3>Median and average margin</h3>
-    <p>Every card also shows the <b>median</b> next to the average &mdash; the middle game of the window, which one blowup night can barely move. The popup adds the <b>average margin</b>, how far above or below the line the player usually lands, and the standard deviation: not just how often he clears the line, but by how much, and how wildly.</p>
-    <h3>The alt-line ladder</h3>
-    <p>The popup&rsquo;s ladder shows the hit rate at the line and one and two steps either side of it, over the selected window and L20. A rate that collapses one step up is living on a knife&rsquo;s edge; one that holds a step or two beyond the line has room to spare.</p>
-  </section>
-
-  <!-- ======= GUIDE: RESEARCH LINES VS REAL ODDS (static text) ======= -->
-  <section class="view doc" id="view-guide-lines">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button><button class="backbtn" data-page="guides">All guides</button></div>
-    <h2>Research Lines vs Real Odds</h2>
-    <p>Two different numbers can both be called &ldquo;the line&rdquo; for the same player on the same night, and confusing them is the easiest mistake in prop research. LegLock shows one kind. Sportsbooks show the other. This guide explains how each is built, why they differ, and how to use the difference honestly.</p>
-    <h3>What a research line is</h3>
-    <p>A research line is calculated, not priced. LegLock takes a player&rsquo;s game log, averages the stat over his last 10 games, and rounds to the nearest half point. A guard averaging 7.1 assists over his last 10 gets a research line of 7.5 assists. That is the whole recipe — no trader, no market, no opinion about tonight. Because the line is the player&rsquo;s own recent average, roughly half of his games land above it and half below, and the hit rate against it measures consistency: does he play at a steady level, or swing between big nights and quiet ones? Research lines are stable, transparent and reproducible — anyone with the same game log gets the same number.</p>
-    <h3>What a real sportsbook line is</h3>
-    <p>A sportsbook&rsquo;s line is a price set by traders to balance betting action and manage risk. It starts from projections, then moves — sometimes several times in a day — with injury news, lineup announcements, rest, matchups and the weight of money on each side. It also carries the book&rsquo;s margin, and it is quoted with odds (for example −110) that say what a winning bet pays. Two books can post different numbers for the same player at the same moment, and both can differ from his recent average for good reasons: a star teammate ruled out can push a usage line up before a single game is played.</p>
-    <h3>Why the two numbers rarely match</h3>
-    <ul>
-      <li><b>Different inputs.</b> The research line looks backward at 10 games. The book&rsquo;s line looks forward at tonight&rsquo;s specific situation.</li>
-      <li><b>Different purposes.</b> The research line frames a question about consistency. The book&rsquo;s line exists to be bet on, at a price that includes margin.</li>
-      <li><b>Different clocks.</b> The research line changes only when a new game enters the last-10 window. The book&rsquo;s line can move in minutes.</li>
-    </ul>
-    <h3>How to use both without fooling yourself</h3>
-    <p>The honest use of a research line is as a baseline. If a player clears his own last-10 average in 80% of his last 20 games, he is a metronome — that is a fact about his history, whatever any book posts. If a sportsbook&rsquo;s number sits well below that average, the gap is a reason to ask why — maybe the book knows about a minutes limit, a tougher matchup, or a likely blowout — not a reason to assume the book is wrong. Gaps are questions, not conclusions. LegLock itself never blurs the two: player lines here are always research lines, they cannot be bet on this site, and there are no sportsbook links anywhere on the page. The only real market prices shown are the game odds (spread, total, moneyline) listed next to some games, provided by DraftKings, and they are labelled as context for the game — never mixed into a player&rsquo;s research numbers.</p>
-    <h3>The one-sentence version</h3>
-    <p>A research line tells you what a player has been; a sportsbook line tells you what the market expects tonight, at a price. LegLock deals in the first, on purpose, and says so on every page.</p>
-  </section>
-
-  <!-- ======= GUIDE: HOW TO READ A PROP BOARD (static text) ======= -->
-  <section class="view doc" id="view-guide-board">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button><button class="backbtn" data-page="guides">All guides</button></div>
-    <h2>How to Read a Prop Board</h2>
-    <p>A prop card packs a lot into a small space. This guide goes through the board piece by piece — the card itself, the three segments that organise it, the two views that cut it differently (Streaks and Risers), and the game-log popup behind every player&rsquo;s name — so each number lands with the context it needs.</p>
-    <h3>Anatomy of a prop card</h3>
-    <ul>
-      <li><b>Player and team.</b> Name, team and position at the top, with the headshot where one is available.</li>
-      <li><b>Streak badge.</b> The small box at the top right counts consecutive games the player has finished on the same side of the line — overs or unders in a row. It turns amber when the streak is long enough to be notable.</li>
-      <li><b>The line box.</b> The shaded band is the prop itself: Over or Under, the research line and the stat (for example, Over 24.5 Points). On the right, the player&rsquo;s last-10 average for that stat, so the line and the average it came from sit side by side.</li>
-      <li><b>Hit-rate bars.</b> Three bars — L5, L10, L20 — each showing the percentage of games in that window that landed on the card&rsquo;s side of the line, with the game count in the label. Green bars are the strongest rates, amber the middle band. The <a href="#" data-page="guide-hitrates">Hit Rates guide</a> explains how to weigh them.</li>
-      <li><b>Median and context.</b> The window row shows the median next to the average, and a context line underneath names tonight’s opponent, how that defence ranks against the stat, the player’s home and away averages, and a back-to-back flag when his team played last night.</li>
-      <li><b>The footer note.</b> A short context line, such as the next opponent or a minutes trend, and the Game log button that opens the full popup.</li>
-    </ul>
-    <h3>The three segments</h3>
-    <p><b>Top Props</b> is the default ranking: the board&rsquo;s props ordered by hit rate, filtered by the stat chips and the Filters panel (stat type, minimum L10 rate, overs and unders). <b>Streaks</b> reorganises the same players into sheets grouped by streak — who is on an over streak, who is on an under streak, and how long each run is — because a run of consecutive results reads differently from a percentage. <b>Watchlist</b> looks for change instead of consistency: single-game marks at least 35% above a player&rsquo;s own season average within his last four games, the kind of spike that often means a new role, more minutes, or a breakout worth investigating in the game log.</p>
-    <h3>Team Props</h3>
-    <p>Below the player board, the Team Props section covers team-level props &mdash; team totals, opponent totals, win margins, first-half and first-period totals, team threes and team shots &mdash; for every team in the league, each framed against its next game and grouped under a collapsible menu per team, with the opposing defence&rsquo;s rank and the team&rsquo;s rest days on the card.</p>
-    <h3>The Risers view</h3>
-    <p>The Risers tab applies almost the opposite filter. It starts with players in the bottom half by last-20 baseline — names the board normally overlooks. In the NBA and NFL there is no pass/fail bar: each qualifying player-stat gets a Riser Score that estimates whether the surge is likely to continue. Consistency carries the most weight (how many of the last 5 and last 10 games beat the baseline), then the current streak, then the size of the jump with the percentage capped so one wild game cannot dominate; in the NBA a real minutes increase — the most persistent signal of all — adds an opportunity boost, including when a higher-minutes teammate is on the injury report; the NFL counts a real usage increase instead (snap share and target or carry share), with the same teammate boost, and each NFL card shows the upcoming opponent&rsquo;s defensive rank for the stat. The score is scaled down when the evidence behind it is thin, only players with a game today or tomorrow are listed (for the NFL, a game in the current Thursday-to-Monday week), and the top 10 are shown with every component number on the card: baseline against last-5 average, the percentage jump, the last five values with the ones above baseline marked, and the next opponent with the player&rsquo;s average against that team. The NHL keeps a harder bar instead — last-5 average at least 50% above baseline, with a minimum absolute jump that scales by stat so tiny numbers cannot qualify on a technicality. A riser card is a research lead, not a verdict — the popup behind it shows whether the jump is minutes-driven or a couple of hot shooting nights.</p>
-    <h3>The game-log popup</h3>
-    <p>Every player tap opens the same popup, and it is deliberately summary-first. At the top: the player, his next game, and a stat switcher. Below that, one summary strip holds the research line with a −/+ stepper (move the line and every number recalculates), the Over/Under switch, the L5/L10/L20 hit-rate chips, and a grid of the numbers that matter — window average, record against the line, streak, and the player&rsquo;s average against his next opponent. A chart plots each game against the line, and under it the game log itself sits in a collapsible section giving one compact line per game: date, opponent, minutes, the stat value, and whether it landed over or under. The deeper material — extra split windows, home/away and head-to-head detail, and the full every-stat table — lives in two more collapsible sections below it. The three sections work as an accordion: opening any one closes the others, so only the section you are reading takes up space. The summary grid also carries the median, the average margin against the line and the standard deviation; an alt-line ladder shows the hit rate one and two steps either side of the line; and when a key teammate is on the injury report, a with/without line compares the player&rsquo;s average in the games that teammate missed &mdash; shown only when at least three such games exist &mdash; against the games he played.</p>
-    <h3>Putting a read together</h3>
-    <p>A disciplined read of one card takes under a minute: check the L20 bar for the baseline, the L10 for the level the line was built from, the L5 and streak badge for current form, then open the popup to see the minutes trend and the opponent split, and finish with the Injuries tab. If the windows disagree, the popup usually shows why. That sequence — baseline, level, form, context, availability — is the board working as designed. And the loop closes the next morning: the site’s results archive grades each day’s top props from the real logs, so yesterday’s board can be checked before today’s is trusted.</p>
-  </section>
-
-  <!-- ======= GUIDE: RESPONSIBLE PLAY (static text) ======= -->
-  <section class="view doc" id="view-guide-responsible">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button><button class="backbtn" data-page="guides">All guides</button></div>
-    <h2>Responsible Play</h2>
-    <p>LegLock is a statistics and information site. It offers no betting, takes no wagers, holds no accounts and links to no sportsbooks — and nothing on it is gambling or betting advice. The numbers here are historical information for research and entertainment. This guide exists because many readers also bet elsewhere, and the habits that keep research enjoyable are worth stating plainly.</p>
-    <h3>Keep the roles straight</h3>
-    <p>A hit rate describes games already played. It is not a prediction, a tip or a recommendation, and no percentage on this site changes the fact that any single game can go the other way. If you bet, treat research as one input among many — and never as a guarantee, because past performance does not guarantee future results.</p>
-    <h3>Habits that protect you</h3>
-    <ul>
-      <li><b>Set limits first.</b> Decide a budget and a time limit before you start, in money you can afford to lose entirely, and stop when you reach either limit.</li>
-      <li><b>Never chase losses.</b> Betting more to win back what is gone is the fastest route from entertainment to harm. A loss is a cost already paid, not a debt the next bet can collect.</li>
-      <li><b>Keep it occasional and social.</b> If it stops being fun, that is information — act on it early rather than late.</li>
-      <li><b>Do not bet when impaired or upset.</b> Alcohol, exhaustion and emotional stress all degrade exactly the judgement betting demands.</li>
-      <li><b>Know the law where you are.</b> Legal gambling age is 19+ in Ontario and varies by jurisdiction. Follow your local rules.</li>
-    </ul>
-    <h3>Warning signs</h3>
-    <p>Spending more time or money than intended, hiding betting from people close to you, borrowing to bet, missing work or bills, or feeling unable to stop are all signs that gambling has become a problem rather than a pastime. They are common, they are nothing to be ashamed of, and help works best early.</p>
-    <div class="callout"><p><b>Help in Ontario:</b> the ConnexOntario Problem Gambling Helpline — <b>1-866-531-2600</b> — is free, confidential and available 24 hours a day, 7 days a week.</p></div>
-    <p>The standalone <a href="#" data-page="responsible">Responsible Play page</a> carries the same information, and it is linked from every footer on the site.</p>
-  </section>
-
-  <!-- ======= RESPONSIBLE PLAY (static text) ======= -->
-  <section class="view doc" id="view-responsible">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button></div>
-    <h2>Responsible Play</h2>
-    <p>LegLock is a sports statistics and information site, built for research and entertainment. It is important to us that this page says clearly what that means and where the boundaries are.</p>
-    <div class="callout"><p>LegLock is a sports statistics and information site. Nothing here is gambling or betting advice — the statistics, averages and hit rates are historical information provided for research and entertainment only, and past performance does not guarantee future results. LegLock is not a prediction service or a tipster, and it offers no betting of any kind: no wagers are taken here, there are no betting accounts, and there are no links to sportsbooks.</p></div>
-    <h3>For adults, within the law</h3>
-    <p>Sports statistics content of this kind is intended for adults who are of legal age in their jurisdiction — 19 or older in Ontario. If you choose to gamble elsewhere, do so only where it is legal for you, only with licensed operators, and only ever with money you can afford to lose in full.</p>
-    <h3>Keeping it healthy</h3>
-    <ul>
-      <li><b>Budget before you begin.</b> Set a money limit and a time limit in advance, treat any loss as the cost of entertainment, and stop at the limit without exception.</li>
-      <li><b>Never chase.</b> Trying to win back losses by betting more or bigger turns a bad session into a worse one. Walk away; the games will be there tomorrow.</li>
-      <li><b>Betting is not income.</b> It cannot pay bills, clear debts or fix finances, and treating it as a way to make money is a warning sign in itself.</li>
-      <li><b>Protect the rest of life.</b> Sleep, work, family and friendships come first. If betting is crowding any of them out, it has already become a problem.</li>
-      <li><b>Take breaks and stay honest.</b> Regular breaks, and being open with people you trust about how much you bet, keep small problems small.</li>
-    </ul>
-    <h3>Signs to act on</h3>
-    <p>Needing to bet with larger amounts to feel the same excitement; being restless or irritable when trying to cut down; repeated unsuccessful attempts to stop; lying about betting; relying on others for money because of gambling losses. Any one of these is enough reason to reach out — you do not need all of them, and you do not need to wait.</p>
-    <div class="callout"><p><b>ConnexOntario Problem Gambling Helpline: 1-866-531-2600.</b> Free, confidential support and referrals, 24 hours a day, 7 days a week, for anyone in Ontario concerned about their own gambling or someone else&rsquo;s.</p></div>
-    <p>Research should stay what it is on this site: a look at the numbers, for the enjoyment of the game. If it ever becomes more than that, the number above is the most important one we publish.</p>
-  </section>
-
-  <!-- ======= CONTACT (static text) ======= -->
-  <section class="view doc" id="view-contact">
-    <div class="docnav"><button class="backbtn" data-back>&larr; Back to board</button></div>
-    <h2>Contact</h2>
-    <p>The public contact email for LegLock is <a href="mailto:support@leglock.online">support@leglock.online</a>. Email is the one way to reach us — there are no accounts on this site, no support desk and no social inbox to check instead — and every message is read.</p>
-    <h3>What to write about</h3>
-    <ul>
-      <li><b>Data corrections.</b> A stat line that looks wrong, a player missing from the board, a stale injury status, a head-to-head record that does not match the schedule — send the player, the league and what you saw, and it will be checked against the source data.</li>
-      <li><b>Questions about the numbers.</b> How a research line is calculated, what a hit-rate window means, why a player appears in Risers — the <a href="#" data-page="guides">Guides</a> answer most of these, and email covers the rest.</li>
-      <li><b>Privacy questions.</b> Anything about the <a href="#" data-page="privacy">Privacy Policy</a>, cookies or advertising on the site.</li>
-      <li><b>Feedback and ideas.</b> Features you would use, views that confuse you, stats you wish the board tracked.</li>
-    </ul>
-    <h3>What we cannot help with</h3>
-    <p>Betting accounts and sportsbook issues. LegLock takes no bets, holds no accounts and has no relationship with any sportsbook, so there is nothing here to unlock, settle or refund — a bookmaker&rsquo;s own support is the only route for questions about a bet placed with them. We also do not provide picks, predictions or personalised betting advice; the board and the guides are the whole service, and they are the same for everyone.</p>
-    <h3>Replies</h3>
-    <p>LegLock is a small project, so replies can take a few days and shorter, specific messages get answered fastest. Corrections that check out are fixed in the data as quickly as the refresh cycle allows, and they genuinely improve the board for everyone — thank you for sending them.</p>
-  </section>
-
-<!-- Adsterra banner - bottom of page -->
+  <!-- Adsterra banner - bottom of page -->
 <div class="ll-ad-banner" style="display:flex;justify-content:center;margin:12px auto 4px;max-width:100%;overflow:hidden" aria-label="Advertisement"><div class="ll-ad-m"><script>
   atOptions = {
     'key' : '41511eddd1de1947044b7cc781c75331',
@@ -651,13 +133,14 @@
   };
 </script>
 <script src="https://bauval.org/22/96057d5b2a021c3090b1ab5615230461"></script></div></div>
+
   <footer>
     <nav class="footlinks" aria-label="Site information">
-      <button data-page="privacy">Privacy Policy</button>
-      <button data-page="about">About</button>
-      <button data-page="guides">Guides</button>
-      <button data-page="responsible">Responsible Play</button>
-      <button data-page="contact">Contact</button>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/about/">About</a>
+      <a href="/guides/">Guides</a>
+      <a href="/guides/responsible-play/">Responsible Play</a>
+      <a href="/contact/">Contact</a>
     </nav>
     <span>LegLock — sports statistics &amp; information only — not gambling advice. No bets are taken here.</span>
     <span id="snapStamp"></span>
@@ -666,92 +149,10 @@
   </footer>
 </div>
 
-
-  <!-- ======= PLAYERS TO WATCH POPUP (z-index 900) ======= -->
-  <div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-label="Players to watch">
-    <div class="backdrop" data-close-pw></div>
-    <div class="sheet">
-      <div class="sheetgrab" aria-hidden="true"><span></span></div>
-      <div class="sheethead">
-        <div><h3 id="pwTitle">Players to watch</h3><div class="sub" id="pwSub"></div></div>
-        <button class="toolbtn h2hbtn" id="pwH2hBtn" aria-expanded="false">Team H2H</button>
-        <button class="xbtn" id="pwClose" aria-label="Close players to watch">&times;</button>
-      </div>
-      <div class="h2hpanel" id="pwH2hPanel" aria-live="polite"></div>
-      <div id="pwBody"></div>
-    </div>
-  </div>
-
-  <!-- ======= GAME LOG POPUP (z-index 1000 — always on top of any other popup) ======= -->
-  <div class="modal" id="logModal" role="dialog" aria-modal="true" aria-label="Player game log">
-    <div class="backdrop" data-close-log></div>
-    <div class="sheet">
-      <div class="sheetgrab" aria-hidden="true"><span></span></div>
-      <div class="sheethead">
-        <div class="avatar" id="logAvatar">P</div>
-        <div class="lghtitle"><h3 id="logTitle">Game Log</h3><div class="sub" id="logSub"></div></div>
-        <button class="xbtn" id="logClose" aria-label="Close game log">&times;</button>
-      </div>
-      <div class="logstatrow">
-        <span class="lab">Stat</span>
-        <div class="chips" id="wsStatChips"></div>
-      </div>
-      <select id="playerSel" hidden aria-hidden="true" tabindex="-1"></select>
-      <div class="panel logsum" id="wsPanel"></div>
-      <div class="splits" id="wsSplits" role="group" aria-label="Game log windows">
-        <span class="lab">Window</span>
-        <button class="chip" data-split="all" aria-pressed="true">All</button>
-        <button class="chip" data-split="l5" aria-pressed="false">Last 5</button>
-        <button class="chip" data-split="l10" aria-pressed="false">Last 10</button>
-        <button class="chip" data-split="l25" aria-pressed="false">Last 25</button>
-        <button class="chip" data-split="l50" aria-pressed="false">Last 50</button>
-        <button class="chip" data-split="l82" aria-pressed="false">Last 82</button>
-      </div>
-      <div class="graph" id="wsGraph"></div>
-      <div class="graph" id="wsTrend"></div>
-      <details class="moredet" id="wsLogDet" open>
-        <summary id="wsLogSummary">Game log</summary>
-        <div class="gamelist" id="wsLogWrap"></div>
-      </details>
-      <details class="moredet" id="wsMoreDet">
-        <summary>More splits &amp; head-to-head</summary>
-        <div class="splits" id="wsSplits2" role="group" aria-label="More game log splits">
-          <button class="chip" data-split="h2h" aria-pressed="false">Head-to-Head</button>
-          <button class="chip" data-split="home" aria-pressed="false">Home</button>
-          <button class="chip" data-split="away" aria-pressed="false">Away</button>
-          <span class="lab" style="margin-left:8px">Vs</span>
-          <select class="sel" id="oppSel" aria-label="Head-to-head opponent"></select>
-        </div>
-        <div class="h2hblock" id="wsH2h"></div>
-      </details>
-      <details class="moredet" id="wsFullDet">
-        <summary>Full stat lines — every game, all stats</summary>
-        <div class="logwrap" id="wsFullTable"></div>
-      </details>
-    </div>
-  </div>
-
-  <!-- ======= REGRESSION RISK DEFINITION POPOVER (one shared tooltip, floated above the board) ======= -->
-  <div class="modal" id="teamModal" role="dialog" aria-modal="true" aria-label="Team props">
-    <div class="backdrop" data-close-team></div>
-    <div class="sheet">
-      <div class="sheetgrab" aria-hidden="true"><span></span></div>
-      <div class="sheethead">
-        <div class="lghtitle"><h3 id="teamPopTitle">Team Props</h3><div class="sub" id="teamPopSub"></div></div>
-        <button class="xbtn" id="teamClose" aria-label="Close team props">&times;</button>
-      </div>
-      <div id="teamPopBody"></div>
-    </div>
-  </div>
-  <div class="regpop" id="regPop" role="tooltip" hidden><b>Regression risk</b> — Hot over the short window, but the last-20 record is much weaker. Rates like this usually cool back toward the longer-term average.</div>
-  <div class="regpop" id="sigPop" role="tooltip" hidden></div>
-  <div class="regpop" id="rankPop" role="tooltip" hidden><p style="margin:0 0 7px"><b>Signal</b> — Ranks by Signal Score — the hit rate adjusted for sample size, how far the player&rsquo;s average clears the line, and how meaningful the line is. A perfect 9-for-9 on a rare stat won&rsquo;t outrank a proven 80% over 20 games.</p><p style="margin:0"><b>Classic</b> — Ranks by raw hit rate over the selected games window, highest first, no adjustments — the original LegLock ordering.</p></div>
-
-
-
-
-
-
+<div class="bmodal" id="modal" role="dialog" aria-modal="true">
+  <div class="bbackdrop" id="modalBackdrop"></div>
+  <div class="bsheet"><div id="modalBody"></div></div>
+</div>
 
 <script src="/assets/data-nba.js"></script>
 <script src="/assets/data-nba-prev.js"></script>
@@ -761,17 +162,8 @@
 <script src="/assets/data-nhl-prev.js"></script>
 <script src="/assets/data-teams.js"></script>
 <script src="/assets/data-merge.js"></script>
-<script src="/assets/nfl-usage.js"></script>
 <script src="/assets/images.js"></script>
-<script>
-(function(){ if(!window.__IMG) return;
-  var L=document.querySelector(".brand img"); if(L) L.src=window.__IMG.logo;
-  var r=document.querySelector("img.deal-rest"); if(r) r.src=window.__IMG.dealRest;
-  var g=document.querySelector("img.deal-glow"); if(g) g.src=window.__IMG.dealGlow;
-})();
-</script>
-<script src="/assets/app.js?v=23"></script>
-<script>if (window.showView) showView("discover");</script>
-<script src="/assets/consent.js" defer></script>
+<script src="/assets/board.js?v=1"></script>
+<script src="/assets/consent.js"></script>
 </body>
 </html>
