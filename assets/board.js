@@ -764,8 +764,8 @@ function schedulePoll(){startGamesPoller();}
 function winOptions(lg,isTeam){
  if(isTeam)return lg==="NFL"?[["5","L5"],["10","L10"],["season","Season"]]
   :[["5","L5"],["10","L10"],["20","L20"],["season","Season"]];
- return lg==="NFL"?[["long","L30"],["5","L5"],["10","L10"],["season","Season"]]
-  :[["long","L82"],["5","L5"],["10","L10"],["20","L20"],["50","L50"],["season","Season"]];
+ return lg==="NFL"?[["5","L5"],["10","L10"],["long","L30"],["season","Season"]]
+  :[["5","L5"],["10","L10"],["20","L20"],["50","L50"],["long","L82"],["season","Season"]];
 }
 function winVals(vals,win){
  if(win==="season")return vals.filter(function(x){return x.season==="cur";});
