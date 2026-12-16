@@ -140,7 +140,7 @@ function buildLeague(lg){
    l20:a?a.rate(20,over):null,season:a?a.seasonRate(over):null,
    long:a?a.rate(cap(lg),over):null,longLabel:"L"+cap(lg),
    projAvg:a?a.proj:t.avg,avg:t.avg,recent:vals.slice(0,10).map(function(x){return x.v;}),
-   rows:rows.slice(0,10)});
+   vals:vals,rows:rows.slice(0,10),rowsAll:rows});
  });
  teamProps.sort(function(x,y){return y.model-x.model;});
  L[lg]={data:d,defs:defs,props:props,teamProps:teamProps,games:games,inj:inj};
@@ -760,53 +760,37 @@ function fetchGames(lg){
 }
 function schedulePoll(){startGamesPoller();}
 
-/* ---------- betting math ---------- */
-var oddsInput="";
-function parseOdds(s){
- s=String(s||"").trim();if(!s)return null;
- var v=parseFloat(s);if(!isFinite(v))return null;
- if(v>1&&v<100)return v; /* decimal */
- if(v<=-100)return 1+100/Math.abs(v); /* american -110 */
- if(v>=100)return 1+v/100; /* american +150 */
- return null;
+/* ---------- games-window filter (popups) ---------- */
+function winOptions(lg,isTeam){
+ if(isTeam)return lg==="NFL"?[["5","L5"],["10","L10"],["season","Season"]]
+  :[["5","L5"],["10","L10"],["20","L20"],["season","Season"]];
+ return lg==="NFL"?[["long","L30"],["5","L5"],["10","L10"],["season","Season"]]
+  :[["long","L82"],["5","L5"],["10","L10"],["20","L20"],["50","L50"],["season","Season"]];
 }
-function oddsMath(p,odds){
- var be=1/odds,ev=p*odds-1,b=odds-1,q=1-p;
- var kelly=Math.max(0,(b*p-q)/b);
- return {be:be,edge:p-be,ev:ev,fair:1/p,qKelly:kelly/4};
+function winVals(vals,win){
+ if(win==="season")return vals.filter(function(x){return x.season==="cur";});
+ if(win==="long"||!win)return vals;
+ return vals.slice(0,parseInt(win,10));
 }
-function oddsToolHtml(modelPct,label,saveCtx){
- return '<div class="bodds"><div class="bsec" style="margin-top:10px">Odds math'+
-  (label?" · "+esc(label):"")+'</div>'+
-  '<label class="bsub">Your odds (decimal like 1.91, or American like -110) '+
-  '<input class="boddsin" type="text" inputmode="decimal" placeholder="1.91" value="'+
-  esc(oddsInput)+'" data-model="'+modelPct+'"></label>'+
-  '<div class="boddsout"></div>'+
-
-  '<div class="bsub">Math only, not advice. Model % is an estimate, not a guarantee. '+
-  'Statistics/research only — not gambling advice.</div></div>';
+function winLabel(lg,win,isTeam){
+ var o=winOptions(lg,isTeam).filter(function(x){return x[0]===win;})[0];
+ return o?o[1]:win;
 }
-function renderOddsOut(box){
- var inp=box.querySelector(".boddsin"),out=box.querySelector(".boddsout");
- var odds=parseOdds(inp.value),p=parseFloat(inp.dataset.model)/100;
- if(!odds){out.innerHTML=inp.value?'<span class="bsub">Enter decimal odds above 1.00 or American odds like -110 / +150.</span>':"";return;}
- var m=oddsMath(p,odds);
- function pc(x){return (x*100).toFixed(1)+"%";}
- out.innerHTML='<div class="bstatgrid">'+
-  [["Break-even",pc(m.be)],["Edge",(m.edge>=0?"+":"")+pc(m.edge)],
-   ["EV per $1",(m.ev>=0?"+$":"-$")+Math.abs(m.ev).toFixed(2)],
-   ["Fair odds",m.fair.toFixed(2)],["Quarter-Kelly",pc(m.qKelly)+" of bankroll"]]
-  .map(function(r){return '<div class="bstat"><div class="v">'+r[1]+
-   '</div><div class="k">'+r[0]+"</div></div>";}).join("")+"</div>";
+function winChipsHtml(lg,win,isTeam){
+ return '<div class="bchips" id="winChips"><span class="bstatlab">Games</span>'+
+  winOptions(lg,isTeam).map(function(o){
+   return '<button type="button" class="bchip" data-win="'+o[0]+
+   '" aria-pressed="'+(o[0]===win)+'">'+o[1]+"</button>";}).join("")+"</div>";
 }
-function bindOddsTools(root){
- $$(".bodds",root||document).forEach(function(box){
-  renderOddsOut(box);
-  box.querySelector(".boddsin").addEventListener("input",function(e){
-   oddsInput=e.target.value;
-   $$(".boddsin").forEach(function(i){if(i!==e.target)i.value=oddsInput;});
-   $$(".bodds").forEach(renderOddsOut);});
- });
+function winSummary(vals,line,over,dir,label,statLabel){
+ if(!vals.length)return '<div class="bsub">'+esc(label)+": no games in window.</div>";
+ var hits=vals.filter(function(x){return over?x.v>line:x.v<line;}).length;
+ var avg=vals.reduce(function(a,x){return a+x.v;},0)/vals.length;
+ var streak=0;for(var j=0;j<vals.length;j++){
+  if(over?vals[j].v>line:vals[j].v<line)streak++;else break;}
+ return '<div class="bsub"><b>'+esc(label)+"</b> · "+dir+" "+fmt(line)+" "+esc(statLabel)+
+  " hit <b>"+hits+"/"+vals.length+" ("+Math.round(100*hits/vals.length)+"%)</b> · avg "+
+  fmt(avg)+(streak>=2?" · streak "+streak:"")+"</div>";
 }
 /* ---------- Monte Carlo (popup) + Elo team ratings ---------- */
 function monteCarloHtml(p,opt,model){
@@ -939,7 +923,7 @@ function openPlayer(lg,pid,key){
  var opts=statOptions(lg,pid);if(!opts.length)return;
  var cur=opts.filter(function(o){return o.key===key;})[0]||opts[0];
  var prop=B.props.filter(function(p){return p.pid===pid&&p.key===cur.key;})[0];
- popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:cur.line,baseLine:cur.line,
+ popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:cur.line,baseLine:cur.line,win:"long",
   dir:prop?prop.dir:"Over",name:pl.name||(prop&&prop.name)||pid,
   team:pl.team||(prop&&prop.team)||"",pos:pl.pos||"",img:pl.img||null,
   injury:B.inj[String(pl.name||"").toLowerCase()]||null};
@@ -978,7 +962,8 @@ function renderPlayer(){
  var a=analyze(p.lg,opt.vals,p.line,p.key),over=p.dir==="Over";
  var model=Math.round(over?a.pOver:100-a.pOver);
  var step=YARDAGE[p.key]?5:.5,changed=p.line!==p.baseLine;
- var chart=opt.vals.slice(0,20).reverse();
+ var wvals=winVals(opt.vals,p.win),wlabel=winLabel(p.lg,p.win,false);
+ var chart=(p.win==="long"?opt.vals.slice(0,20):wvals).slice().reverse();
  var maxV=Math.max.apply(null,chart.map(function(x){return x.v;}).concat([p.line,1]));
  var linePct=Math.min(100,p.line/maxV*100);
  var html='<div class="bsheethead">'+avHtml(p.img,p.name)+'<div><h2>'+esc(p.name)+
@@ -998,9 +983,10 @@ function renderPlayer(){
   "</div>"+
   '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
   '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
-  (a.streak(over)>=2?'<span class="bstreak">Streak '+a.streak(over)+"</span>":"")+"</div>"+
-  oddsToolHtml(model,p.dir+" "+fmt(p.line)+" "+opt.label,
-   p.name+" "+p.dir+" "+fmt(p.line)+" "+opt.label)+
+  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
+   return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
+  winChipsHtml(p.lg,p.win,false)+
+  winSummary(wvals,p.line,over,p.dir,wlabel,opt.label)+
   monteCarloHtml(p,opt,model)+
   '<div class="bstatgrid">'+
    [["L5",a.rate(5,over)],["L10",a.rate(10,over)],["L20",a.rate(20,over)],
@@ -1014,10 +1000,10 @@ function renderPlayer(){
    chart.map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return '<div class="bbar'+(hit?" hit":"")+'" style="height:'+
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
-  '</div><div class="bchartlab">Last '+chart.length+' games (oldest → newest) · dashed line = '+fmt(p.line)+"</div>"+
+  '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmt(p.line)+"</div>"+
   vsOppHtml(p,opt,a,over)+
-  '<div class="bsec">Game log</div><table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
-   opt.vals.slice(0,20).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
+  '<div class="bsec">Game log · '+esc(wlabel)+'</div><table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
+   (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
      fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>";
  openModal(html);
@@ -1031,7 +1017,8 @@ function renderPlayer(){
  $("#lineInput").addEventListener("change",function(e){
   var v=parseFloat(e.target.value);if(isFinite(v)&&v>0)p.line=v;renderPlayer();});
  var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer();});
- bindOddsTools($("#modalBody"));
+ $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
+  p.win=b.dataset.win;renderPlayer();});});
 }
 
 function teamH2HHtml(lg,team,list){
@@ -1046,27 +1033,32 @@ function teamH2HHtml(lg,team,list){
     "</td><td>"+esc(m.as)+"–"+esc(m.hs)+'</td><td><b>'+esc(winner)+"</b></td></tr>";}).join("")+
   "</table>":'<div class="bsub">No recent meetings in data.</div>');
 }
+var teamWin="10";
 function openTeam(lg,team){
  var B=buildLeague(lg);
  var list=B.teamProps.filter(function(t){return t.team===team;});
  var shown=state.dir==="All"?capUnders(list):list.filter(function(t){return t.dir===state.dir;});
  var name=(list[0]&&list[0].teamName)||team;
  var html='<div class="bsheethead"><span class="bav">'+esc(team)+'</span><div><h2>'+esc(name)+
-  '</h2><div class="bsub">Team props · last 10 games shown</div></div>'+
+  '</h2><div class="bsub">Team props · '+esc(winLabel(lg,teamWin,true))+' games shown</div></div>'+
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
-  dirSwitchHtml("teamDir")+teamH2HHtml(lg,team,list)+
+  dirSwitchHtml("teamDir")+winChipsHtml(lg,teamWin,true)+teamH2HHtml(lg,team,list)+
   eloHtml(lg,team,(list[0]&&list[0].opp)||nextOpp(lg,team),list[0]&&list[0].home)+
   (shown.length?shown.map(function(t){
+   var wv=winVals(t.vals||[],teamWin),over=t.dir==="Over";
+   var wrows=teamWin==="season"?(t.rowsAll||t.rows):(t.rowsAll||t.rows).slice(0,parseInt(teamWin,10));
+   var rec={dir:t.dir,line:t.line,recent:wv.map(function(x){return x.v;})};
    return '<div class="bsec">'+esc(t.statLabel)+" — "+t.dir+" "+fmt(t.line)+
     ' · Model '+t.model+'%</div>'+ratesHtml(t)+
-    oddsToolHtml(t.model,team+" "+t.dir+" "+fmt(t.line)+" "+t.statLabel,
-     team+" "+t.dir+" "+fmt(t.line)+" "+t.statLabel)+
-    '<div class="brecent" style="margin-top:5px">Last 10: '+recentHtml(t)+"</div>"+
+    winSummary(wv,t.line,over,t.dir,winLabel(lg,teamWin,true),t.statLabel)+
+    '<div class="brecent" style="margin-top:5px">'+esc(winLabel(lg,teamWin,true))+": "+recentHtml(rec)+"</div>"+
     '<table class="blog"><tr><th>Date</th><th>Opp</th><th>PF</th><th>PA</th></tr>'+
-    t.rows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
+    wrows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
      esc(r.opp)+"</td><td>"+fmt(r.pf)+"</td><td>"+fmt(r.pa)+"</td></tr>";}).join("")+"</table>";
   }).join(""):'<div class="bempty">No team props under the current filter.</div>');
- openModal(html);bindDirSwitch("teamDir",function(){openTeam(lg,team);});bindOddsTools($("#modalBody"));
+ openModal(html);bindDirSwitch("teamDir",function(){openTeam(lg,team);});
+ $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
+  teamWin=b.dataset.win;openTeam(lg,team);});});
 }
 
 
