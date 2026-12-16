@@ -804,40 +804,150 @@ function dropSec(attrs,title,open,body){
   ' aria-expanded="'+!!open+'">'+title+' <span class="bmcarrow">'+(open?"▴":"▾")+
   "</span></button></div>"+(open?body:"");
 }
-/* ---------- Monte Carlo (popup) + Elo team ratings ---------- */
-function monteCarloHtml(p,opt,model){
- var vals=opt.vals;if(vals.length<5)return "";
- if(!p.mcOpen)return '<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="false">Monte Carlo · 2,000 simulations <span class="bmcarrow">▾</span></button></div>';
- var draws=[],N=2000,i;
- var pairs=vals.filter(function(x){return num(x.g.s.minutes)>0;})
-  .map(function(x){return {min:x.g.s.minutes,rate:x.v/x.g.s.minutes};});
- if(p.lg==="NBA"&&pairs.length>=5){
-  for(i=0;i<N;i++){
-   var a=pairs[Math.floor(Math.random()*pairs.length)];
-   var b=pairs[Math.floor(Math.random()*pairs.length)];
-   draws.push(a.min*b.rate);}
- }else{
-  for(i=0;i<N;i++)draws.push(vals[Math.floor(Math.random()*vals.length)].v);
+/* ---------- Monte Carlo (popup) + Elo team ratings ----------
+   Upgraded sim: recency-weighted minutes x per-minute rate (NBA; combo
+   components come from the same sampled game, so they stay correlated),
+   opponent-allowance + pace scaling, negative-binomial noise for count
+   stats, calibration shrinkage toward 50%, 10,000 draws, stable seed so
+   the numbers do not jitter between taps. Parameters set from the
+   walk-forward backtest (see MC_* constants). */
+var MC_N=10000,MC_SHRINK=1,MC_OPP_POW=0.5,MC_PACE_POW=0,MC_NB=0; /* backtest: NB noise, pace and shrinkage hurt out-of-sample; recency weighting + minutes + half-strength opponent allowance helped */
+var MC_COUNT={NBA:{threePointersMade:1,steals:1,blocks:1,totalRebounds:1,assists:1},
+ NHL:{goals:1,assists:1,points:1,shotsTotal:1,saves:1},
+ NFL:{passingTouchdowns:1,rushingTouchdowns:1,receivingTouchdowns:1,receptions:1}};
+function mcSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){
+ h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mcRng(seed){var a=seed;return function(){a|=0;a=a+0x6D2B79F5|0;
+ var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296;};}
+function mcGauss(rng){var u=0,v=0;while(!u)u=rng();while(!v)v=rng();
+ return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v);}
+function mcGamma(rng,shape){ /* Marsaglia-Tsang, scale 1 */
+ if(shape<1)return mcGamma(rng,shape+1)*Math.pow(rng(),1/shape);
+ var d=shape-1/3,c=1/Math.sqrt(9*d),x,v,u;
+ for(;;){x=mcGauss(rng);v=1+c*x;if(v<=0)continue;v=v*v*v;u=rng();
+  if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v;}}
+function mcPoisson(rng,lambda){
+ if(lambda<=0)return 0;
+ if(lambda>40)return Math.max(0,Math.round(lambda+Math.sqrt(lambda)*mcGauss(rng)));
+ var L=Math.exp(-lambda),k=0,pr=1;
+ do{k++;pr*=rng();}while(pr>L);return k-1;}
+var mcAllowCache={};
+function mcOppFactor(lg,key,team){
+ var opp=nextOpp(lg,team);if(!opp)return {f:1,opp:null};
+ var ck=lg+"|"+key+"|"+opp;
+ if(mcAllowCache[ck]!=null)return mcAllowCache[ck];
+ var d=DATA.leagues[lg]||{},logs=d.logs||{},sum=0,n=0,osum=0,on=0;
+ Object.keys(logs).forEach(function(pid){
+  (logs[pid]||[]).forEach(function(g){
+   var s={},src=g.s||{};Object.keys(src).forEach(function(kk){s[kk]=src[kk];});
+   if(lg==="NBA")COMBOS.forEach(function(c){
+    if(c[2].every(function(kk){return num(s[kk])!=null;}))
+     s[c[0]]=c[2].reduce(function(a,kk){return a+s[kk];},0);});
+   var v=num(s[key]);if(v==null)return;
+   sum+=v;n++;
+   if(String(g.opp||"").replace(/^(vs|@)\s*/,"")===opp){osum+=v;on++;}});});
+ var f=1;
+ if(n>=50&&on>=10&&sum>0){
+  var league=sum/n,shrunk=(osum+30*league)/(on+30);
+  f=Math.min(1.15,Math.max(.85,shrunk/league));}
+ /* pace proxy: opponent game totals (pf+pa) vs league, from team logs */
+ var tlogs=(((window.TEAMS_DATA||{}).logs||{})[lg])||{},tsum=0,tn=0,psum=0,pn=0;
+ Object.keys(tlogs).forEach(function(tm){
+  ((tlogs[tm]||{}).rows||[]).forEach(function(r){
+   if(num(r.pf)==null||num(r.pa)==null)return;
+   tsum+=r.pf+r.pa;tn++;
+   if(tm===opp){psum+=r.pf+r.pa;pn++;}});});
+ var pf=1;
+ if(tn>=50&&pn>=5&&tsum>0){
+  var tl=tsum/tn,ps=(psum+20*tl)/(pn+20);
+  pf=Math.min(1.05,Math.max(.95,ps/tl));}
+ var out={f:Math.pow(f,MC_OPP_POW)*Math.pow(pf,MC_PACE_POW),opp:opp,allow:f,pace:pf};
+ mcAllowCache[ck]=out;return out;
+}
+function monteCarloHtml(p,opt,model,wvals,wlabel){
+ var vals=(wvals&&wvals.length>=5)?wvals:opt.vals;
+ if(vals.length<5)return "";
+ var head='<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+
+  !!p.mcOpen+'">Monte Carlo · 10,000 simulations <span class="bmcarrow">'+
+  (p.mcOpen?"▴":"▾")+"</span></button></div>";
+ if(!p.mcOpen)return head;
+ var hl=halfLife(p.lg),weights=[],wsum=0;
+ vals.forEach(function(x,i){
+  var w=Math.pow(.5,i/hl)*(x.season==="prev"?.55:1);weights.push(w);wsum+=w;});
+ var cum=[],acc=0;
+ weights.forEach(function(w){acc+=w/wsum;cum.push(acc);});
+ var seed=mcSeed(p.lg+"|"+p.pid+"|"+opt.key+"|"+p.win+"|"+vals.length+
+  "|"+(vals[0]&&vals[0].g.d));
+ var rng=mcRng(seed);
+ function pick(){var r=rng(),lo=0,hi=cum.length-1;
+  while(lo<hi){var mid=(lo+hi)>>1;if(cum[mid]<r)lo=mid+1;else hi=mid;}return lo;}
+ var mu=0;vals.forEach(function(x,i){mu+=weights[i]/wsum*x.v;});
+ var variance=0;vals.forEach(function(x,i){variance+=weights[i]/wsum*(x.v-mu)*(x.v-mu);});
+ var sd=Math.sqrt(variance);
+ var of=mcOppFactor(p.lg,opt.key,p.team),factor=of.f;
+ var isCount=!!(MC_COUNT[p.lg]||{})[opt.key];
+ var rDisp=isCount?Math.min(50,Math.max(.5,mu*mu/Math.max(variance-mu,.1*mu+1e-9))):0;
+ var hasMin=p.lg==="NBA"&&vals.filter(function(x){return num(x.g.s.minutes)>0;}).length>=5;
+ var draws=[],i;
+ for(i=0;i<MC_N;i++){
+  var base;
+  if(hasMin){
+   var a=vals[pick()],b=vals[pick()];
+   var ma=num(a.g.s.minutes),mb=num(b.g.s.minutes);
+   base=(ma>0&&mb>0)?ma*(b.v/mb):b.v; /* minutes x rate; combo = same-game rate */
+  }else base=vals[pick()].v;
+  var mean=Math.max(base*factor,0),val;
+  if(MC_NB&&isCount){
+   var lam=mean<=0?0:mcGamma(rng,Math.max(rDisp*mean/Math.max(mu,1e-9),.05))*(mu/rDisp);
+   val=mcPoisson(rng,lam);
+  }else if(MC_NB){
+   val=mean+.12*sd*mcGauss(rng);
+  }else val=mean;
+  draws.push(val);
  }
- var over=p.dir==="Over";
- var hits=draws.filter(function(v){return over?v>p.line:v<p.line;}).length;
- var pct=Math.round(100*hits/N);
- var lo=Math.min.apply(null,draws),hi=Math.max.apply(null,draws);
+ var overN=0,underN=0,sum=0;
+ draws.forEach(function(v){sum+=v;if(v>p.line)overN++;else if(v<p.line)underN++;});
+ var pOverRaw=overN/MC_N,pUnderRaw=underN/MC_N;
+ var pOver=.5+(pOverRaw-.5)*MC_SHRINK,pUnder=.5+(pUnderRaw-.5)*MC_SHRINK;
+ var sorted=draws.slice().sort(function(a,b){return a-b;});
+ function pctile(q){return sorted[Math.min(MC_N-1,Math.floor(q*MC_N))];}
+ var median=pctile(.5),mean=sum/MC_N,p10=pctile(.1),p90=pctile(.9);
+ var lo=sorted[0],hi=sorted[MC_N-1];
  var bins=new Array(12).fill(0),span=(hi-lo)||1;
  draws.forEach(function(v){bins[Math.min(11,Math.floor((v-lo)/span*12))]++;});
- var maxB=Math.max.apply(null,bins);
- var lineBin=Math.max(0,Math.min(11,Math.floor((p.line-lo)/span*12)));
- return '<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+!!p.mcOpen+'">Monte Carlo · 2,000 simulations <span class="bmcarrow">'+(p.mcOpen?"▴":"▾")+"</span></button></div>"+
-  (p.mcOpen?'<div class="bmcbody">':"")+
-  '<div class="bsub">'+(p.lg==="NBA"&&pairs.length>=5?
-   "Minutes sampled from his recent games × his per-minute rate.":
-   "Bootstrapped from his recent game values (no minutes/TOI in the data for this league).")+
-  " Simulated "+p.dir+" "+fmtLine(p.line)+": <b>"+pct+"%</b> vs Model "+model+"%.</div>"+
-  '<div class="bmchist">'+bins.map(function(c,i){
-   return '<div class="bmcbar'+(i===lineBin?" linebin":"")+'" style="height:'+
-    Math.max(3,c/maxB*100)+'%" title="'+c+' sims"></div>';}).join("")+"</div>"+
-  '<div class="bchartlab">Simulated outcomes '+fmt(lo)+" – "+fmt(hi)+
-  " · highlighted bar contains the line</div>"+(p.mcOpen?"</div>":"");
+ var maxB=Math.max.apply(null,bins),modeBin=bins.indexOf(maxB);
+ var modeVal=lo+(modeBin+.5)*span/12;
+ var linePct=Math.min(100,Math.max(0,(p.line-lo)/span*100));
+ function statBox(v,k,cls){return '<div class="bmcstat'+(cls?" "+cls:"")+
+  '"><div class="v">'+v+'</div><div class="k">'+k+"</div></div>";}
+ var note=(hasMin?"Minutes drawn from his "+esc(wlabel||"recent")+
+    " games × his per-minute rate":"Drawn from his "+esc(wlabel||"recent")+
+    " game values (no minutes/TOI in the data for this league)")+
+   (of.opp?"; scaled for "+esc(of.opp)+" allowance (×"+factor.toFixed(2)+")":"")+
+   ". Recent games weighted more. Model "+model+"%.";
+ return head+'<div class="bmcbody">'+
+  '<div class="bmcgrid">'+
+   statBox(Math.round(pOver*100)+"%","Over "+fmtLine(p.line),"over")+
+   statBox(Math.round(pUnder*100)+"%","Under "+fmtLine(p.line),"under")+
+   statBox(fmt(median),"Median")+
+   statBox(fmt(mean),"Mean")+
+   statBox(fmt(modeVal),"Most common")+
+   statBox(fmt(p10)+"–"+fmt(p90),"10th–90th %ile")+
+  "</div>"+
+  '<div class="bmchistwrap"><div class="bmcline" style="left:'+linePct+
+   '%"><span>Line '+fmtLine(p.line)+"</span></div>"+
+  '<div class="bmchist">'+bins.map(function(c,bi){
+   var blo=lo+bi*span/12,bhi=lo+(bi+1)*span/12;
+   return '<div class="bmccol"><span class="bmcpct">'+
+    (c/MC_N*100>=4?Math.round(c/MC_N*100)+"%":"")+'</span>'+
+    '<div class="bmcbar" style="height:'+Math.max(3,c/maxB*100)+
+    '%" title="'+fmt(blo)+"–"+fmt(bhi)+": "+c+' sims ('+
+    Math.round(c/MC_N*100)+'%)"></div></div>';}).join("")+"</div>"+
+  '<div class="bmcaxis"><span>'+fmt(lo)+'</span><span>'+fmt(lo+span/3)+
+   '</span><span>'+fmt(lo+2*span/3)+'</span><span>'+fmt(hi)+"</span></div>"+
+  '<div class="bchartlab">Simulated '+esc(opt.label)+' outcomes · bar % = share of 10,000 sims · amber line = '+fmtLine(p.line)+"</div>"+
+  '<div class="bmcnote">'+note+"</div></div>";
 }
 var eloCache={};
 function eloRatings(lg){
@@ -1032,7 +1142,7 @@ function renderPlayer(keepScroll){
     return '<div class="bbar'+(hit?" hit":"")+'" style="height:'+
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
   '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmtLine(p.line)+"</div>"+
-  vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model)+
+  vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model,wvals,wlabel)+
   dropSec('id="logToggle"','Game log · '+esc(wlabel),p.logOpen,'<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
    (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
