@@ -328,3 +328,48 @@ body.modal-open{overflow:hidden}
 .bgrab{width:44px;height:5px;border-radius:999px;background:var(--line2);margin:-4px auto 10px;touch-action:none;cursor:grab;flex:none}
 .bsheethead{touch-action:none;cursor:grab}
 .bsheethead button{cursor:pointer}
+
+/* compact popups: ~15-20% tighter, everything inside the border */
+.bsheet{box-sizing:border-box;overflow-x:hidden;padding:11px 11px calc(18px + env(safe-area-inset-bottom));border-radius:16px}
+.bsheet *, .bsheet *::before, .bsheet *::after{box-sizing:border-box}
+.bgrab{margin:-2px auto 7px}
+.bsheethead{gap:8px;margin-bottom:7px}
+.bsheethead .bav{width:40px;height:40px;font-size:13px}
+.bsheethead h2{font-size:17px}
+.bsheet .bsub{font-size:11px}
+.bclose{width:40px;height:40px;min-height:40px}
+.bsheet .bmodel{margin:2px 0 0;gap:5px}
+.bsheet .bmodel .pct{font-size:19px}
+.bsheet .bchips{margin:6px 0;gap:4px}
+.bsheet .bchip{min-height:36px;padding:4px 9px;font-size:12px}
+.bsheet .bchiprow{margin:4px 0;padding:1px 1px 4px}
+.bsheet .bwinrow{gap:4px;margin:6px 0}
+.bsheet .bwinrow .bchip{padding:4px 1px}
+.bsheet .bstep{margin:7px 0;gap:4px}
+.bsheet .bstepbtn{width:40px;height:40px;min-height:40px;font-size:17px;border-radius:10px}
+.bsheet .blineinput{font-size:17px;min-height:40px;padding:5px 2px;border-radius:10px}
+.bsheet .bstep .bdir button{min-height:38px}
+.bsheet .breset{min-height:36px;width:48px}
+.bsheet .bstatgrid{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:5px;margin:7px 0}
+.bsheet .bstat{padding:5px 5px;border-radius:9px;min-width:0}
+.bsheet .bstat .v{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsheet .bstat .k{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsheet .bchart{height:70px;padding:8px 8px 5px;margin:7px 0 3px;gap:2px}
+.bsheet .bchartlab{margin-bottom:5px;font-size:10.5px}
+.bsheet .bsec{margin:11px 0 4px;padding-top:9px;font-size:13.5px}
+.bsheet .bmcbtn{min-height:36px;padding:4px 0}
+.bsheet .bmcbody{padding:0 0 2px}
+.bsheet .bmcgrid{gap:5px;margin:6px 0 8px}
+.bsheet .bmcstat{padding:6px 3px;border-radius:9px}
+.bsheet .bmcstat .v{font-size:18px}
+.bsheet .bmcstat .k{font-size:10.5px}
+.bsheet .bmchistwrap{margin-top:15px}
+.bsheet .bmchist{height:68px}
+.bsheet .bmcline span{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.bsheet .bmcnote{font-size:11.5px;margin-top:4px}
+.bsheet .bmcsims{gap:5px;margin:8px 0 4px}
+.bsheet .bmcsims .bchip{padding:4px 1px}
+.bsheet .blog{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:12px;max-width:100%}
+.bsheet .blog td,.bsheet .blog th{padding:4px 5px;white-space:nowrap}
+.bsheet img,.bsheet svg,.bsheet canvas{max-width:100%}
+@media (max-width:380px){.bsheet{padding:10px 10px calc(16px + env(safe-area-inset-bottom))}.bsheet .bmcstat .v{font-size:16px}.bsheethead h2{font-size:16px}}
