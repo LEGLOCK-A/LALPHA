@@ -540,22 +540,64 @@ function sortGames(gs){var rank={in:0,pre:1,post:2};
  return gs.slice().sort(function(a,b){var r=(rank[a.state]||1)-(rank[b.state]||1);
   return r||new Date(a.date)-new Date(b.date);});}
 function gameStatus(g){
- if(g.state==="in")return '<span class="livepulse"></span>LIVE · '+esc(g.detail||((g.clock||"")+" - P"+(g.period||"")));
+ if(g.state==="in")return '<span class="livepulse"></span>LIVE · '+esc(tickClockText(g));
  if(g.state==="post")return esc(/final/i.test(g.detail||"")?g.detail:"Final");
  var d=new Date(g.date);
  return isNaN(d)?esc(g.detail||""):d.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+}
+/* Live slider poller: always running while page open (25s), 1s local clock tick */
+var clockAnchor={},prevScores={},gamesUpdatedAt=null;
+function anchorClocks(gs){
+ var now=Date.now();
+ gs.forEach(function(g){
+  if(g.state!=="in")return;
+  var sec=parseClock(g.clock);
+  var hold=/half|intermission|end of|break/i.test(g.detail||"")||sec==null||sec<=0;
+  clockAnchor[g.id]={sec:sec,at:now,hold:hold,detail:g.detail||"",period:g.period};
+ });}
+function tickClockText(g){
+ var a=clockAnchor[g.id];
+ if(!a||a.sec==null)return g.detail||((g.clock||"")+" - P"+(g.period||""));
+ var remain=a.hold?a.sec:Math.max(0,a.sec-(Date.now()-a.at)/1000);
+ var m=Math.floor(remain/60),s=Math.floor(remain%60);
+ var clock=m+":"+("0"+s).slice(-2);
+ if(a.detail&&/\d+:\d+/.test(a.detail))return a.detail.replace(/\d+:\d+(\.\d+)?/,clock);
+ return clock+" - P"+(g.period||"");
+}
+function startGamesPoller(){
+ if(window.__llPoller)return;window.__llPoller=true;
+ setInterval(function(){
+  if(document.hidden)return;
+  var leagues={};leagues[state.league]=true;
+  Object.keys(gamesByLeague).forEach(function(lg){
+   if((gamesByLeague[lg]||[]).some(function(g){return g.state==="in";}))leagues[lg]=true;});
+  Object.keys(leagues).forEach(fetchGames);
+ },25000);
+ setInterval(function(){
+  if(document.hidden)return;
+  var anyLive=(gamesByLeague[state.league]||[]).some(function(g){return g.state==="in";});
+  if(anyLive)renderGames();
+ },1000);
 }
 function renderGames(){updateLiveDot();renderGameChips();
  var today=dayKey(new Date());
  var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
   return g.state==="in"||dayKey(new Date(g.date))===today;}));
- $("#gamesStrip").innerHTML=gs.length?gs.map(function(g,i){
+ var strip=$("#gamesStrip"),scrollL=strip.scrollLeft;
+ strip.innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
+  var key=state.league+"|"+g.id,scoreKey=g.away.score+"-"+g.home.score;
+  var changed=prevScores[key]!=null&&prevScores[key]!==scoreKey;
+  prevScores[key]=scoreKey;
   function row(t){return '<span class="gteamrow"><span class="gabbr">'+esc(t.abbr)+
    '</span><span class="gsc">'+(showScore?esc(t.score):"")+"</span></span>";}
-  return '<button type="button" class="game'+(live?" is-live":"")+'" data-game="'+i+'">'+
+  return '<button type="button" class="game'+(live?" is-live":"")+(changed?" scoreflash":"")+
+   '" data-game="'+i+'">'+
    row(g.away)+row(g.home)+'<span class="time">'+gameStatus(g)+"</span></button>";}).join(""):
   '<div class="bempty">No games listed right now.</div>';
+ strip.scrollLeft=scrollL;
+ var gu=$("#gamesUpdated");
+ if(gu&&gamesUpdatedAt)gu.textContent="Scores updated "+gamesUpdatedAt;
  $$("#gamesStrip [data-game]").forEach(function(b){b.addEventListener("click",function(){
   openPTW(gs[parseInt(b.dataset.game,10)]);});});
 }
@@ -579,7 +621,9 @@ function fetchGames(lg){
    return {id:ev.id,date:ev.date,state:st.state||"pre",
     detail:st.shortDetail||st.detail||"",clock:(ev.status||{}).displayClock,
     period:(ev.status||{}).period,home:team("home"),away:team("away")};});
-  if(gs.length)gamesByLeague[lg]=gs;
+  if(gs.length){gamesByLeague[lg]=gs;anchorClocks(gs);
+   gamesUpdatedAt=new Date().toLocaleTimeString("en-US",
+    {hour:"numeric",minute:"2-digit",second:"2-digit"});}
   /* a selected game that has tipped off drops out of the shuffle filter */
   var pruned=false;
   Object.keys(state.shuffle.gameIds).forEach(function(id){
@@ -589,19 +633,9 @@ function fetchGames(lg){
   if(pruned&&state.view==="shuffle"&&!pickerOpen)renderBoard();
   if(pruned&&pickerOpen)renderGamePicker();
  }).catch(function(){/* keep fallback */})
- .then(function(){if(state.league===lg)renderGames();schedulePoll();});
+ .then(function(){if(state.league===lg)renderGames();updateLiveDot();});
 }
-function schedulePoll(){
- if(pollTimer)clearTimeout(pollTimer);
- var anyLive=Object.keys(gamesByLeague).some(function(lg){
-  return (gamesByLeague[lg]||[]).some(function(g){return g.state==="in";});});
- var selLeagues={};Object.keys(state.shuffle.gameIds).forEach(function(id){
-  selLeagues[state.shuffle.gameIds[id].league]=true;});
- if(anyLive||Object.keys(selLeagues).length)pollTimer=setTimeout(function(){
-  var todo={};todo[state.league]=true;
-  Object.keys(selLeagues).forEach(function(lg){todo[lg]=true;});
-  Object.keys(todo).forEach(fetchGames);},45000);
-}
+function schedulePoll(){startGamesPoller();}
 
 /* ---------- betting math + CLV (local only) ---------- */
 var oddsInput="";
@@ -1243,7 +1277,10 @@ document.addEventListener("DOMContentLoaded",function(){
   state.view=b.dataset.view;state.shown=50;renderBoard();
   if(state.view==="live")refreshLive(false);else scheduleLivePoll();});});
  document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&state.view==="live")refreshLive(false);});
+  if(document.hidden)return;
+  fetchGames(state.league);
+  if(state.view==="live")refreshLive(false);});
+ window.addEventListener("focus",function(){fetchGames(state.league);});
  $$("#dirFilter button").forEach(function(b){b.addEventListener("click",function(){
   state.dir=b.dataset.dir;state.shown=50;renderBoard();});});
  var foldBtn=$("#foldBtn"),foldBody=$("#foldBody");
@@ -1271,5 +1308,7 @@ document.addEventListener("DOMContentLoaded",function(){
  $("#modalBackdrop").addEventListener("click",closeModal);
  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
  setLeague("NBA");
+ ["NFL","NHL"].forEach(fetchGames);
+ startGamesPoller();
 });
 })();
