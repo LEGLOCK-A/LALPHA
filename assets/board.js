@@ -15,7 +15,7 @@ var COMBOS=[["pra","Pts+Reb+Ast",["points","totalRebounds","assists"]],
 ["ra","Reb+Ast",["totalRebounds","assists"]]];
 var YARDAGE={passingYards:1,rushingYards:1,receivingYards:1};
 var RISER_MIN={points:3,totalRebounds:1.5,assists:1.5,threePointersMade:.7,steals:.7,blocks:.7,
-pra:5,pr:4,pa:4,ra:3,goals:.3,shotsTotal:1.2,saves:4,passingYards:40,passingTouchdowns:.7,
+pra:4,pr:3,pa:3,ra:2,goals:.3,shotsTotal:1.2,saves:4,passingYards:40,passingTouchdowns:.7,
 rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,receptions:1.5};
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
@@ -77,7 +77,18 @@ function buildLeague(lg){
  var gamesCache={};
  function games(pid){if(!gamesCache[pid])gamesCache[pid]=playerGames(lg,pid);return gamesCache[pid];}
  var props=[];
- (d.props||[]).forEach(function(p){
+ var propList=(d.props||[]).slice();
+ if(lg==="NBA"){ /* combo props Pts+Reb / Pts+Ast / Reb+Ast, computed from logs */
+  var seenPid={};
+  (d.props||[]).forEach(function(p){
+   if(seenPid[p.pid]||!(gp[p.pid]>10))return;seenPid[p.pid]=1;
+   COMBOS.slice(1).forEach(function(c){
+    var vals=valsFor(games(p.pid),c[0]);if(vals.length<3)return;
+    var l10=vals.slice(0,10);
+    var l10avg=l10.reduce(function(a,x){return a+x.v;},0)/l10.length;
+    propList.push({pid:p.pid,name:p.name,team:p.team,pos:p.pos,stat:c[1],
+     key:c[0],line:Math.floor(l10avg)+.5,gp:p.gp});});});}
+ propList.forEach(function(p){
   if(!(gp[p.pid]>10))return; /* every tracked player with >10 games */
   var key=p.key==="combo"?"pra":p.key;
   var vals=valsFor(games(p.pid),key);if(!vals.length)return;
