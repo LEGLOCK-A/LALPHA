@@ -690,12 +690,22 @@ function startGamesPoller(){
   if(anyLive)renderGames();
  },1000);
 }
+function ensureGameArrows(strip){
+ var row=strip.parentNode; if(!row||row.querySelector(".garrow"))return;
+ [["\u2039","Scroll games back",-1],["\u203a","Scroll games forward",1]].forEach(function(cfg){
+  var b=document.createElement("button");b.type="button";b.className="garrow";
+  b.textContent=cfg[0];b.setAttribute("aria-label",cfg[1]);
+  b.style[cfg[2]<0?"left":"right"]="2px";
+  b.addEventListener("click",function(){strip.scrollBy({left:cfg[2]*strip.clientWidth*.8,behavior:"smooth"});});
+  row.appendChild(b);});
+}
 function renderGames(){updateLiveDot();renderGameChips();
  var today=dayKey(new Date());
  var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
   return g.state==="in"||dayKey(new Date(g.date))===today||
    (g.state==="post"&&Date.now()-new Date(g.date)<18*3600*1000);}));
  var strip=$("#gamesStrip"),scrollL=strip.scrollLeft>4?strip.scrollLeft:0;
+ ensureGameArrows(strip);
  strip.innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
   var key=state.league+"|"+g.id,scoreKey=g.away.score+"-"+g.home.score;
