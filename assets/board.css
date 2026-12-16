@@ -286,3 +286,14 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bsheet .bmodel{flex-wrap:nowrap;min-width:0}
 .bsheet .bmodel .pct,.bsheet .bmodel .bstreak{flex:none;white-space:nowrap}
 .bsheet .bmodel .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* popup re-renders expand in place: no scroll-anchoring jump */
+.bsheet{overflow-anchor:none}
+
+/* dropdown arrows: site green, bold, larger — every dropdown/accordion */
+.bchev,.bmcarrow{color:var(--accent);font-weight:800;font-size:20px;line-height:1}
+.bfold>button::after{color:var(--accent);font-weight:800;font-size:20px;line-height:1}
+details.bmethod>summary{list-style:none}
+details.bmethod>summary::-webkit-details-marker{display:none}
+details.bmethod>summary::after{content:" ▾";color:var(--accent);font-weight:800;font-size:18px;line-height:1}
+details.bmethod[open]>summary::after{content:" ▴"}

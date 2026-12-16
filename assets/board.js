@@ -538,10 +538,10 @@ function pickerGames(){
 function openGamePicker(){
  pickerOpen=true;
  var leagues=state.shuffle.leagues&&state.shuffle.leagues.length?state.shuffle.leagues:[state.league];
- leagues.forEach(function(lg){fetchGames(lg).then(function(){if(pickerOpen)renderGamePicker();});});
+ leagues.forEach(function(lg){fetchGames(lg).then(function(){if(pickerOpen)renderGamePicker(true);});});
  renderGamePicker();
 }
-function renderGamePicker(){
+function renderGamePicker(keepScroll){
  var games=pickerGames(),sel=state.shuffle.gameIds;
  var days=[];games.forEach(function(g){if(days.indexOf(g.day)<0)days.push(g.day);});
  function dayToggle(day){
@@ -571,18 +571,18 @@ function renderGamePicker(){
      (state.shuffle.scope==="all"?esc(g.league)+" · ":"")+
      esc(g.away)+" @ "+esc(g.home)+" · "+esc(t)+lastTxt+"</button>";}).join("")+"</div>";});
  html+='<button type="button" class="bdeal" id="pickerDone" style="margin-top:12px">Done</button>';
- openModal(html);
+ openModal(html,keepScroll);
  $$("[data-pickgame]").forEach(function(b){b.addEventListener("click",function(){
   var g=games.filter(function(x){return x.id===b.dataset.pickgame;})[0];
   if(sel[g.id])delete sel[g.id];else sel[g.id]=g;
-  renderGamePicker();});});
+  renderGamePicker(true);});});
  $$("[data-daytoggle]").forEach(function(b){b.addEventListener("click",function(){
   var ids=games.filter(function(g){return g.day===b.dataset.daytoggle;});
   var allOn=ids.every(function(g){return sel[g.id];});
   ids.forEach(function(g){if(allOn)delete sel[g.id];else sel[g.id]=g;});
-  renderGamePicker();});});
+  renderGamePicker(true);});});
  $("#clearGames").addEventListener("click",function(){
-  state.shuffle.gameIds={};renderGamePicker();});
+  state.shuffle.gameIds={};renderGamePicker(true);});
  $("#pickerDone").addEventListener("click",function(){closeModal();renderBoard();});
 }
 
@@ -608,10 +608,10 @@ function h2hGames(){
 }
 function openH2HPicker(){
  h2hPickerOpen=true;
- fetchGames(state.league).then(function(){if(h2hPickerOpen)renderH2HPicker();});
+ fetchGames(state.league).then(function(){if(h2hPickerOpen)renderH2HPicker(true);});
  renderH2HPicker();
 }
-function renderH2HPicker(){
+function renderH2HPicker(keepScroll){
  var games=h2hGames(),sel=state.h2h;
  var days=[];games.forEach(function(g){if(days.indexOf(g.day)<0)days.push(g.day);});
  var n=Object.keys(sel).filter(function(id){return sel[id].league===state.league;}).length;
@@ -631,14 +631,14 @@ function renderH2HPicker(){
      '" aria-pressed="'+!!sel[g.id]+'">'+esc(g.away)+" @ "+esc(g.home)+" · "+esc(t)+"</button>";
    }).join("")+"</div>";});
  html+='<button type="button" class="bdeal" id="h2hDone" style="margin-top:12px">Done</button>';
- openModal(html);
+ openModal(html,keepScroll);
  $$("[data-pickh2h]").forEach(function(b){b.addEventListener("click",function(){
   var g=games.filter(function(x){return x.id===b.dataset.pickh2h;})[0];
   if(sel[g.id])delete sel[g.id];else sel[g.id]=g;
-  renderH2HPicker();});});
+  renderH2HPicker(true);});});
  $("#clearH2H").addEventListener("click",function(){
   Object.keys(sel).forEach(function(id){if(sel[id].league===state.league)delete sel[id];});
-  renderH2HPicker();});
+  renderH2HPicker(true);});
  $("#h2hDone").addEventListener("click",function(){closeModal();renderBoard();});
 }
 function h2hMeetings(lg,a,b){
@@ -876,8 +876,20 @@ function eloHtml(lg,team,opp,home){
 }
 
 /* ---------- popups ---------- */
-function openModal(html){$("#modalBody").innerHTML=html;$("#modal").classList.add("open");
- document.body.classList.add("modal-open");$(".bsheet").scrollTop=0;}
+function openModal(html,keepScroll){
+ var sheet=$(".bsheet"),top=keepScroll&&sheet?sheet.scrollTop:0,winY=window.scrollY||0;
+ $("#modalBody").innerHTML=html;$("#modal").classList.add("open");
+ document.body.classList.add("modal-open");
+ if(sheet)sheet.scrollTop=top;
+ if(keepScroll){
+  /* re-render replaced the tapped control: stop focus/anchoring jumping the
+     popup or page back to the top, now and on the next frame */
+  if((window.scrollY||0)!==winY)window.scrollTo(0,winY);
+  requestAnimationFrame(function(){
+   if(!$("#modal").classList.contains("open"))return;
+   var sh=$(".bsheet");if(sh&&sh.scrollTop!==top)sh.scrollTop=top;
+   if((window.scrollY||0)!==winY)window.scrollTo(0,winY);});
+ }}
 function closeModal(){$("#modal").classList.remove("open");document.body.classList.remove("modal-open");
  popup=null;ptwGame=null;if(pickerOpen){pickerOpen=false, h2hPickerOpen=false;if(state.view==="shuffle")renderBoard();}}
 function dirSwitchHtml(id){return '<div class="bdir" id="'+id+'">'+
@@ -886,7 +898,7 @@ function dirSwitchHtml(id){return '<div class="bdir" id="'+id+'">'+
 function bindDirSwitch(id,after){$$("#"+id+" button").forEach(function(b){
  b.addEventListener("click",function(){state.dir=b.dataset.dir;state.shown=50;renderBoard();after();});});}
 
-function openPTW(g){
+function openPTW(g,keepScroll){
  ptwGame=g;var B=buildLeague(state.league);
  var teams=[g.away.abbr,g.home.abbr];
  var html='<div class="bsheethead"><div><h2>Players to Watch</h2><div class="bsub">'+
@@ -912,7 +924,7 @@ function openPTW(g){
  tp=state.dir==="All"?capUnders(tp):tp.filter(function(t){return t.dir===state.dir;});
  if(tp.length)html+='<div class="bsec">Team props</div><div class="bgrid">'+
   tp.map(teamCard).join("")+"</div>";
- openModal(html);bindDirSwitch("ptwDir",function(){if(ptwGame)openPTW(ptwGame);});
+ openModal(html,keepScroll);bindDirSwitch("ptwDir",function(){if(ptwGame)openPTW(ptwGame,true);});
 }
 function statOptions(lg,pid){
  var B=buildLeague(lg),games=B.games(pid),out=[];
@@ -964,7 +976,7 @@ function vsOppHtml(p,opt,a,over){
     (hit?"hit":"miss")+'">'+fmt(x.v)+"</td><td>"+(x.v>p.line?"Over":x.v<p.line?"Under":"Push")+
     (x.season==="prev"?" · prev season":"")+"</td></tr>";}).join("")+"</table>";
 }
-function renderPlayer(){
+function renderPlayer(keepScroll){
  var p=popup,opt=p.opts.filter(function(o){return o.key===p.key;})[0];
  var a=analyze(p.lg,opt.vals,p.line,p.key),over=p.dir==="Over";
  var model=Math.round(over?a.pOver:100-a.pOver);
@@ -1014,21 +1026,21 @@ function renderPlayer(){
    (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
      fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>";
- openModal(html);
+ openModal(html,keepScroll);
  $$("#popStatChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   var o=p.opts.filter(function(x){return x.key===b.dataset.stat;})[0];
-  p.key=o.key;p.line=snapLine(o.line);p.baseLine=snapLine(o.line);p.mcOpen=false;renderPlayer();});});
+  p.key=o.key;p.line=snapLine(o.line);p.baseLine=snapLine(o.line);p.mcOpen=false;renderPlayer(true);});});
  $$("#popDir button").forEach(function(b){b.addEventListener("click",function(){
-  p.dir=b.dataset.dir;renderPlayer();});});
- $("#lineDown").addEventListener("click",function(){p.line=snapLine(p.line-step);renderPlayer();});
- $("#lineUp").addEventListener("click",function(){p.line=snapLine(p.line+step);renderPlayer();});
+  p.dir=b.dataset.dir;renderPlayer(true);});});
+ $("#lineDown").addEventListener("click",function(){p.line=snapLine(p.line-step);renderPlayer(true);});
+ $("#lineUp").addEventListener("click",function(){p.line=snapLine(p.line+step);renderPlayer(true);});
  $("#lineInput").addEventListener("change",function(e){
-  var v=parseFloat(e.target.value);if(isFinite(v))p.line=snapLine(v);renderPlayer();});
- var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer();});
+  var v=parseFloat(e.target.value);if(isFinite(v))p.line=snapLine(v);renderPlayer(true);});
+ var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer(true);});
  $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
-  p.win=b.dataset.win;renderPlayer();});});
+  p.win=b.dataset.win;renderPlayer(true);});});
  var mcT=$("#mcToggle");if(mcT)mcT.addEventListener("click",function(){
-  p.mcOpen=!p.mcOpen;renderPlayer();});
+  p.mcOpen=!p.mcOpen;renderPlayer(true);});
  var selChip=$('#popStatChips .bchip[aria-pressed="true"]'),chipRow=$("#popStatChips");
  if(selChip&&chipRow)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
 }
@@ -1046,7 +1058,7 @@ function teamH2HHtml(lg,team,list){
   "</table>":'<div class="bsub">No recent meetings in data.</div>');
 }
 var teamWin="10";
-function openTeam(lg,team){
+function openTeam(lg,team,keepScroll){
  var B=buildLeague(lg);
  var list=B.teamProps.filter(function(t){return t.team===team;});
  var shown=state.dir==="All"?capUnders(list):list.filter(function(t){return t.dir===state.dir;});
@@ -1068,9 +1080,9 @@ function openTeam(lg,team){
     wrows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
      esc(r.opp)+"</td><td>"+fmt(r.pf)+"</td><td>"+fmt(r.pa)+"</td></tr>";}).join("")+"</table>";
   }).join(""):'<div class="bempty">No team props under the current filter.</div>');
- openModal(html);bindDirSwitch("teamDir",function(){openTeam(lg,team);});
+ openModal(html,keepScroll);bindDirSwitch("teamDir",function(){openTeam(lg,team,true);});
  $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
-  teamWin=b.dataset.win;openTeam(lg,team);});});
+  teamWin=b.dataset.win;openTeam(lg,team,true);});});
 }
 
 
