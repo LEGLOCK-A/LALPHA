@@ -147,3 +147,8 @@
 .scoreflash{animation:llflash 1.2s ease}
 @keyframes llflash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:none}}
 #gamesUpdated{display:block;font-size:11px;color:var(--ink3);padding:2px 4px}
+.bcontrols{flex-wrap:nowrap!important;max-width:100%}
+.bcontrols #dirFilter{min-width:0}
+.bcontrols #dirFilter button{min-width:0;padding:6px 4px;white-space:nowrap;overflow:hidden}
+#h2hBtn{flex:none;width:132px;white-space:nowrap}
+@media (max-width:380px){#h2hBtn{width:122px;font-size:12px;padding:5px 6px}}
