@@ -383,3 +383,14 @@ body.modal-open{overflow:hidden}
 @keyframes bskel{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.bskel::after{animation:none}}
 .ll-adslot{margin:0 auto}
+
+/* Shuffle Statistics row scroll fix: flex items default to min-width:auto,
+   so #shuffleStatChips grew to content width inside the overflow-hidden
+   panel and the chip row could not slide. Constrain it and let the row
+   own horizontal touch panning (chips included, not manipulation). */
+.bshufflepanel .bshufflebar>div{min-width:0;max-width:100%}
+#shuffleStatChips{width:100%;min-width:0;max-width:100%}
+.bstatrow{max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+ touch-action:pan-x pan-y;overscroll-behavior-x:contain;
+ -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.bstatrow .bchip,.bstatrow .bstatlab{touch-action:pan-x pan-y}
