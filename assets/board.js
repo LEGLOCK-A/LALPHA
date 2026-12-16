@@ -422,29 +422,26 @@ function renderShuffle(el){
   '<div style="flex-basis:100%"><input class="search" type="search" id="shuffleSearch" '+
   'placeholder="Search players, teams, props…" aria-label="Search players, teams and props" value="'+
   esc(state.search)+'"></div>'+
-  '<div id="shuffleStatChips" style="flex-basis:100%"></div>'+
-  '<div style="flex-basis:100%"><div class="bstatrow" id="shuffleGameChips"></div></div>'+
+  '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
+  (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
+  '<div><label>Leagues</label><div class="bchips" id="leagueChips">'+
+  ["NBA","NHL","NFL"].map(function(lg){
+   var selL=(s.leagues&&s.leagues.length?s.leagues:[state.league]).indexOf(lg)>=0;
+   return '<button type="button" class="bchip" data-leaguechip="'+lg+
+    '" aria-pressed="'+selL+'">'+lg+"</button>";}).join("")+"</div></div>"+
+  '<div id="shuffleStatChips" style="flex-basis:100%"></div>'+
   '<div style="flex-basis:100%"><label>Risk meter</label>'+
   '<div class="bchips" id="riskPresets">'+["Safe","Balanced","Longshot"].map(function(v){
    var pv={Safe:65,Balanced:55,Longshot:40}[v];
    return '<button type="button" class="bchip" data-riskpreset="'+pv+
     '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
   '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
-
   '<div style="flex-basis:100%"><label>Target combined chance</label>'+
   '<div class="briskrow"><span class="bstatlab">Target</span>'+
   '<input type="range" class="briskrange" id="targetRange" min="0" max="60" step="1" value="'+
   s.target+'" aria-label="Target combined chance percent">'+
   '<span class="brisklab" id="targetLab">'+(s.target?s.target+"%+":"Any")+'</span></div></div>'+
-  '<div><label>Leagues</label><div class="bchips" id="leagueChips">'+
-  ["NBA","NHL","NFL"].map(function(lg){
-   var selL=(s.leagues&&s.leagues.length?s.leagues:[state.league]).indexOf(lg)>=0;
-   return '<button type="button" class="bchip" data-leaguechip="'+lg+
-    '" aria-pressed="'+selL+'">'+lg+"</button>";}).join("")+"</div></div>"+
-  '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
-  (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
-
   '</div></div>'+
   '<div style="margin:0 0 10px"><button type="button" class="bdeal" id="dealBtn">'+
   (s.picks.length?"Shuffle again":"Deal")+"</button></div>";
@@ -470,7 +467,6 @@ function renderShuffle(el){
   (s.leagues&&s.leagues.length?s.leagues:[state.league]).forEach(function(lg){
    var row=document.createElement("div");row.className="bstatrow";cont.appendChild(row);
    renderStatChips(row,lg);});})();
- renderGameChips($("#shuffleGameChips"));
  $$("[data-leaguechip]",el).forEach(function(b){b.addEventListener("click",function(){
   var cur=(s.leagues&&s.leagues.length?s.leagues:[state.league]).slice();
   var lg=b.dataset.leaguechip,i=cur.indexOf(lg);
