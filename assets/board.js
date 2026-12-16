@@ -428,8 +428,7 @@ function renderShuffle(el){
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
- var sfb=$("#shuffleFiltersBtn");if(sfb)sfb.addEventListener("click",function(){
-  s.filtersOpen=!s.filtersOpen;renderBoard();});
+
  bindRiskRange($("#shuffleRisk"),null);
  var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
  $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){
@@ -1299,6 +1298,13 @@ document.addEventListener("DOMContentLoaded",function(){
  $("#showMore").addEventListener("click",function(){state.shown+=50;renderBoard();});
  var hb=$("#h2hBtn");if(hb)hb.addEventListener("click",openH2HPicker);
  document.addEventListener("click",function(e){
+  var sf=e.target.closest?e.target.closest("#shuffleFiltersBtn"):null;
+  if(sf){var nowT=Date.now();
+   if(window.__llSfToggle&&nowT-window.__llSfToggle<150)return;
+   window.__llSfToggle=nowT;
+   state.shuffle.filtersOpen=!state.shuffle.filtersOpen;
+   try{sessionStorage.setItem("ll_shuffle_filters",state.shuffle.filtersOpen?"1":"0");}catch(err){}
+   renderBoard();return;}
   var lh=e.target.closest?e.target.closest("[data-livehead]"):null;
   if(lh){var k=lh.dataset.livehead,wasOpen=lh.getAttribute("aria-expanded")==="true";
    liveOpen={};if(!wasOpen)liveOpen[k]=true; /* accordion: one open at a time */
@@ -1316,6 +1322,8 @@ document.addEventListener("DOMContentLoaded",function(){
   if(e.target.closest&&e.target.closest("[data-close]"))closeModal();});
  $("#modalBackdrop").addEventListener("click",closeModal);
  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+ try{var sfv=sessionStorage.getItem("ll_shuffle_filters");
+   if(sfv!=null)state.shuffle.filtersOpen=sfv==="1";}catch(err){}
  setLeague("NBA");
  ["NFL","NHL"].forEach(fetchGames);
  startGamesPoller();

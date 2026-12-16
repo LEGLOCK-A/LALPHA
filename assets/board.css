@@ -188,3 +188,5 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bshufflepanel .bshufflefilters{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 2px;min-height:44px}
 .bshufflepanel .bshufflebar{margin:0}
 .bshufflepanel .bshufflebar{background:transparent;border:0;box-shadow:none;padding:4px 2px 2px}
+.bshufflefilters{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bshufflefilters *{pointer-events:none}
