@@ -179,3 +179,7 @@
 .bcombinedbar .big{font-size:22px;color:var(--accent-ink)}
 button,.bcard,.bchip,.bnav,.game,.bsubrow,.bliveplayerhead,summary,[role="button"],input[type="range"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.briskrange{touch-action:none;overscroll-behavior:contain;height:44px;padding:10px 0;cursor:pointer}
+.briskrange::-webkit-slider-thumb{width:30px;height:30px}
+.briskrange::-moz-range-thumb{width:30px;height:30px}
+.games,.bstatrow{touch-action:pan-x;overscroll-behavior-x:contain}

@@ -316,8 +316,10 @@ function bindRiskRange(inp,after){
   if(pr)pr.textContent="Pool: "+shufflePool().length+" props"+
    (Object.keys(state.shuffle.gameIds).length?" from "+
     Object.keys(state.shuffle.gameIds).length+" selected game(s)":" (all games)");
-  if(after)after();
  });
+ inp.addEventListener("change",function(){
+  if(!after)return;var y=window.scrollY;after();
+  if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
 }
 function renderRiskMeter(){
  var el=$("#riskMeter");if(!el)return;
