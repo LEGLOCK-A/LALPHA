@@ -727,7 +727,7 @@ function openTeam(lg,team){
 
 
 /* ---------- Live page: player stat meters ---------- */
-var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="";
+var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="",liveOpen={};
 function parseClock(c){var m=String(c||"").match(/(\d+):(\d+)/);
  return m?parseInt(m[1],10)*60+parseInt(m[2],10):null;}
 function elapsedFrac(lg,g){
@@ -816,20 +816,30 @@ function groupByPlayer(list){
 }
 function playerMeterCard(props,g,opts){
  opts=opts||{};var p0=props[0],box=(liveBox[g.id]||{})[p0.pid];
- var head='<div class="btop">'+avHtml(p0.img,p0.name)+
+ var key=state.league+"|"+g.id+"|"+p0.pid;
+ var open=liveOpen[key]!=null?liveOpen[key]:!!opts.defaultOpen;
+ var best=props[0],bcur=box?box.vals[best.key]:null;if(bcur===undefined)bcur=null;
+ var bpace=paceFor(state.league,best,bcur,box,g);
+ var bscale=Math.max(best.line*1.4,bcur||0,bpace||0,1)*1.05;
+ var bfill=bcur==null?0:Math.min(100,bcur/bscale*100);
+ var btick=Math.min(100,best.line/bscale*100);
+ var bpct=bcur==null||!best.line?null:Math.round(bcur/best.line*100);
+ var head='<button type="button" class="bliveplayerhead" data-livehead="'+esc(key)+
+  '" aria-expanded="'+open+'">'+avHtml(p0.img,p0.name)+
   '<span class="bheadmeta"><span class="bname">'+esc(p0.name)+
   (p0.injury?'<span class="binj">'+esc(p0.injury)+'</span>':"")+'</span><br><span class="bsub">'+
   esc(p0.team)+
   (box&&box.minutes!=null?" · "+fmt(box.minutes)+" min":"")+
   (box&&box.toi!=null?" · "+fmt(box.toi)+" TOI":"")+
   (opts.showMatchup?" · "+esc(g.away.abbr)+" @ "+esc(g.home.abbr)+" · "+gameStatus(g):"")+
-  '</span></span></div>';
- var rows;
- if(opts.collapseRest&&props.length>1){
-  rows=statSubRow(props[0],g,box,true)+
-   '<details class="bmorestats"><summary>+'+(props.length-1)+' more stats</summary>'+
-   props.slice(1).map(function(p){return statSubRow(p,g,box,false);}).join("")+"</details>";
- }else rows=props.map(function(p,i){return statSubRow(p,g,box,opts.highlightFirst&&i===0);}).join("");
+  '</span><span class="bsub bbestline">'+best.dir+" "+fmt(best.line)+" "+esc(best.stat)+
+  " · "+(bcur==null?"—":fmt(bcur))+(bpct!=null?" ("+bpct+"% of line)":"")+'</span>'+
+  '<span class="bbarwrap bminimeter"><span class="bfill" style="width:'+bfill+'%"></span>'+
+  '<span class="btick" style="left:'+btick+'%"></span></span></span>'+
+  paceChip(best,bcur,bpace,g)+
+  '<span class="bchev'+(open?" open":"")+'" aria-hidden="true">▾</span></button>';
+ if(!open)return '<div class="bmeter">'+head+"</div>";
+ var rows=props.map(function(p,i){return statSubRow(p,g,box,i===0);}).join("");
  return '<div class="bmeter">'+head+rows+"</div>";
 }
 function closestScore(p,g,box){
@@ -909,19 +919,30 @@ function renderLive(el){
   groups.sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||b.score-a.score;});
   var open=groups.filter(function(r){return !r.done;}),done=groups.filter(function(r){return r.done;});
   html+='<div class="bsec">Closest to cashing</div><div class="bmeters">'+
-   open.slice(0,30).map(function(r){
-    return playerMeterCard(r.props,r.g,{showMatchup:true,collapseRest:true});}).join("")+"</div>";
+   open.slice(0,30).map(function(r,i){
+    return playerMeterCard(r.props,r.g,{showMatchup:true,defaultOpen:i<3});}).join("")+"</div>";
   if(done.length)html+='<details class="bmethod"><summary>Cashed / busted ('+done.length+
    ')</summary><div class="bmeters">'+done.map(function(r){
-    return playerMeterCard(r.props,r.g,{showMatchup:true,collapseRest:true});}).join("")+"</div></details>";
+    return playerMeterCard(r.props,r.g,{showMatchup:true});}).join("")+"</div></details>";
  }else{
+  var topKeys={};
+  live.forEach(function(g){groupByPlayer(livePropsFor(g)).forEach(function(props){
+   var box=(liveBox[g.id]||{})[props[0].pid];
+   props.sort(function(a,b){return closestScore(b,g,box)-closestScore(a,g,box);});
+   topKeys[state.league+"|"+g.id+"|"+props[0].pid]=
+    closestScore(props[0],g,box);});});
+  var topSet={};
+  Object.keys(topKeys).sort(function(a,b){return topKeys[b]-topKeys[a];})
+   .slice(0,3).forEach(function(k){topSet[k]=true;});
+  topKeys=topSet;
   live.forEach(function(g){
    var list=groupByPlayer(livePropsFor(g)),capN=liveShown[g.id]||12;
    html+='<div class="blivehead"><span class="livepulse"></span><b>'+
     esc(g.away.abbr)+" "+esc(g.away.score)+" @ "+esc(g.home.abbr)+" "+esc(g.home.score)+
     '</b><span class="bsub">'+gameStatus(g)+"</span></div>"+
     (list.length?'<div class="bmeters">'+list.slice(0,capN).map(function(props){
-      return playerMeterCard(props,g,{});}).join("")+"</div>"+
+      return playerMeterCard(props,g,
+       {defaultOpen:!!topKeys[state.league+"|"+g.id+"|"+props[0].pid]});}).join("")+"</div>"+
      (list.length>capN?'<button type="button" class="bmore" data-livemore="'+esc(g.id)+
       '">Show more ('+(list.length-capN)+' more)</button>':""):
      '<div class="bempty">No props for this game under the current filters.</div>');
@@ -1004,6 +1025,9 @@ document.addEventListener("DOMContentLoaded",function(){
  $("#showMore").addEventListener("click",function(){state.shown+=50;renderBoard();});
  var hb=$("#h2hBtn");if(hb)hb.addEventListener("click",openH2HPicker);
  document.addEventListener("click",function(e){
+  var lh=e.target.closest?e.target.closest("[data-livehead]"):null;
+  if(lh){var k=lh.dataset.livehead;
+   liveOpen[k]=lh.getAttribute("aria-expanded")!=="true";renderBoard();return;}
   var pc=e.target.closest?e.target.closest("[data-prop]"):null;
   if(pc){var parts=pc.dataset.prop.split("|");openPlayer(parts[0],parts[1],parts[2]);return;}
   var tc=e.target.closest?e.target.closest("[data-team]"):null;

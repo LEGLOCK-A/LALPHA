@@ -127,3 +127,9 @@
 .bmorestats summary{cursor:pointer;color:var(--accent-ink);font-weight:700;font-size:12.5px;padding:5px 2px;min-height:32px}
 .bmorestats{display:flex;flex-direction:column;gap:6px}
 .bmorestats .bsubrow{margin-top:6px}
+.bliveplayerhead{display:flex;gap:8px;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;background:transparent;border:0;padding:0;text-align:left;color:inherit;min-height:44px}
+.bliveplayerhead .bchipstat{margin-left:auto}
+.bchev{flex:none;font-size:16px;color:var(--ink3);transition:transform .2s}
+.bchev.open{transform:rotate(180deg)}
+.bbestline{display:block;margin-top:2px}
+.bminimeter{display:block;height:7px;margin-top:5px;max-width:220px}
