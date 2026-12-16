@@ -789,8 +789,9 @@ function winLabel(lg,win,isTeam){
  return o?o[1]:win;
 }
 function winChipsHtml(lg,win,isTeam){
- return '<div class="bchips bchiprow" id="winChips"><span class="bstatlab">Games</span>'+
-  winOptions(lg,isTeam).map(function(o){
+ var opts=winOptions(lg,isTeam);
+ return '<div class="bwinrow" id="winChips" role="group" aria-label="Games window" style="grid-template-columns:repeat('+opts.length+',1fr)">'+
+  opts.map(function(o){
    return '<button type="button" class="bchip" data-win="'+o[0]+
    '" aria-pressed="'+(o[0]===win)+'">'+o[1]+"</button>";}).join("")+"</div>";
 }
@@ -807,6 +808,7 @@ function winSummary(vals,line,over,dir,label,statLabel){
 /* ---------- Monte Carlo (popup) + Elo team ratings ---------- */
 function monteCarloHtml(p,opt,model){
  var vals=opt.vals;if(vals.length<5)return "";
+ if(!p.mcOpen)return '<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="false">Monte Carlo · 2,000 simulations <span class="bmcarrow">▾</span></button></div>';
  var draws=[],N=2000,i;
  var pairs=vals.filter(function(x){return num(x.g.s.minutes)>0;})
   .map(function(x){return {min:x.g.s.minutes,rate:x.v/x.g.s.minutes};});
@@ -826,7 +828,8 @@ function monteCarloHtml(p,opt,model){
  draws.forEach(function(v){bins[Math.min(11,Math.floor((v-lo)/span*12))]++;});
  var maxB=Math.max.apply(null,bins);
  var lineBin=Math.max(0,Math.min(11,Math.floor((p.line-lo)/span*12)));
- return '<div class="bsec">Monte Carlo · 2,000 simulations</div>'+
+ return '<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+!!p.mcOpen+'">Monte Carlo · 2,000 simulations <span class="bmcarrow">'+(p.mcOpen?"▴":"▾")+"</span></button></div>"+
+  (p.mcOpen?'<div class="bmcbody">':"")+
   '<div class="bsub">'+(p.lg==="NBA"&&pairs.length>=5?
    "Minutes sampled from his recent games × his per-minute rate.":
    "Bootstrapped from his recent game values (no minutes/TOI in the data for this league).")+
@@ -835,7 +838,7 @@ function monteCarloHtml(p,opt,model){
    return '<div class="bmcbar'+(i===lineBin?" linebin":"")+'" style="height:'+
     Math.max(3,c/maxB*100)+'%" title="'+c+' sims"></div>';}).join("")+"</div>"+
   '<div class="bchartlab">Simulated outcomes '+fmt(lo)+" – "+fmt(hi)+
-  " · highlighted bar contains the line</div>";
+  " · highlighted bar contains the line</div>"+(p.mcOpen?"</div>":"");
 }
 var eloCache={};
 function eloRatings(lg){
@@ -935,7 +938,7 @@ function openPlayer(lg,pid,key){
  var opts=statOptions(lg,pid);if(!opts.length)return;
  var cur=opts.filter(function(o){return o.key===key;})[0]||opts[0];
  var prop=B.props.filter(function(p){return p.pid===pid&&p.key===cur.key;})[0];
- popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:cur.line,baseLine:cur.line,win:"long",
+ popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:cur.line,baseLine:cur.line,win:"long",mcOpen:false,
   dir:prop?prop.dir:"Over",name:pl.name||(prop&&prop.name)||pid,
   team:pl.team||(prop&&prop.team)||"",pos:pl.pos||"",img:pl.img||null,
   injury:B.inj[String(pl.name||"").toLowerCase()]||null};
@@ -1020,7 +1023,7 @@ function renderPlayer(){
  openModal(html);
  $$("#popStatChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   var o=p.opts.filter(function(x){return x.key===b.dataset.stat;})[0];
-  p.key=o.key;p.line=o.line;p.baseLine=o.line;renderPlayer();});});
+  p.key=o.key;p.line=o.line;p.baseLine=o.line;p.mcOpen=false;renderPlayer();});});
  $$("#popDir button").forEach(function(b){b.addEventListener("click",function(){
   p.dir=b.dataset.dir;renderPlayer();});});
  $("#lineDown").addEventListener("click",function(){p.line=Math.max(step/2,Math.round((p.line-step)*10)/10);renderPlayer();});
@@ -1030,6 +1033,8 @@ function renderPlayer(){
  var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer();});
  $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   p.win=b.dataset.win;renderPlayer();});});
+ var mcT=$("#mcToggle");if(mcT)mcT.addEventListener("click",function(){
+  p.mcOpen=!p.mcOpen;renderPlayer();});
  var selChip=$('#popStatChips .bchip[aria-pressed="true"]'),chipRow=$("#popStatChips");
  if(selChip&&chipRow)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
 }

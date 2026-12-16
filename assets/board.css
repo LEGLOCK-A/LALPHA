@@ -265,3 +265,7 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bsheet .bsec{margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
 .bsheet .bchart{border:0;margin-top:8px}
 .bsheet .bstat{border:0}
+.bmcbtn{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:6px 0;min-height:40px;cursor:pointer;text-align:left}
+.bmcarrow{color:var(--accent-ink)}
+.bwinrow{display:grid;gap:5px;margin:8px 0}
+.bwinrow .bchip{padding:6px 2px;text-align:center;min-width:0;white-space:nowrap;border-width:1px}
