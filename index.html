@@ -34,7 +34,7 @@
 <meta name="description" content="The LegLock prop board: L5, L10 and L20 hit rates for NBA, NFL and NHL player props, at research lines set from each player's own recent average." />
 <link rel="canonical" href="https://leglock.online/" />
 <link rel="stylesheet" href="/assets/site.css?v=18" />
-<link rel="stylesheet" href="/assets/board.css?v=1" />
+<link rel="stylesheet" href="/assets/board.css?v=2" />
 </head>
 <body>
 
@@ -106,6 +106,7 @@
     <button type="button" id="foldBtn" aria-expanded="false" aria-controls="foldBody">Filters &amp; method</button>
     <div class="bfoldbody" id="foldBody" hidden>
       <input class="search" type="search" id="searchInput" placeholder="Search players, teams, props…" aria-label="Search players, teams and props" />
+      <div class="bstatrow" id="statChips" role="group" aria-label="Statistics filter"></div>
       <details class="bmethod">
         <summary>How the long-stats model works</summary>
         <p>Every tracked player with more than 10 games this season is on the board. For each prop the model looks at a long window — the last 82 games for NBA and NHL, the last 30 for NFL — reaching into last season when needed. Recent games count more (a 20-game half-life in the NBA/NHL, 8 in the NFL; last-season games are weighted at 0.55), and the weighted hit rate is shrunk toward 50% as (weighted hits + 3) ÷ (weighted games + 6) so small samples don't shout. Weak Unders are removed: if a player's long-run average is under 60% of the line (or under 0.3 against a 0.5 line), the Under doesn't make the board. In the All view, Unders are capped at half of what's shown. Lines are research lines set from each player's own recent average — not sportsbook lines. Tap any card to switch stats and move the line yourself; tap a game up top for Players to Watch.</p>
@@ -166,7 +167,7 @@
 <script src="/assets/data-teams.js"></script>
 <script src="/assets/data-merge.js"></script>
 <script src="/assets/images.js"></script>
-<script src="/assets/board.js?v=3"></script>
+<script src="/assets/board.js?v=4"></script>
 <script src="/assets/consent.js"></script>
 </body>
 </html>

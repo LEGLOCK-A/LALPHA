@@ -19,7 +19,7 @@ pra:5,pr:4,pa:4,ra:3,goals:.3,shotsTotal:1.2,saves:4,passingYards:40,passingTouc
 rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,receptions:1.5};
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
-var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},
+var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},
  shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",picks:[],gameIds:{}}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
@@ -171,6 +171,48 @@ function searchFilter(list,isTeam){
 }
 
 
+/* Statistics selection: state.stats[league] null/absent = all stats;
+   otherwise a set of selected stat keys. Remembered per league. */
+function statSel(isTeam){return (isTeam?state.teamStats:state.stats)[state.league]||null;}
+function statFilter(list,isTeam){
+ var sel=statSel(isTeam);if(!sel)return list;
+ return list.filter(function(p){return sel[isTeam?p.stat:p.key];});
+}
+function statChipsData(){
+ var B=buildLeague(state.league),isTeam=state.view==="teams";
+ if(isTeam){var seen={},out=[];
+  B.teamProps.forEach(function(t){if(!seen[t.stat]){seen[t.stat]=1;
+   out.push({k:t.stat,label:t.statLabel});}});
+  return {isTeam:true,items:out};}
+ var keys={};B.props.forEach(function(p){keys[p.key]=1;});
+ return {isTeam:false,items:B.defs.filter(function(d){return keys[d.k];})
+  .map(function(d){return {k:d.k,label:d.label};})};
+}
+function updateFoldBtn(){
+ var b=$("#foldBtn");if(!b)return;
+ var d=statChipsData(),sel=statSel(d.isTeam),suffix="";
+ if(sel){var names=d.items.filter(function(i){return sel[i.k];})
+   .map(function(i){return i.label;});
+  suffix=" \u00b7 "+(names.length<=2?names.join(", "):names.length+" stats");}
+ b.textContent="Filters & method"+suffix;
+}
+function renderStatChips(){
+ var el=$("#statChips");if(!el)return;
+ var d=statChipsData(),sel=statSel(d.isTeam);
+ el.innerHTML='<span class="bstatlab">Statistics</span>'+
+  '<button type="button" class="bchip" data-statchip="__all" aria-pressed="'+(!sel)+'">All stats</button>'+
+  d.items.map(function(i){return '<button type="button" class="bchip" data-statchip="'+esc(i.k)+
+   '" aria-pressed="'+!!(sel&&sel[i.k])+'">'+esc(i.label)+"</button>";}).join("");
+ $$("[data-statchip]",el).forEach(function(b){b.addEventListener("click",function(){
+  var store=d.isTeam?state.teamStats:state.stats,cur=store[state.league]||null;
+  if(b.dataset.statchip==="__all")store[state.league]=null;
+  else if(!cur){var s={};s[b.dataset.statchip]=1;store[state.league]=s;}
+  else if(cur[b.dataset.statchip]){delete cur[b.dataset.statchip];
+   if(!Object.keys(cur).length)store[state.league]=null;}
+  else cur[b.dataset.statchip]=1;
+  state.shown=50;renderBoard();});});
+ updateFoldBtn();
+}
 function h2hFilter(list,isTeam){
  var sel=Object.keys(state.h2h).map(function(id){return state.h2h[id];})
   .filter(function(g){return g.league===state.league;});
@@ -202,23 +244,24 @@ function renderBoard(){
  var lg=state.league,B=buildLeague(lg),el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
- updateH2HBtn();
+ updateH2HBtn();renderStatChips();
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
  var list;
- if(state.view==="props")list=h2hFilter(searchFilter(dirFilter(B.props)));
- else if(state.view==="streaks")list=h2hFilter(searchFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;}))))
+ if(state.view==="props")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props))));
+ else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;})))))
    .sort(function(a,b){return b.streak-a.streak||b.model-a.model;});
- else if(state.view==="risers")list=h2hFilter(searchFilter(dirFilter(B.props.filter(function(p){return p.riser!=null;}))))
+ else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props.filter(function(p){return p.riser!=null;})))))
    .sort(function(a,b){return b.riser-a.riser;});
- else if(state.view==="teams"){list=h2hFilter(searchFilter(dirFilter(B.teamProps),true),true);total=list.length;
+ else if(state.view==="teams"){list=h2hFilter(searchFilter(statFilter(dirFilter(B.teamProps),true),true),true);total=list.length;
    html=list.slice(0,state.shown).map(teamCard).join("");}
  if(state.view!=="teams"){total=list.length;
   html=list.slice(0,state.shown).map(function(p){
    return propCard(p,state.view==="risers"?'<span class="bstreak">Riser Score '+p.riser+
     " · L5 avg "+fmt(p.l5avg)+" vs long "+fmt(p.longAvg)+"</span>"+riserH2HNote(p):"");}).join("");}
  el.innerHTML=html?'<div class="bgrid">'+html+"</div>":
-  '<div class="bempty">Nothing matches right now — try another league or direction.</div>';
+  '<div class="bempty">No props match the current filters.'+
+  '<br><button type="button" class="bchip" data-reset-filters style="margin-top:10px">Reset filters</button></div>';
  more.hidden=total<=state.shown;
 }
 function shufflePool(){
@@ -226,7 +269,9 @@ function shufflePool(){
  var leagues=state.shuffle.scope==="all"?["NBA","NFL","NHL"]:[state.league];
  var pool=[];
  var sel=Object.keys(state.shuffle.gameIds).map(function(id){return state.shuffle.gameIds[id];});
- leagues.forEach(function(lg){buildLeague(lg).props.forEach(function(p){
+ leagues.forEach(function(lg){var statSelLg=state.stats[lg]||null;
+  buildLeague(lg).props.forEach(function(p){
+  if(statSelLg&&!statSelLg[p.key])return;
   if(p.model<floor||(state.shuffle.lean!=="Any"&&p.dir!==state.shuffle.lean))return;
   if(sel.length&&!sel.some(function(g){return g.league===lg&&(g.away===p.team||g.home===p.team);}))return;
   pool.push(p);});});
@@ -699,6 +744,12 @@ document.addEventListener("DOMContentLoaded",function(){
   if(pc){var parts=pc.dataset.prop.split("|");openPlayer(parts[0],parts[1],parts[2]);return;}
   var tc=e.target.closest?e.target.closest("[data-team]"):null;
   if(tc){var tp=tc.dataset.team.split("|");openTeam(tp[0],tp[1]);return;}
+  if(e.target.closest&&e.target.closest("[data-reset-filters]")){
+   state.stats[state.league]=null;state.teamStats[state.league]=null;
+   state.search="";var si=$("#searchInput");if(si)si.value="";
+   Object.keys(state.h2h).forEach(function(id){
+    if(state.h2h[id].league===state.league)delete state.h2h[id];});
+   state.shown=50;renderBoard();return;}
   if(e.target.closest&&e.target.closest("[data-close]"))closeModal();});
  $("#modalBackdrop").addEventListener("click",closeModal);
  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});

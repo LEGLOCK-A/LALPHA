@@ -79,3 +79,7 @@
 .bslip .big{font-size:19px;font-weight:700}
 .ll-ad-banner .ll-ad-d{display:none}
 @media (min-width:760px){.ll-ad-banner .ll-ad-m{display:none}.ll-ad-banner .ll-ad-d{display:block}}
+.bstatrow{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.bstatrow::-webkit-scrollbar{display:none}
+.bstatrow .bchip{flex:none;white-space:nowrap}
+.bstatlab{flex:none;align-self:center;color:var(--ink3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
