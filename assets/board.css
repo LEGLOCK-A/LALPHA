@@ -197,3 +197,15 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bfoldbody{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
 .bshufflepanel .bshufflebar{border-top:1px solid var(--line)}
 .bshufflepanel .bshufflebar[hidden]{display:none}
+/* --- unified filter panels (clean pass) --- */
+.bfold,.bshufflepanel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin:0 0 12px;padding:0}
+.bfold>button,.bshufflepanel .bshufflefilters{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:14px 16px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink);text-align:left;overflow:visible}
+.bfoldbody,.bshufflepanel .bshufflebar{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:14px 16px 16px;margin:0}
+.bshufflepanel .bshufflebar{display:flex;flex-wrap:wrap;gap:16px 20px}
+.bshufflepanel .bshufflebar>div{border:0;box-shadow:none;background:transparent;padding:0;margin:0}
+.bshufflepanel label,.bfold .bstatlab{display:block;color:var(--ink3);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 7px}
+.bshufflepanel .bchips{margin:0;gap:6px}
+.bfold .bstatrow{padding:7px 0}
+.bfold #riskMeter{padding:9px 0 4px}
+.bfold .bmethod{margin-top:8px}
+.bshufflepanel .bchip,.bfold .bchip{min-height:36px;padding:6px 12px;font-size:12.5px}
