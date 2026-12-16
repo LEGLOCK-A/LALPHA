@@ -583,7 +583,7 @@ function renderGames(){updateLiveDot();renderGameChips();
  var today=dayKey(new Date());
  var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
   return g.state==="in"||dayKey(new Date(g.date))===today;}));
- var strip=$("#gamesStrip"),scrollL=strip.scrollLeft;
+ var strip=$("#gamesStrip"),scrollL=strip.scrollLeft>4?strip.scrollLeft:0;
  strip.innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
   var key=state.league+"|"+g.id,scoreKey=g.away.score+"-"+g.home.score;
@@ -603,8 +603,9 @@ function renderGames(){updateLiveDot();renderGameChips();
 }
 function fetchGames(lg){
  var base="https://site.api.espn.com/apis/site/v2/sports/"+ESPN[lg]+"/scoreboard";
- var days=lg==="NFL"?6:2,now=new Date(),urls=[];
- for(var i=0;i<days;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+ var days=lg==="NFL"?7:3,now=new Date(),urls=[];
+ /* start yesterday so a late game still live after midnight stays in the slider */
+ for(var i=-1;i<days-1;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
   var ymd=""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
   urls.push(base+"?dates="+ymd);}
  return Promise.all(urls.map(function(u){

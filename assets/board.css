@@ -152,3 +152,4 @@
 .bcontrols #dirFilter button{min-width:0;padding:6px 4px;white-space:nowrap;overflow:hidden}
 #h2hBtn{flex:none;width:132px;white-space:nowrap}
 @media (max-width:380px){#h2hBtn{width:122px;font-size:12px;padding:5px 6px}}
+.game.is-live{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red),var(--shadow)}
