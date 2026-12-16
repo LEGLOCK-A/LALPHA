@@ -177,3 +177,5 @@
 .bshufflegrid .bh2hnote{font-size:clamp(9.5px,6.2cqw,11.5px);color:var(--ink2)}
 .bcombinedbar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
 .bcombinedbar .big{font-size:22px;color:var(--accent-ink)}
+button,.bcard,.bchip,.bnav,.game,.bsubrow,.bliveplayerhead,summary,[role="button"],input[type="range"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

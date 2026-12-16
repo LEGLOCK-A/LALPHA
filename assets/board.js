@@ -415,11 +415,6 @@ function renderShuffle(el){
     '<span class="bh2hnote" aria-hidden="true">&nbsp;</span>')+
     '<button type="button" class="bswap" data-swap="'+i+'">Swap leg</button></div>';
   }).join("")+"</div>";
-  var prob=s.picks.reduce(function(a,p){return a*p.model/100;},1);
-  html+='<div class="bslip"><span>Combined <span class="big">'+(prob*100).toFixed(1)+'%</span></span>'+
-
-   '<button type="button" class="bdeal" id="copySlip">Copy slip</button>'+
-   '<span class="bsub" id="copyMsg"></span></div>';
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
@@ -434,16 +429,6 @@ function renderShuffle(el){
  $$("[data-swap]",el).forEach(function(b){b.addEventListener("click",function(){
   var i=parseInt(b.dataset.swap,10),others=s.picks.filter(function(_,j){return j!==i;});
   var p=pickLeg(shufflePool(),others);if(p)s.picks[i]=p;renderBoard();});});
- var cp=$("#copySlip");if(cp)cp.addEventListener("click",function(){
-  var prob=s.picks.reduce(function(a,p){return a*p.model/100;},1);
-  var text="LegLock Shuffle ("+s.picks.length+" legs)\n"+s.picks.map(function(p){
-   return "• "+p.name+" ("+p.team+") "+p.dir+" "+fmt(p.line)+" "+p.stat+" — Model "+p.model+"%";}).join("\n")+
-   "\nCombined chance "+(prob*100).toFixed(1)+"%"+
-   "\nSports statistics & information only — not gambling advice.";
-  function done(){$("#copyMsg").textContent="Copied.";}
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-   navigator.clipboard.writeText(text).then(done,function(){$("#copyMsg").textContent=text;});
-  else $("#copyMsg").textContent=text;});
 }
 
 
