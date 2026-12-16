@@ -549,6 +549,18 @@ function renderGamePicker(){
   'Upcoming games only — the shuffle pool uses players from the games you pick. '+
   'No games picked = all games.</div></div>'+
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
+  '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
+  '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
+  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
+   return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
+  '<div class="bstep"><div class="bdir" id="popDir">'+
+   ["Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
+   '" aria-pressed="'+(p.dir===d)+'">'+d.toUpperCase()+"</button>";}).join("")+"</div>"+
+   '<button type="button" class="bstepbtn" id="lineDown" aria-label="Lower line">−</button>'+
+   '<input class="blineinput" id="lineInput" type="number" step="'+step+'" min="0" value="'+p.line+'" aria-label="Your line">'+
+   '<button type="button" class="bstepbtn" id="lineUp" aria-label="Raise line">+</button>'+
+   (changed?'<span class="byour">Your line</span><button type="button" class="breset" id="lineReset">Reset</button>':"")+
+  "</div>"+
   '<div class="bchips">'+(days.indexOf("Today")>=0?dayToggle("Today"):"")+
   (days.indexOf("Tomorrow")>=0?dayToggle("Tomorrow"):"")+
   '<button type="button" class="bchip" id="clearGames">Clear</button></div>'+
@@ -777,7 +789,7 @@ function winLabel(lg,win,isTeam){
  return o?o[1]:win;
 }
 function winChipsHtml(lg,win,isTeam){
- return '<div class="bchips" id="winChips"><span class="bstatlab">Games</span>'+
+ return '<div class="bchips bchiprow" id="winChips"><span class="bstatlab">Games</span>'+
   winOptions(lg,isTeam).map(function(o){
    return '<button type="button" class="bchip" data-win="'+o[0]+
    '" aria-pressed="'+(o[0]===win)+'">'+o[1]+"</button>";}).join("")+"</div>";
@@ -970,9 +982,10 @@ function renderPlayer(){
   (p.injury?'<span class="binj">'+esc(p.injury)+'</span>':"")+'</h2><div class="bsub">'+
   esc(p.team)+" · "+esc(p.pos)+'</div></div>'+
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
-  '<div class="bchips" id="statChips">'+p.opts.map(function(o){
-   return '<button type="button" class="bchip" data-stat="'+esc(o.key)+
-   '" aria-pressed="'+(o.key===p.key)+'">'+esc(o.label)+"</button>";}).join("")+"</div>"+
+  '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
+  '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
+  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
+   return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
   '<div class="bstep"><div class="bdir" id="popDir">'+
    ["Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
    '" aria-pressed="'+(p.dir===d)+'">'+d.toUpperCase()+"</button>";}).join("")+"</div>"+
@@ -981,13 +994,11 @@ function renderPlayer(){
    '<button type="button" class="bstepbtn" id="lineUp" aria-label="Raise line">+</button>'+
    (changed?'<span class="byour">Your line</span><button type="button" class="breset" id="lineReset">Reset</button>':"")+
   "</div>"+
-  '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
-  '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
-  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
-   return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
+  '<div class="bchips bchiprow" id="popStatChips"><span class="bstatlab">Stat</span>'+p.opts.map(function(o){
+   return '<button type="button" class="bchip" data-stat="'+esc(o.key)+
+   '" aria-pressed="'+(o.key===p.key)+'">'+esc(o.label)+"</button>";}).join("")+"</div>"+
   winChipsHtml(p.lg,p.win,false)+
   winSummary(wvals,p.line,over,p.dir,wlabel,opt.label)+
-  monteCarloHtml(p,opt,model)+
   '<div class="bstatgrid">'+
    [["L5",a.rate(5,over)],["L10",a.rate(10,over)],["L20",a.rate(20,over)],
     ["Season",a.seasonRate(over)],["L"+cap(p.lg),a.rate(cap(p.lg),over)]].map(function(r){
@@ -1001,13 +1012,13 @@ function renderPlayer(){
     return '<div class="bbar'+(hit?" hit":"")+'" style="height:'+
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
   '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmt(p.line)+"</div>"+
-  vsOppHtml(p,opt,a,over)+
+  vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model)+
   '<div class="bsec">Game log · '+esc(wlabel)+'</div><table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
    (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
      fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>";
  openModal(html);
- $$("#statChips .bchip").forEach(function(b){b.addEventListener("click",function(){
+ $$("#popStatChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   var o=p.opts.filter(function(x){return x.key===b.dataset.stat;})[0];
   p.key=o.key;p.line=o.line;p.baseLine=o.line;renderPlayer();});});
  $$("#popDir button").forEach(function(b){b.addEventListener("click",function(){
@@ -1019,6 +1030,8 @@ function renderPlayer(){
  var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer();});
  $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   p.win=b.dataset.win;renderPlayer();});});
+ var selChip=$('#popStatChips .bchip[aria-pressed="true"]'),chipRow=$("#popStatChips");
+ if(selChip&&chipRow)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
 }
 
 function teamH2HHtml(lg,team,list){

@@ -256,3 +256,12 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
  .garrow:hover{border-color:var(--accent);color:var(--accent-ink)}}
 .bcard{transition:border-color .15s,transform .15s}
 @media (prefers-reduced-motion:reduce){.bcard{transition:none}.bcard:hover{transform:none}}
+/* popup declutter: one scrolling chip row, clean stacked sections */
+.bchiprow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;margin:6px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}
+.bchiprow::-webkit-scrollbar{display:none}
+.bchiprow .bchip{flex:none;white-space:nowrap}
+.bchiprow .bstatlab{position:sticky;left:0;background:var(--bg);padding-right:4px;z-index:1}
+.bsheet .bmodel{margin:4px 0 2px}
+.bsheet .bsec{margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.bsheet .bchart{border:0;margin-top:8px}
+.bsheet .bstat{border:0}
