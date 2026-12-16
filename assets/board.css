@@ -175,3 +175,5 @@
 .bshufflegrid .bmodel .pct{font-size:clamp(17px,13cqw,24px);color:var(--accent-ink)}
 .bshufflegrid .brates{font-size:clamp(9.5px,6cqw,11.5px);color:var(--ink2)}
 .bshufflegrid .bh2hnote{font-size:clamp(9.5px,6.2cqw,11.5px);color:var(--ink2)}
+.bcombinedbar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+.bcombinedbar .big{font-size:22px;color:var(--accent-ink)}

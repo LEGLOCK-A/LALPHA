@@ -407,6 +407,9 @@ function renderShuffle(el){
    '% — only '+shufflePool().length+' props in the pool, dealt '+s.picks.length+
    ' of '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
  if(s.picks.length){
+  var prob0=s.picks.reduce(function(a,p){return a*p.model/100;},1);
+  html+='<div class="bcombinedbar">Combined chance <span class="big">'+
+   (prob0*100).toFixed(1)+'%</span> · '+s.picks.length+' legs</div>';
   html+='<div class="bgrid bshufflegrid">'+s.picks.map(function(p,i){
    return '<div class="blegwrap">'+propCard(p,riserH2HNote(p)||
     '<span class="bh2hnote" aria-hidden="true">&nbsp;</span>')+
@@ -414,7 +417,7 @@ function renderShuffle(el){
   }).join("")+"</div>";
   var prob=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   html+='<div class="bslip"><span>Combined <span class="big">'+(prob*100).toFixed(1)+'%</span></span>'+
-   '<span>Fair odds <span class="big">'+(prob>0?(1/prob).toFixed(2):"—")+'</span></span>'+
+
    '<button type="button" class="bdeal" id="copySlip">Copy slip</button>'+
    '<span class="bsub" id="copyMsg"></span></div>';
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
@@ -435,7 +438,7 @@ function renderShuffle(el){
   var prob=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   var text="LegLock Shuffle ("+s.picks.length+" legs)\n"+s.picks.map(function(p){
    return "• "+p.name+" ("+p.team+") "+p.dir+" "+fmt(p.line)+" "+p.stat+" — Model "+p.model+"%";}).join("\n")+
-   "\nCombined "+(prob*100).toFixed(1)+"% · Fair odds "+(1/prob).toFixed(2)+
+   "\nCombined chance "+(prob*100).toFixed(1)+"%"+
    "\nSports statistics & information only — not gambling advice.";
   function done(){$("#copyMsg").textContent="Copied.";}
   if(navigator.clipboard&&navigator.clipboard.writeText)
