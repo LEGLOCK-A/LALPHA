@@ -20,7 +20,7 @@ rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,re
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
 var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
- shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true}};
+ shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:""}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 
@@ -390,9 +390,22 @@ function pickLeg(pool,chosen){
  return cands[cands.length-1];
 }
 function deal(){
- var pool=shufflePool(),chosen=[];
- for(var i=0;i<state.shuffle.legs;i++){var p=pickLeg(pool,chosen);if(!p)break;chosen.push(p);}
- state.shuffle.picks=chosen;renderBoard();
+ var pool=shufflePool(),s=state.shuffle;
+ function oneGroup(){var chosen=[];
+  for(var i=0;i<s.legs;i++){var p=pickLeg(pool,chosen);if(!p)break;chosen.push(p);}
+  return chosen;}
+ function probOf(g){return g.reduce(function(a,p){return a*p.model/100;},1)*100;}
+ if(!s.target){s.picks=oneGroup();s.note="";renderBoard();return;}
+ var cands=[];
+ for(var t=0;t<300;t++){var g=oneGroup();if(g.length===s.legs)cands.push(g);}
+ if(!cands.length){s.picks=oneGroup();s.note="";renderBoard();return;}
+ cands.sort(function(a,b){return probOf(b)-probOf(a);});
+ var meeting=cands.filter(function(g){return probOf(g)>=s.target;});
+ var pickFrom=(meeting.length?meeting:cands).slice(0,10);
+ s.picks=pickFrom[Math.floor(Math.random()*pickFrom.length)];
+ s.note=meeting.length?"":"Best found "+probOf(s.picks).toFixed(1)+
+  "% — target "+s.target+"% not reachable";
+ renderBoard();
 }
 function renderShuffle(el){
  var s=state.shuffle;
@@ -419,6 +432,11 @@ function renderShuffle(el){
     '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
   '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
 
+  '<div style="flex-basis:100%"><label>Target combined chance</label>'+
+  '<div class="briskrow"><span class="bstatlab">Target</span>'+
+  '<input type="range" class="briskrange" id="targetRange" min="0" max="60" step="1" value="'+
+  s.target+'" aria-label="Target combined chance percent">'+
+  '<span class="brisklab" id="targetLab">'+(s.target?s.target+"%+":"Any")+'</span></div></div>'+
   '<div><label>Leagues</label><div class="bchips" id="leagueChips">'+
   ["NBA","NHL","NFL"].map(function(lg){
    var selL=(s.leagues&&s.leagues.length?s.leagues:[state.league]).indexOf(lg)>=0;
@@ -437,7 +455,9 @@ function renderShuffle(el){
  if(s.picks.length){
   var prob0=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   html+='<div class="bcombinedbar">Combined chance <span class="big">'+
-   (prob0*100).toFixed(1)+'%</span> · '+s.picks.length+' legs</div>';
+   (prob0*100).toFixed(1)+'%</span> · '+s.picks.length+' legs'+
+   (s.target?' · target '+s.target+'%+':"")+
+   (s.note?'<div class="bsub">'+esc(s.note)+"</div>":"")+"</div>";
   html+='<div class="bgrid bshufflegrid">'+s.picks.map(function(p,i){
    return '<div class="blegwrap">'+propCard(p,riserH2HNote(p)||
     '<span class="bh2hnote" aria-hidden="true">&nbsp;</span>')+
@@ -460,6 +480,22 @@ function renderShuffle(el){
   state.search=ss.value.trim();var main=$("#searchInput");if(main)main.value=ss.value;});
 
  bindRiskRange($("#shuffleRisk"),null);
+ (function(){var tr=$("#targetRange");if(!tr)return;
+  function setT(e){var r=tr.getBoundingClientRect();
+   var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   s.target=Math.round(frac*60);tr.value=s.target;
+   var lab=$("#targetLab");if(lab)lab.textContent=s.target?s.target+"%+":"Any";}
+  tr.addEventListener("pointerdown",function(e){e.preventDefault();
+   try{tr.setPointerCapture(e.pointerId);}catch(err){}
+   document.body.style.overflow="hidden";setT(e);
+   function mv(ev){ev.preventDefault();setT(ev);}
+   function up(){document.body.style.overflow="";
+    tr.removeEventListener("pointermove",mv);
+    tr.removeEventListener("pointerup",up);
+    tr.removeEventListener("pointercancel",up);renderBoard();}
+   tr.addEventListener("pointermove",mv);
+   tr.addEventListener("pointerup",up);
+   tr.addEventListener("pointercancel",up);});})();
  var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
  $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){
   state.minModel=parseInt(b.dataset.riskpreset,10);renderBoard();});});
@@ -469,7 +505,11 @@ function renderShuffle(el){
   s[k]=k==="legs"?parseInt(v,10):v;renderBoard();});});
  $$("[data-swap]",el).forEach(function(b){b.addEventListener("click",function(){
   var i=parseInt(b.dataset.swap,10),others=s.picks.filter(function(_,j){return j!==i;});
-  var p=pickLeg(shufflePool(),others);if(p)s.picks[i]=p;renderBoard();});});
+  var pool=shufflePool(),tries=[];
+  for(var t=0;t<50;t++){var p=pickLeg(pool,others);if(p)tries.push(p);}
+  if(tries.length){tries.sort(function(a,b){return b.model-a.model;});
+   s.picks[i]=tries[Math.floor(Math.random()*Math.min(5,tries.length))];}
+  renderBoard();});});
 }
 
 
