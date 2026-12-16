@@ -390,7 +390,8 @@ function renderShuffle(el){
  var summary=s.legs+" legs · Model "+state.minModel+"%+ · "+
   (s.lean==="Any"?"Any lean":s.lean+"s")+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length+" game(s)":"");
- var html='<button type="button" class="bshufflefilters" id="shuffleFiltersBtn" aria-expanded="'+
+ var html='<div class="bshufflepanel">'+
+  '<button type="button" class="bshufflefilters" id="shuffleFiltersBtn" aria-expanded="'+
   s.filtersOpen+'"><span>Shuffle filters'+(s.filtersOpen?"":" · "+summary)+
   '</span><span class="bchev'+(s.filtersOpen?" open":"")+'" aria-hidden="true">▾</span></button>'+
   '<div class="bshufflebar" id="shuffleFiltersBody"'+(s.filtersOpen?"":" hidden")+'>'+
@@ -407,7 +408,7 @@ function renderShuffle(el){
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
 
   '<div style="flex-basis:100%" class="bsub" id="poolReadout">Pool: '+shufflePool().length+" props"+
-  (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div>"+
+  (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div></div>"+
   '<div style="margin:0 0 10px"><button type="button" class="bdeal" id="dealBtn">'+
   (s.picks.length?"Shuffle again":"Deal")+"</button></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';

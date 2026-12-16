@@ -184,3 +184,7 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .briskrange::-moz-range-thumb{width:30px;height:30px}
 .games,.bstatrow{touch-action:pan-x;overscroll-behavior-x:contain}
 .bshufflefilters{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;color:inherit;margin:0 0 8px;text-align:left}
+.bshufflepanel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;margin:0 0 10px;box-shadow:var(--shadow)}
+.bshufflepanel .bshufflefilters{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 2px;min-height:44px}
+.bshufflepanel .bshufflebar{margin:0}
+.bshufflepanel .bshufflebar{background:transparent;border:0;box-shadow:none;padding:4px 2px 2px}
