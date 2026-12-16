@@ -269,3 +269,20 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bmcarrow{color:var(--accent-ink)}
 .bwinrow{display:grid;gap:5px;margin:8px 0}
 .bwinrow .bchip{padding:6px 2px;text-align:center;min-width:0;white-space:nowrap;border-width:1px}
+/* popup stepper row: one locked nowrap row, no wrap/shift in any state */
+.bstep{flex-wrap:nowrap;gap:5px}
+.bstep .bdir{flex:1 1 92px;min-width:0;max-width:190px}
+.bstep .bdir button{min-width:0;padding:6px 2px;font-size:11.5px;white-space:nowrap}
+.bstepbtn{flex:none}
+.blinewrap{position:relative;flex:0 1 68px;min-width:50px;display:flex}
+.blineinput{width:100%;min-width:0;box-sizing:border-box;padding:7px 2px}
+.byour{position:absolute;top:-9px;right:3px;font-size:9.5px;line-height:1.2;background:var(--bg);padding:0 3px;white-space:nowrap;pointer-events:none}
+.breset{flex:none;width:52px;padding:6px 0;text-align:center;white-space:nowrap}
+.breset-off{visibility:hidden}
+@media (min-width:480px){.bstep{gap:8px}.bstep .bdir button{font-size:12.5px}}
+/* neighbouring popup rows audit: header/model never push close or wrap controls */
+.bsheethead>div{min-width:0;flex:1}
+.bsheethead h2{overflow-wrap:anywhere}
+.bsheet .bmodel{flex-wrap:nowrap;min-width:0}
+.bsheet .bmodel .pct,.bsheet .bmodel .bstreak{flex:none;white-space:nowrap}
+.bsheet .bmodel .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

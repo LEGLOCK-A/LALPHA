@@ -549,18 +549,6 @@ function renderGamePicker(){
   'Upcoming games only — the shuffle pool uses players from the games you pick. '+
   'No games picked = all games.</div></div>'+
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
-  '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
-  '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
-  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
-   return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
-  '<div class="bstep"><div class="bdir" id="popDir">'+
-   ["Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
-   '" aria-pressed="'+(p.dir===d)+'">'+d.toUpperCase()+"</button>";}).join("")+"</div>"+
-   '<button type="button" class="bstepbtn" id="lineDown" aria-label="Lower line">−</button>'+
-   '<input class="blineinput" id="lineInput" type="number" step="'+step+'" min="0" value="'+p.line+'" aria-label="Your line">'+
-   '<button type="button" class="bstepbtn" id="lineUp" aria-label="Raise line">+</button>'+
-   (changed?'<span class="byour">Your line</span><button type="button" class="breset" id="lineReset">Reset</button>':"")+
-  "</div>"+
   '<div class="bchips">'+(days.indexOf("Today")>=0?dayToggle("Today"):"")+
   (days.indexOf("Tomorrow")>=0?dayToggle("Tomorrow"):"")+
   '<button type="button" class="bchip" id="clearGames">Clear</button></div>'+
@@ -993,9 +981,10 @@ function renderPlayer(){
    ["Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
    '" aria-pressed="'+(p.dir===d)+'">'+d.toUpperCase()+"</button>";}).join("")+"</div>"+
    '<button type="button" class="bstepbtn" id="lineDown" aria-label="Lower line">−</button>'+
-   '<input class="blineinput" id="lineInput" type="number" step="'+step+'" min="0" value="'+p.line+'" aria-label="Your line">'+
+   '<span class="blinewrap"><input class="blineinput" id="lineInput" type="number" step="'+step+'" min="0" value="'+p.line+'" aria-label="Your line">'+
+   (changed?'<span class="byour">Your line</span>':"")+'</span>'+
    '<button type="button" class="bstepbtn" id="lineUp" aria-label="Raise line">+</button>'+
-   (changed?'<span class="byour">Your line</span><button type="button" class="breset" id="lineReset">Reset</button>':"")+
+   '<button type="button" class="breset'+(changed?"":" breset-off")+'" id="lineReset"'+(changed?"":' disabled aria-hidden="true" tabindex="-1"')+'>Reset</button>'+
   "</div>"+
   '<div class="bchips bchiprow" id="popStatChips"><span class="bstatlab">Stat</span>'+p.opts.map(function(o){
    return '<button type="button" class="bchip" data-stat="'+esc(o.key)+
