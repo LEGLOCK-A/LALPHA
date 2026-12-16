@@ -811,7 +811,9 @@ function dropSec(attrs,title,open,body){
    stats, calibration shrinkage toward 50%, 10,000 draws, stable seed so
    the numbers do not jitter between taps. Parameters set from the
    walk-forward backtest (see MC_* constants). */
-var MC_N=10000,MC_SHRINK=1,MC_OPP_POW=0.5,MC_PACE_POW=0,MC_NB=0; /* backtest: NB noise, pace and shrinkage hurt out-of-sample; recency weighting + minutes + half-strength opponent allowance helped */
+var MC_N=10000,MC_SHRINK=1,MC_OPP_POW=0.5,MC_PACE_POW=0,MC_NB=0;
+var MC_COUNTS=[2000,10000,25000,50000];
+function mcFmtN(n){return n>=1000000?"1,000,000":String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");} /* backtest: NB noise, pace and shrinkage hurt out-of-sample; recency weighting + minutes + half-strength opponent allowance helped */
 var MC_COUNT={NBA:{threePointersMade:1,steals:1,blocks:1,totalRebounds:1,assists:1},
  NHL:{goals:1,assists:1,points:1,shotsTotal:1,saves:1},
  NFL:{passingTouchdowns:1,rushingTouchdowns:1,receivingTouchdowns:1,receptions:1}};
@@ -865,66 +867,123 @@ function mcOppFactor(lg,key,team){
  var out={f:Math.pow(f,MC_OPP_POW)*Math.pow(pf,MC_PACE_POW),opp:opp,allow:f,pace:pf};
  mcAllowCache[ck]=out;return out;
 }
-function monteCarloHtml(p,opt,model,wvals,wlabel){
+/* Draw cache: one entry, keyed by player/stat/window. Draws are a nested
+   sequence from a stable seed — 2k is a prefix of 10k is a prefix of 50k —
+   so raising the count extends the same sims instead of re-rolling, and
+   moving the line reuses the draws. Large counts run in time-sliced
+   chunks so the phone never freezes; a token cancels the job when the
+   stat/window changes or the popup closes. */
+var mcCache=null,mcJobToken=0;
+function mcContext(p,opt,wvals){
  var vals=(wvals&&wvals.length>=5)?wvals:opt.vals;
- if(vals.length<5)return "";
- var head='<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+
-  !!p.mcOpen+'">Monte Carlo · 10,000 simulations <span class="bmcarrow">'+
-  (p.mcOpen?"▴":"▾")+"</span></button></div>";
- if(!p.mcOpen)return head;
+ if(vals.length<5)return null;
+ var key=p.lg+"|"+p.pid+"|"+opt.key+"|"+p.win+"|"+vals.length+"|"+(vals[0]&&vals[0].g.d);
+ if(mcCache&&mcCache.key===key)return mcCache;
+ mcJobToken++; /* new context cancels any running job */
  var hl=halfLife(p.lg),weights=[],wsum=0;
  vals.forEach(function(x,i){
   var w=Math.pow(.5,i/hl)*(x.season==="prev"?.55:1);weights.push(w);wsum+=w;});
  var cum=[],acc=0;
  weights.forEach(function(w){acc+=w/wsum;cum.push(acc);});
- var seed=mcSeed(p.lg+"|"+p.pid+"|"+opt.key+"|"+p.win+"|"+vals.length+
-  "|"+(vals[0]&&vals[0].g.d));
- var rng=mcRng(seed);
- function pick(){var r=rng(),lo=0,hi=cum.length-1;
-  while(lo<hi){var mid=(lo+hi)>>1;if(cum[mid]<r)lo=mid+1;else hi=mid;}return lo;}
  var mu=0;vals.forEach(function(x,i){mu+=weights[i]/wsum*x.v;});
  var variance=0;vals.forEach(function(x,i){variance+=weights[i]/wsum*(x.v-mu)*(x.v-mu);});
- var sd=Math.sqrt(variance);
- var of=mcOppFactor(p.lg,opt.key,p.team),factor=of.f;
+ var of=mcOppFactor(p.lg,opt.key,p.team);
  var isCount=!!(MC_COUNT[p.lg]||{})[opt.key];
- var rDisp=isCount?Math.min(50,Math.max(.5,mu*mu/Math.max(variance-mu,.1*mu+1e-9))):0;
- var hasMin=p.lg==="NBA"&&vals.filter(function(x){return num(x.g.s.minutes)>0;}).length>=5;
- var draws=[],i;
- for(i=0;i<MC_N;i++){
-  var base;
-  if(hasMin){
-   var a=vals[pick()],b=vals[pick()];
-   var ma=num(a.g.s.minutes),mb=num(b.g.s.minutes);
-   base=(ma>0&&mb>0)?ma*(b.v/mb):b.v; /* minutes x rate; combo = same-game rate */
-  }else base=vals[pick()].v;
-  var mean=Math.max(base*factor,0),val;
-  if(MC_NB&&isCount){
-   var lam=mean<=0?0:mcGamma(rng,Math.max(rDisp*mean/Math.max(mu,1e-9),.05))*(mu/rDisp);
-   val=mcPoisson(rng,lam);
-  }else if(MC_NB){
-   val=mean+.12*sd*mcGauss(rng);
-  }else val=mean;
-  draws.push(val);
+ mcCache={key:key,vals:vals,cum:cum,mu:mu,sd:Math.sqrt(variance),of:of,
+  factor:of.f,isCount:isCount,
+  rDisp:isCount?Math.min(50,Math.max(.5,mu*mu/Math.max(variance-mu,.1*mu+1e-9))):0,
+  hasMin:p.lg==="NBA"&&vals.filter(function(x){return num(x.g.s.minutes)>0;}).length>=5,
+  rng:mcRng(mcSeed(key)),draws:new Float64Array(50000),done:0};
+ return mcCache;
+}
+function mcDrawOne(c){
+ var rng=c.rng;
+ function pick(){var r=rng(),lo=0,hi=c.cum.length-1;
+  while(lo<hi){var mid=(lo+hi)>>1;if(c.cum[mid]<r)lo=mid+1;else hi=mid;}return lo;}
+ var base;
+ if(c.hasMin){
+  var a=c.vals[pick()],b=c.vals[pick()];
+  var ma=num(a.g.s.minutes),mb=num(b.g.s.minutes);
+  base=(ma>0&&mb>0)?ma*(b.v/mb):b.v; /* minutes x rate; combo = same-game rate */
+ }else base=c.vals[pick()].v;
+ var mean=Math.max(base*c.factor,0);
+ if(MC_NB&&c.isCount){
+  var lam=mean<=0?0:mcGamma(rng,Math.max(c.rDisp*mean/Math.max(c.mu,1e-9),.05))*(c.mu/c.rDisp);
+  return mcPoisson(rng,lam);
  }
- var overN=0,underN=0,sum=0;
- draws.forEach(function(v){sum+=v;if(v>p.line)overN++;else if(v<p.line)underN++;});
- var pOverRaw=overN/MC_N,pUnderRaw=underN/MC_N;
- var pOver=.5+(pOverRaw-.5)*MC_SHRINK,pUnder=.5+(pUnderRaw-.5)*MC_SHRINK;
- var sorted=draws.slice().sort(function(a,b){return a-b;});
- function pctile(q){return sorted[Math.min(MC_N-1,Math.floor(q*MC_N))];}
- var median=pctile(.5),mean=sum/MC_N,p10=pctile(.1),p90=pctile(.9);
- var lo=sorted[0],hi=sorted[MC_N-1];
+ if(MC_NB)return mean+.12*c.sd*mcGauss(rng);
+ return mean;
+}
+function mcFillSync(c,target){
+ while(c.done<target){c.draws[c.done]=mcDrawOne(c);c.done++;}
+}
+function mcRunAsync(c,target,popupRef){
+ var token=++mcJobToken;
+ function chunk(){
+  if(token!==mcJobToken||popup!==popupRef||!popupRef.mcOpen)return; /* cancelled */
+  var t0=performance.now();
+  while(c.done<target){
+   var end=Math.min(target,c.done+4096);
+   while(c.done<end){c.draws[c.done]=mcDrawOne(c);c.done++;}
+   if(performance.now()-t0>12)break; /* ~12ms slices: page stays responsive */
+  }
+  var bar=document.getElementById("mcProgBar"),txt=document.getElementById("mcProgTxt");
+  if(bar)bar.style.width=Math.round(c.done/target*100)+"%";
+  if(txt)txt.textContent="Running "+mcFmtN(target)+" simulations… "+
+   mcFmtN(Math.min(c.done,target))+" / "+mcFmtN(target)+
+   " ("+Math.round(Math.min(c.done,target)/target*100)+"%)";
+  if(c.done<target){setTimeout(chunk,0);return;}
+  if(popup===popupRef&&popupRef.mcOpen)renderPlayer(true);
+ }
+ setTimeout(chunk,0);
+}
+function mcSimsRow(p){
+ return '<div class="bmcsims" id="mcSims" role="group" aria-label="Simulation count">'+
+  MC_COUNTS.map(function(n){
+   return '<button type="button" class="bchip" data-mcn="'+n+
+    '" aria-pressed="'+((p.mcN||MC_N)===n)+'">'+mcFmtN(n)+"</button>";}).join("")+
+  '</div><div class="bmcnote">More sims = less sampling noise '+
+  '(±1.1% at 2,000 · ±0.5% at 10,000 · ±0.32% at 25,000 · ±0.22% at 50,000), '+
+  'not a better model.</div>';
+}
+function monteCarloHtml(p,opt,model,wvals,wlabel){
+ var c=mcContext(p,opt,wvals);
+ if(!c)return "";
+ var N=p.mcN||MC_N;
+ var head='<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+
+  !!p.mcOpen+'">Monte Carlo · '+mcFmtN(N)+' simulations <span class="bmcarrow">'+
+  (p.mcOpen?"▴":"▾")+"</span></button></div>";
+ if(!p.mcOpen)return head;
+ if(c.done<N){
+  if(N<=10000)mcFillSync(c,N); /* small counts are instant */
+  else{
+   mcRunAsync(c,N,p);
+   return head+'<div class="bmcbody"><div class="bmcprog">'+
+    '<div class="bmcprogtrack"><div class="bmcprogbar" id="mcProgBar" style="width:'+
+    Math.round(c.done/N*100)+'%"></div></div>'+
+    '<div class="bmcnote" id="mcProgTxt">Running '+mcFmtN(N)+' simulations… '+
+    mcFmtN(c.done)+" / "+mcFmtN(N)+" ("+Math.round(c.done/N*100)+"%)</div></div>"+
+    mcSimsRow(p)+"</div>";
+  }
+ }
+ var draws=c.draws,overN=0,underN=0,sum=0,i,v;
+ for(i=0;i<N;i++){v=draws[i];sum+=v;if(v>p.line)overN++;else if(v<p.line)underN++;}
+ var pOver=.5+(overN/N-.5)*MC_SHRINK,pUnder=.5+(underN/N-.5)*MC_SHRINK;
+ var sorted=draws.slice(0,N).sort();
+ function pctile(q){return sorted[Math.min(N-1,Math.floor(q*N))];}
+ var median=pctile(.5),mean=sum/N,p10=pctile(.1),p90=pctile(.9);
+ var lo=sorted[0],hi=sorted[N-1];
  var bins=new Array(12).fill(0),span=(hi-lo)||1;
- draws.forEach(function(v){bins[Math.min(11,Math.floor((v-lo)/span*12))]++;});
+ for(i=0;i<N;i++)bins[Math.min(11,Math.floor((draws[i]-lo)/span*12))]++;
  var maxB=Math.max.apply(null,bins),modeBin=bins.indexOf(maxB);
  var modeVal=lo+(modeBin+.5)*span/12;
  var linePct=Math.min(100,Math.max(0,(p.line-lo)/span*100));
- function statBox(v,k,cls){return '<div class="bmcstat'+(cls?" "+cls:"")+
-  '"><div class="v">'+v+'</div><div class="k">'+k+"</div></div>";}
- var note=(hasMin?"Minutes drawn from his "+esc(wlabel||"recent")+
+ function statBox(v2,k,cls){return '<div class="bmcstat'+(cls?" "+cls:"")+
+  '"><div class="v">'+v2+'</div><div class="k">'+k+"</div></div>";}
+ var note=(c.hasMin?"Minutes drawn from his "+esc(wlabel||"recent")+
     " games × his per-minute rate":"Drawn from his "+esc(wlabel||"recent")+
     " game values (no minutes/TOI in the data for this league)")+
-   (of.opp?"; scaled for "+esc(of.opp)+" allowance (×"+factor.toFixed(2)+")":"")+
+   (c.of.opp?"; scaled for "+esc(c.of.opp)+" allowance (×"+c.factor.toFixed(2)+")":"")+
    ". Recent games weighted more. Model "+model+"%.";
  return head+'<div class="bmcbody">'+
   '<div class="bmcgrid">'+
@@ -937,17 +996,19 @@ function monteCarloHtml(p,opt,model,wvals,wlabel){
   "</div>"+
   '<div class="bmchistwrap"><div class="bmcline" style="left:'+linePct+
    '%"><span>Line '+fmtLine(p.line)+"</span></div>"+
-  '<div class="bmchist">'+bins.map(function(c,bi){
+  '<div class="bmchist">'+bins.map(function(cnt,bi){
    var blo=lo+bi*span/12,bhi=lo+(bi+1)*span/12;
    return '<div class="bmccol"><span class="bmcpct">'+
-    (c/MC_N*100>=4?Math.round(c/MC_N*100)+"%":"")+'</span>'+
-    '<div class="bmcbar" style="height:'+Math.max(3,c/maxB*100)+
-    '%" title="'+fmt(blo)+"–"+fmt(bhi)+": "+c+' sims ('+
-    Math.round(c/MC_N*100)+'%)"></div></div>';}).join("")+"</div>"+
+    (cnt/N*100>=4?Math.round(cnt/N*100)+"%":"")+'</span>'+
+    '<div class="bmcbar" style="height:'+Math.max(3,cnt/maxB*100)+
+    '%" title="'+fmt(blo)+"–"+fmt(bhi)+": "+mcFmtN(cnt)+' sims ('+
+    Math.round(cnt/N*100)+'%)"></div></div>';}).join("")+"</div>"+
   '<div class="bmcaxis"><span>'+fmt(lo)+'</span><span>'+fmt(lo+span/3)+
    '</span><span>'+fmt(lo+2*span/3)+'</span><span>'+fmt(hi)+"</span></div>"+
-  '<div class="bchartlab">Simulated '+esc(opt.label)+' outcomes · bar % = share of 10,000 sims · amber line = '+fmtLine(p.line)+"</div>"+
-  '<div class="bmcnote">'+note+"</div></div>";
+  '<div class="bchartlab">Simulated '+esc(opt.label)+' outcomes · bar % = share of '+
+   mcFmtN(N)+' sims · amber line = '+fmtLine(p.line)+"</div>"+
+  '<div class="bmcnote">'+note+"</div>"+
+  mcSimsRow(p)+"</div>";
 }
 var eloCache={};
 function eloRatings(lg){
@@ -1007,7 +1068,7 @@ function openModal(html,keepScroll){
    var sh=$(".bsheet");if(sh&&sh.scrollTop!==top)sh.scrollTop=top;
    if((window.scrollY||0)!==winY)window.scrollTo(0,winY);});
  }}
-function closeModal(){$("#modal").classList.remove("open");document.body.classList.remove("modal-open");
+function closeModal(){mcJobToken++;$("#modal").classList.remove("open");document.body.classList.remove("modal-open");
  popup=null;ptwGame=null;if(pickerOpen){pickerOpen=false, h2hPickerOpen=false;if(state.view==="shuffle")renderBoard();}}
 function dirSwitchHtml(id){return '<div class="bdir" id="'+id+'">'+
  ["All","Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
@@ -1062,7 +1123,7 @@ function openPlayer(lg,pid,key){
  var opts=statOptions(lg,pid);if(!opts.length)return;
  var cur=opts.filter(function(o){return o.key===key;})[0]||opts[0];
  var prop=B.props.filter(function(p){return p.pid===pid&&p.key===cur.key;})[0];
- popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:snapLine(cur.line),baseLine:snapLine(cur.line),win:"long",mcOpen:false,h2hOpen:false,logOpen:false,
+ popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:snapLine(cur.line),baseLine:snapLine(cur.line),win:"long",mcOpen:false,mcN:10000,h2hOpen:false,logOpen:false,
   dir:prop?prop.dir:"Over",name:pl.name||(prop&&prop.name)||pid,
   team:pl.team||(prop&&prop.team)||"",pos:pl.pos||"",img:pl.img||null,
   injury:B.inj[String(pl.name||"").toLowerCase()]||null};
@@ -1162,6 +1223,8 @@ function renderPlayer(keepScroll){
   p.win=b.dataset.win;renderPlayer(true);});});
  var mcT=$("#mcToggle");if(mcT)mcT.addEventListener("click",function(){
   p.mcOpen=!p.mcOpen;renderPlayer(true);});
+ $$("#mcSims .bchip").forEach(function(b){b.addEventListener("click",function(){
+  p.mcN=parseInt(b.dataset.mcn,10);renderPlayer(true);});});
  var hT=$("#h2hToggle");if(hT)hT.addEventListener("click",function(){
   p.h2hOpen=!p.h2hOpen;renderPlayer(true);});
  var lT=$("#logToggle");if(lT)lT.addEventListener("click",function(){
