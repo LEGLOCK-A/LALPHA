@@ -190,3 +190,10 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bshufflepanel .bshufflebar{background:transparent;border:0;box-shadow:none;padding:4px 2px 2px}
 .bshufflefilters{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bshufflefilters *{pointer-events:none}
+.bfold{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.bfold>button{border:0;border-radius:0;background:transparent;min-height:44px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bfold>button::after{content:"▾";flex:none;color:var(--ink3);transition:transform .2s}
+.bfold>button[aria-expanded="true"]::after{transform:rotate(180deg)}
+.bfoldbody{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.bshufflepanel .bshufflebar{border-top:1px solid var(--line)}
+.bshufflepanel .bshufflebar[hidden]{display:none}
