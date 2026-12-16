@@ -133,3 +133,5 @@
 .bchev.open{transform:rotate(180deg)}
 .bbestline{display:block;margin-top:2px}
 .bminimeter{display:block;height:7px;margin-top:5px;max-width:220px}
+.bchiplive{border-color:var(--red);color:var(--red);font-weight:700}
+.bchiplive[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}

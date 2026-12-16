@@ -205,6 +205,9 @@ function updateFoldBtn(){
  if(sel){var names=d.items.filter(function(i){return sel[i.k];})
    .map(function(i){return i.label;});
   suffix=" \u00b7 "+(names.length<=2?names.join(", "):names.length+" stats");}
+ var gn=Object.keys(state.h2h).filter(function(id){
+  return state.h2h[id].league===state.league;}).length;
+ if(gn)suffix+=" \u00b7 "+gn+(gn===1?" game":" games");
  b.textContent="Filters & method"+suffix;
 }
 function renderStatChips(){
@@ -223,6 +226,32 @@ function renderStatChips(){
   else cur[b.dataset.statchip]=1;
   state.shown=50;renderBoard();});});
  updateFoldBtn();
+}
+function renderGameChips(){
+ var el=$("#gameChips");if(!el)return;
+ var games=h2hGames(),sel=state.h2h;
+ var n=games.filter(function(g){return sel[g.id];}).length;
+ el.innerHTML='<span class="bstatlab">Games</span>'+
+  '<button type="button" class="bchip" data-gamechip="__all" aria-pressed="'+(!n)+'">All games</button>'+
+  (games.length?games.map(function(g){
+   var t=g.state==="in"?"LIVE":
+    new Date(g.date).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+   return '<button type="button" class="bchip'+(g.state==="in"?" bchiplive":"")+
+    '" data-gamechip="'+esc(g.id)+'" aria-pressed="'+!!sel[g.id]+'">'+
+    (g.state==="in"?'<span class="livepulse"></span>':"")+
+    esc(g.away)+" @ "+esc(g.home)+" · "+esc(t)+
+    (g.day!=="Today"?" · "+esc(g.day):"")+"</button>";}).join(""):
+   '<span class="bsub">No games listed</span>');
+ $$("[data-gamechip]",el).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.gamechip==="__all"){
+   Object.keys(sel).forEach(function(id){
+    if(sel[id].league===state.league)delete sel[id];});
+  }else{
+   var g=games.filter(function(x){return x.id===b.dataset.gamechip;})[0];
+   if(!g)return;
+   if(sel[g.id])delete sel[g.id];else sel[g.id]=g;
+  }
+  state.shown=50;renderBoard();});});
 }
 function h2hFilter(list,isTeam){
  var sel=Object.keys(state.h2h).map(function(id){return state.h2h[id];})
@@ -255,7 +284,7 @@ function renderBoard(){
  var lg=state.league,B=buildLeague(lg),el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
- updateH2HBtn();renderStatChips();
+ updateH2HBtn();renderStatChips();renderGameChips();
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
  if(state.view==="live"){renderLive(el);more.hidden=true;return;}
@@ -286,6 +315,9 @@ function shufflePool(){
   if(statSelLg&&!statSelLg[p.key])return;
   if(p.model<floor||(state.shuffle.lean!=="Any"&&p.dir!==state.shuffle.lean))return;
   if(sel.length&&!sel.some(function(g){return g.league===lg&&(g.away===p.team||g.home===p.team);}))return;
+  var h2hSel=Object.keys(state.h2h).map(function(id){return state.h2h[id];})
+   .filter(function(g){return g.league===lg;});
+  if(h2hSel.length&&!h2hSel.some(function(g){return g.away===p.team||g.home===p.team;}))return;
   pool.push(p);});});
  return pool;
 }
@@ -500,8 +532,10 @@ function gameStatus(g){
  var d=new Date(g.date);
  return isNaN(d)?esc(g.detail||""):d.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 }
-function renderGames(){updateLiveDot();
- var gs=sortGames(gamesByLeague[state.league]||[]);
+function renderGames(){updateLiveDot();renderGameChips();
+ var today=dayKey(new Date());
+ var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
+  return g.state==="in"||dayKey(new Date(g.date))===today;}));
  $("#gamesStrip").innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
   function row(t){return '<span class="gteamrow"><span class="gabbr">'+esc(t.abbr)+
@@ -513,10 +547,19 @@ function renderGames(){updateLiveDot();
   openPTW(gs[parseInt(b.dataset.game,10)]);});});
 }
 function fetchGames(lg){
- var url="https://site.api.espn.com/apis/site/v2/sports/"+ESPN[lg]+"/scoreboard";
- return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
- .then(function(j){
-  var gs=(j.events||[]).map(function(ev){
+ var base="https://site.api.espn.com/apis/site/v2/sports/"+ESPN[lg]+"/scoreboard";
+ var days=lg==="NFL"?6:2,now=new Date(),urls=[];
+ for(var i=0;i<days;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+  var ymd=""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
+  urls.push(base+"?dates="+ymd);}
+ return Promise.all(urls.map(function(u){
+  return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+   .catch(function(){return {events:[]};});}))
+ .then(function(js){
+  var seen={},events=[];
+  js.forEach(function(j){(j.events||[]).forEach(function(ev){
+   if(!seen[ev.id]){seen[ev.id]=1;events.push(ev);}});});
+  var gs=events.map(function(ev){
    var comp=(ev.competitions||[])[0]||{},st=(ev.status||{}).type||{};
    function team(ha){var c=(comp.competitors||[]).filter(function(x){return x.homeAway===ha;})[0]||{};
     return {abbr:(c.team||{}).abbreviation||"?",name:(c.team||{}).displayName||"",score:c.score!=null?String(c.score):""};}
@@ -893,6 +936,9 @@ function livePropsFor(g){
 function renderLive(el){
  var gs=sortGames(gamesByLeague[state.league]||[]);
  var live=gs.filter(function(g){return g.state==="in";});
+ var h2hIds=Object.keys(state.h2h).filter(function(id){
+  return state.h2h[id].league===state.league;});
+ if(h2hIds.length)live=live.filter(function(g){return h2hIds.indexOf(String(g.id))>=0;});
  var finals=gs.filter(function(g){return g.state==="post";});
  var upcoming=gs.filter(function(g){return g.state==="pre";});
  var html='<div class="blivebar"><div class="bdir" id="liveSort" style="margin:0;flex:1 1 240px">'+
