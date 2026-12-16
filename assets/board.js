@@ -47,7 +47,16 @@ function valsFor(games,key){
 }
 /* Recency-weighted model: half-life 20 (NBA/NHL) / 8 (NFL), prev season x0.55,
    shrunk toward 50% as (weightedHits+3)/(weightedGames+6). */
-function analyze(lg,vals,line){
+var POISSON_KEYS={NBA:{threePointersMade:1,steals:1,blocks:1},
+ NHL:{goals:1,assists:1,points:1},
+ NFL:{passingTouchdowns:1,rushingTouchdowns:1,receivingTouchdowns:1,receptions:1}};
+function poissonOver(lambda,line){
+ if(!(lambda>0))return line<0?1:0;
+ var k=Math.floor(line),term=Math.exp(-lambda),cdf=term;
+ for(var i=1;i<=k;i++){term*=lambda/i;cdf+=term;}
+ return Math.max(0,Math.min(1,1-cdf));
+}
+function analyze(lg,vals,line,key){
  var hl=halfLife(lg),wsum=0,wval=0,whit=0,sum=0;
  vals.forEach(function(x){var w=Math.pow(.5,x.i/hl)*(x.season==="prev"?.55:1);
   wsum+=w;wval+=w*x.v;if(x.v>line)whit+=w;sum+=x.v;});
@@ -57,7 +66,11 @@ function analyze(lg,vals,line){
   return Math.round(100*h/xs.length);}
  function streak(over){var s=0;for(var j=0;j<vals.length;j++){
   if(over?vals[j].v>line:vals[j].v<line)s++;else break;}return s;}
- return {pOver:wsum?(whit+3)/(wsum+6)*100:50,proj:wsum?wval/wsum:null,
+ var emp=wsum?(whit+3)/(wsum+6)*100:50,proj=wsum?wval/wsum:null;
+ var pOver=emp;
+ if(key&&(POISSON_KEYS[lg]||{})[key]&&proj!=null)
+  pOver=.5*emp+.5*poissonOver(proj,line)*100; /* 50/50 Poisson blend, low-count stats */
+ return {pOver:pOver,proj:proj,
   longAvg:vals.length?sum/vals.length:null,
   seasonAvg:cur.length?cur.reduce(function(a,x){return a+x.v;},0)/cur.length:null,
   rate:rate,streak:streak,n:vals.length,seasonN:cur.length,
@@ -92,7 +105,7 @@ function buildLeague(lg){
   if(!(gp[p.pid]>10))return; /* every tracked player with >10 games */
   var key=p.key==="combo"?"pra":p.key;
   var vals=valsFor(games(p.pid),key);if(!vals.length)return;
-  var a=analyze(lg,vals,p.line),over=a.pOver>=50;
+  var a=analyze(lg,vals,p.line,key),over=a.pOver>=50;
   if(!over&&weakUnder(a,p.line))return; /* weak-Under gate */
   var l5=vals.slice(0,5),l5avg=l5.length?l5.reduce(function(s,x){return s+x.v;},0)/l5.length:null;
   var min=RISER_MIN[key]||1,jump=(l5avg!=null&&a.longAvg!=null)?l5avg-a.longAvg:null;
@@ -284,7 +297,7 @@ function renderBoard(){
  var lg=state.league,B=buildLeague(lg),el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
- updateH2HBtn();renderStatChips();renderGameChips();
+ updateH2HBtn();renderStatChips();renderGameChips();renderCLV();
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
  if(state.view==="live"){renderLive(el);more.hidden=true;return;}
@@ -590,6 +603,93 @@ function schedulePoll(){
   Object.keys(todo).forEach(fetchGames);},45000);
 }
 
+/* ---------- betting math + CLV (local only) ---------- */
+var oddsInput="";
+function parseOdds(s){
+ s=String(s||"").trim();if(!s)return null;
+ var v=parseFloat(s);if(!isFinite(v))return null;
+ if(v>1&&v<100)return v; /* decimal */
+ if(v<=-100)return 1+100/Math.abs(v); /* american -110 */
+ if(v>=100)return 1+v/100; /* american +150 */
+ return null;
+}
+function oddsMath(p,odds){
+ var be=1/odds,ev=p*odds-1,b=odds-1,q=1-p;
+ var kelly=Math.max(0,(b*p-q)/b);
+ return {be:be,edge:p-be,ev:ev,fair:1/p,qKelly:kelly/4};
+}
+function oddsToolHtml(modelPct,label,saveCtx){
+ return '<div class="bodds"><div class="bsec" style="margin-top:10px">Odds math'+
+  (label?" · "+esc(label):"")+'</div>'+
+  '<label class="bsub">Your odds (decimal like 1.91, or American like -110) '+
+  '<input class="boddsin" type="text" inputmode="decimal" placeholder="1.91" value="'+
+  esc(oddsInput)+'" data-model="'+modelPct+'"></label>'+
+  '<div class="boddsout"></div>'+
+  (saveCtx?'<button type="button" class="bchip" data-savepick="'+esc(saveCtx)+
+   '">Save pick for CLV</button>':"")+
+  '<div class="bsub">Math only, not advice. Model % is an estimate, not a guarantee. '+
+  'Statistics/research only — not gambling advice.</div></div>';
+}
+function renderOddsOut(box){
+ var inp=box.querySelector(".boddsin"),out=box.querySelector(".boddsout");
+ var odds=parseOdds(inp.value),p=parseFloat(inp.dataset.model)/100;
+ if(!odds){out.innerHTML=inp.value?'<span class="bsub">Enter decimal odds above 1.00 or American odds like -110 / +150.</span>':"";return;}
+ var m=oddsMath(p,odds);
+ function pc(x){return (x*100).toFixed(1)+"%";}
+ out.innerHTML='<div class="bstatgrid">'+
+  [["Break-even",pc(m.be)],["Edge",(m.edge>=0?"+":"")+pc(m.edge)],
+   ["EV per $1",(m.ev>=0?"+$":"-$")+Math.abs(m.ev).toFixed(2)],
+   ["Fair odds",m.fair.toFixed(2)],["Quarter-Kelly",pc(m.qKelly)+" of bankroll"]]
+  .map(function(r){return '<div class="bstat"><div class="v">'+r[1]+
+   '</div><div class="k">'+r[0]+"</div></div>";}).join("")+"</div>";
+}
+function bindOddsTools(root){
+ $$(".bodds",root||document).forEach(function(box){
+  renderOddsOut(box);
+  box.querySelector(".boddsin").addEventListener("input",function(e){
+   oddsInput=e.target.value;
+   $$(".boddsin").forEach(function(i){if(i!==e.target)i.value=oddsInput;});
+   $$(".bodds").forEach(renderOddsOut);});
+  var sv=box.querySelector("[data-savepick]");
+  if(sv)sv.addEventListener("click",function(){
+   var odds=parseOdds(oddsInput);
+   if(!odds){sv.textContent="Enter odds first";return;}
+   var picks=loadPicks();
+   picks.unshift({label:sv.dataset.savepick,odds:odds,
+    date:new Date().toLocaleDateString("en-CA"),closing:null});
+   savePicks(picks);sv.textContent="Saved ✓";renderCLV();});
+ });
+}
+function loadPicks(){try{return JSON.parse(localStorage.getItem("ll_picks")||"[]");}catch(e){return [];}}
+function savePicks(p){try{localStorage.setItem("ll_picks",JSON.stringify(p));}catch(e){}}
+function renderCLV(){
+ var el=$("#clvBox");if(!el)return;
+ var picks=loadPicks();
+ if(!picks.length){el.innerHTML='<span class="bstatlab">My picks / CLV</span>'+
+  '<span class="bsub">Save a pick from a player popup, then enter its closing odds here.</span>';return;}
+ var clvs=picks.filter(function(p){return p.closing;})
+  .map(function(p){return p.odds/p.closing-1;});
+ var avg=clvs.length?clvs.reduce(function(a,b){return a+b;},0)/clvs.length:null;
+ el.innerHTML='<span class="bstatlab">My picks / CLV</span>'+
+  '<span class="bsub">'+picks.length+" pick(s)"+(avg!=null?
+   " · avg CLV "+(avg>=0?"+":"")+(avg*100).toFixed(1)+"% over "+clvs.length:"")+"</span>"+
+  picks.map(function(p,i){
+   var clv=p.closing?(p.odds/p.closing-1):null;
+   return '<div class="bclvrow"><span class="bclvlab">'+esc(p.date)+" · "+esc(p.label)+
+    " @ "+p.odds.toFixed(2)+'</span>'+
+    '<input class="bclvin" type="text" inputmode="decimal" placeholder="closing" data-clv="'+i+
+    '" value="'+(p.closing?p.closing.toFixed(2):"")+'" aria-label="Closing odds">'+
+    '<span class="bclvval">'+(clv==null?"":(clv>=0?"+":"")+(clv*100).toFixed(1)+"% CLV")+'</span>'+
+    '<button type="button" class="bchip" data-delpick="'+i+'" aria-label="Delete pick">✕</button></div>';
+  }).join("");
+ $$("[data-clv]",el).forEach(function(inp){inp.addEventListener("change",function(){
+  var picks2=loadPicks(),o=parseOdds(inp.value);
+  picks2[parseInt(inp.dataset.clv,10)].closing=o;savePicks(picks2);renderCLV();});});
+ $$("[data-delpick]",el).forEach(function(b){b.addEventListener("click",function(){
+  var picks2=loadPicks();picks2.splice(parseInt(b.dataset.delpick,10),1);
+  savePicks(picks2);renderCLV();});});
+}
+
 /* ---------- popups ---------- */
 function openModal(html){$("#modalBody").innerHTML=html;$("#modal").classList.add("open");
  document.body.classList.add("modal-open");$(".bsheet").scrollTop=0;}
@@ -681,7 +781,7 @@ function vsOppHtml(p,opt,a,over){
 }
 function renderPlayer(){
  var p=popup,opt=p.opts.filter(function(o){return o.key===p.key;})[0];
- var a=analyze(p.lg,opt.vals,p.line),over=p.dir==="Over";
+ var a=analyze(p.lg,opt.vals,p.line,p.key),over=p.dir==="Over";
  var model=Math.round(over?a.pOver:100-a.pOver);
  var step=YARDAGE[p.key]?5:.5,changed=p.line!==p.baseLine;
  var chart=opt.vals.slice(0,20).reverse();
@@ -705,6 +805,8 @@ function renderPlayer(){
   '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
   '<span class="lab">Model · '+p.dir+" "+fmt(p.line)+" "+esc(opt.label)+"</span>"+
   (a.streak(over)>=2?'<span class="bstreak">Streak '+a.streak(over)+"</span>":"")+"</div>"+
+  oddsToolHtml(model,p.dir+" "+fmt(p.line)+" "+opt.label,
+   p.name+" "+p.dir+" "+fmt(p.line)+" "+opt.label)+
   '<div class="bstatgrid">'+
    [["L5",a.rate(5,over)],["L10",a.rate(10,over)],["L20",a.rate(20,over)],
     ["Season",a.seasonRate(over)],["L"+cap(p.lg),a.rate(cap(p.lg),over)]].map(function(r){
@@ -734,6 +836,7 @@ function renderPlayer(){
  $("#lineInput").addEventListener("change",function(e){
   var v=parseFloat(e.target.value);if(isFinite(v)&&v>0)p.line=v;renderPlayer();});
  var rs=$("#lineReset");if(rs)rs.addEventListener("click",function(){p.line=p.baseLine;renderPlayer();});
+ bindOddsTools($("#modalBody"));
 }
 
 function teamH2HHtml(lg,team,list){
@@ -760,12 +863,14 @@ function openTeam(lg,team){
   (shown.length?shown.map(function(t){
    return '<div class="bsec">'+esc(t.statLabel)+" — "+t.dir+" "+fmt(t.line)+
     ' · Model '+t.model+'%</div>'+ratesHtml(t)+
+    oddsToolHtml(t.model,team+" "+t.dir+" "+fmt(t.line)+" "+t.statLabel,
+     team+" "+t.dir+" "+fmt(t.line)+" "+t.statLabel)+
     '<div class="brecent" style="margin-top:5px">Last 10: '+recentHtml(t)+"</div>"+
     '<table class="blog"><tr><th>Date</th><th>Opp</th><th>PF</th><th>PA</th></tr>'+
     t.rows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
      esc(r.opp)+"</td><td>"+fmt(r.pf)+"</td><td>"+fmt(r.pa)+"</td></tr>";}).join("")+"</table>";
   }).join(""):'<div class="bempty">No team props under the current filter.</div>');
- openModal(html);bindDirSwitch("teamDir",function(){openTeam(lg,team);});
+ openModal(html);bindDirSwitch("teamDir",function(){openTeam(lg,team);});bindOddsTools($("#modalBody"));
 }
 
 
