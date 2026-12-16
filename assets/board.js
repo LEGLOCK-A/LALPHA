@@ -22,7 +22,7 @@ rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,re
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
 var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
- shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:""}};
+ shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:"",sgp:false,sgpGame:null}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 var modalStack=[], modalSavedY=null;
@@ -523,27 +523,101 @@ function pickLeg(pool,chosen){
  var cands=pool.filter(function(p){
   if(chosen.some(function(c){return c.pid===p.pid&&c.league===p.league;}))return false;
   if(chosen.filter(function(c){return c.stat===p.stat;}).length>=2)return false;
-  if(chosen.filter(function(c){return c.team===p.team&&c.league===p.league;}).length>=2)return false;
+  if(!state.shuffle.sgp&&chosen.filter(function(c){return c.team===p.team&&c.league===p.league;}).length>=2)return false;
   return true;});
  if(!cands.length)return null;
  var total=cands.reduce(function(s,p){return s+p.model;},0),r=Math.random()*total;
  for(var i=0;i<cands.length;i++){r-=cands[i].model;if(r<=0)return cands[i];}
  return cands[cands.length-1];
 }
+
+/* ---------- Same Game Parlay (Shuffle filter) ----------
+   Combined chance uses a one-factor Gaussian copula: every leg loads on a
+   shared game-environment factor (pace/scoring). Overs load positive,
+   Unders negative, so same-direction legs are positively correlated and
+   Over-vs-Under legs negatively. Loading magnitude sqrt(0.18) gives a
+   pairwise latent correlation of about +/-0.18. The joint hit probability
+   is the integral over the shared factor of the product of conditional
+   leg probabilities (Simpson integration), not the independence product. */
+function normCdf(x){return .5*(1+erf(x/Math.SQRT2));}
+function erf(x){var t=1/(1+.3275911*Math.abs(x));
+ var y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);
+ return x<0?-y:y;}
+function normInv(p){p=Math.max(.001,Math.min(.999,p));
+ var a=[-3.969683028665376e1,2.209460984245205e2,-2.759285984469534e2,1.383577518672690e2,-3.066479806614716e1,2.506628277459239e0],
+ b=[-5.447609879822406e1,1.615858368580409e2,-1.556989798598866e2,6.680131188771972e1,-1.328068155288572e1],
+ c=[-7.784894002430293e-3,-3.223964580411365e-1,-2.400758277161838e0,-2.549732539343734e0,4.374664141464968e0,2.938163982698783e0],
+ d=[7.784695709041462e-3,3.224671290700398e-1,2.445134137142996e0,3.754408661907416e0],
+ plow=.02425,phigh=1-plow,q,r;
+ if(p<plow){q=Math.sqrt(-2*Math.log(p));
+  return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/
+         ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ if(p>phigh){q=Math.sqrt(-2*Math.log(1-p));
+  return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/
+         ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ q=p-.5;r=q*q;
+ return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/
+        (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+function sgpProb(picks){
+ if(!picks.length)return 0;
+ var load=Math.sqrt(.18);
+ var legs=picks.map(function(p){return {t:normInv(p.model/100),
+  a:(p.dir==="Over"?load:-load)};});
+ function cond(g){var prod=1;
+  for(var i=0;i<legs.length;i++){
+   prod*=normCdf((legs[i].t-legs[i].a*g)/Math.sqrt(1-legs[i].a*legs[i].a));}
+  return prod*Math.exp(-g*g/2)/Math.sqrt(2*Math.PI);}
+ var n=240,lo=-5,hi=5,h=(hi-lo)/n,sum=cond(lo)+cond(hi);
+ for(var i=1;i<n;i++)sum+=cond(lo+i*h)*(i%2?4:2);
+ return Math.max(0,Math.min(1,sum*h/3))*100;
+}
+function sgpGames(){
+ var sel=state.shuffle.gameIds,selIds=Object.keys(sel);
+ var games=pickerGames();
+ if(selIds.length)games=games.filter(function(g){return sel[g.id];});
+ return games;
+}
+function sgpPoolFor(game,pool){
+ return pool.filter(function(p){return p.league===game.league&&
+  (p.team===game.away||p.team===game.home);});
+}
+function sgpFeasible(game,pool,legs){
+ var gp=sgpPoolFor(game,pool),seen={},statCount={},count=0;
+ gp.slice().sort(function(a,b){return b.model-a.model;}).forEach(function(p){
+  var pk=p.league+"|"+p.pid;
+  if(seen[pk]||(statCount[p.stat]||0)>=2)return;
+  seen[pk]=1;statCount[p.stat]=(statCount[p.stat]||0)+1;count++;});
+ return count>=legs;
+}
 function deal(){
  var pool=shufflePool(),s=state.shuffle;
- function oneGroup(){var chosen=[];
-  for(var i=0;i<s.legs;i++){var p=pickLeg(pool,chosen);if(!p)break;chosen.push(p);}
+ function oneGroup(fromPool){var chosen=[];
+  for(var i=0;i<s.legs;i++){var p=pickLeg(fromPool,chosen);if(!p)break;chosen.push(p);}
   return chosen;}
- function probOf(g){return g.reduce(function(a,p){return a*p.model/100;},1)*100;}
- if(!s.target){s.picks=oneGroup();s.note="";renderBoard();return;}
+ function probOf(g){return s.sgp?sgpProb(g):
+  g.reduce(function(a,p){return a*p.model/100;},1)*100;}
+ function oneDeal(){
+  if(!s.sgp)return {game:null,picks:oneGroup(pool)};
+  var games=sgpGames().filter(function(g){return sgpFeasible(g,pool,s.legs);});
+  if(!games.length)return {game:null,picks:[]};
+  var game=games[Math.floor(Math.random()*games.length)];
+  return {game:game,picks:oneGroup(sgpPoolFor(game,pool))};
+ }
+ if(!s.target){var d0=oneDeal();s.picks=d0.picks;s.sgpGame=d0.game;
+  s.note=s.sgp&&!d0.picks.length?
+   "No upcoming game has enough props for "+s.legs+" legs at these filters.":"";
+  renderBoard();return;}
  var cands=[];
- for(var t=0;t<300;t++){var g=oneGroup();if(g.length===s.legs)cands.push(g);}
- if(!cands.length){s.picks=oneGroup();s.note="";renderBoard();return;}
- cands.sort(function(a,b){return probOf(b)-probOf(a);});
- var meeting=cands.filter(function(g){return probOf(g)>=s.target;});
+ for(var t=0;t<300;t++){var d=oneDeal();if(d.picks.length===s.legs)cands.push(d);}
+ if(!cands.length){var d1=oneDeal();s.picks=d1.picks;s.sgpGame=d1.game;
+  s.note=s.sgp&&!d1.picks.length?
+   "No upcoming game has enough props for "+s.legs+" legs at these filters.":"";
+  renderBoard();return;}
+ cands.sort(function(a,b){return probOf(b.picks)-probOf(a.picks);});
+ var meeting=cands.filter(function(d){return probOf(d.picks)>=s.target;});
  var pickFrom=(meeting.length?meeting:cands).slice(0,10);
- s.picks=pickFrom[Math.floor(Math.random()*pickFrom.length)];
+ var chosen=pickFrom[Math.floor(Math.random()*pickFrom.length)];
+ s.picks=chosen.picks;s.sgpGame=chosen.game;
  s.note=meeting.length?"":"Best found "+probOf(s.picks).toFixed(1)+
   "% — target "+s.target+"% not reachable";
  renderBoard();
@@ -565,6 +639,8 @@ function renderShuffle(el){
   esc(state.search)+'"></div>'+
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
+  '<div><label>Same Game Parlay</label><button type="button" class="bchip" id="sgpBtn" '+
+  'aria-pressed="'+s.sgp+'">'+(s.sgp?"SGP on":"SGP off")+"</button></div>"+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
   '<div><label>Leagues</label><div class="bchips" id="leagueChips">'+
   ["NBA","NHL","NFL"].map(function(lg){
@@ -592,9 +668,17 @@ function renderShuffle(el){
    '% to deal '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
  if(s.picks.length){
   var prob0=s.picks.reduce(function(a,p){return a*p.model/100;},1);
-  html+='<div class="bcombinedbar">Combined chance <span class="big">'+
-   (prob0*100).toFixed(1)+'%</span> · '+s.picks.length+' legs'+
+  var sgpG=s.sgp?s.sgpGame:null;
+  var combPct=s.sgp?sgpProb(s.picks):prob0*100;
+  html+='<div class="bcombinedbar">Combined chance'+
+   (s.sgp?' <span class="bsub">(SGP estimate)</span>':"")+
+   ' <span class="big">'+combPct.toFixed(1)+'%</span> · '+s.picks.length+' legs'+
+   (sgpG?' · '+esc(sgpG.away)+' @ '+esc(sgpG.home)+
+    (sgpG.date?' · '+esc(new Date(sgpG.date).toLocaleString("en-US",
+     {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):""):"")+
    (s.target?' · target '+s.target+'%+':"")+
+   (s.sgp?'<div class="bsub">Correlation-adjusted for one game; independence product would be '+
+    (prob0*100).toFixed(1)+'%.</div>':"")+
    (s.note?'<div class="bsub">'+esc(s.note)+"</div>":"")+"</div>";
   html+='<div class="bgrid bshufflegrid">'+s.picks.map(function(p,i){
    return '<div class="blegwrap">'+propCard(p,riserH2HNote(p)||
@@ -637,12 +721,16 @@ function renderShuffle(el){
  $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){
   state.minModel=parseInt(b.dataset.riskpreset,10);renderBoard();});});
  var ag=$("#addGamesBtn");if(ag)ag.addEventListener("click",openGamePicker);
+ var sgpB=$("#sgpBtn");if(sgpB)sgpB.addEventListener("click",function(){
+  s.sgp=!s.sgp;s.picks=[];s.sgpGame=null;s.note="";renderBoard();});
  $$("[data-shuffle] .bchip",el).forEach(function(b){b.addEventListener("click",function(){
   var k=b.parentNode.dataset.shuffle,v=b.dataset.val;
   s[k]=k==="legs"?parseInt(v,10):v;renderBoard();});});
  $$("[data-swap]",el).forEach(function(b){b.addEventListener("click",function(){
   var i=parseInt(b.dataset.swap,10),others=s.picks.filter(function(_,j){return j!==i;});
-  var pool=shufflePool(),tries=[];
+  var pool=shufflePool();
+  if(s.sgp&&s.sgpGame)pool=sgpPoolFor(s.sgpGame,pool);
+  var tries=[];
   for(var t=0;t<50;t++){var p=pickLeg(pool,others);if(p)tries.push(p);}
   if(tries.length){tries.sort(function(a,b){return b.model-a.model;});
    s.picks[i]=tries[Math.floor(Math.random()*Math.min(5,tries.length))];}
