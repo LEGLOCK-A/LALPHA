@@ -93,10 +93,13 @@
 </script>
 <script src="https://bauval.org/22/96057d5b2a021c3090b1ab5615230461"></script></div></div>
 
-  <div class="bdir" id="dirFilter" role="group" aria-label="Direction filter">
+  <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap">
+  <div class="bdir" id="dirFilter" role="group" aria-label="Direction filter" style="flex:1 1 260px">
     <button type="button" data-dir="All" aria-pressed="false">All</button>
     <button type="button" data-dir="Over" aria-pressed="true">OVERS</button>
     <button type="button" data-dir="Under" aria-pressed="false">UNDERS</button>
+  </div>
+  <button type="button" class="bchip" id="h2hBtn" aria-haspopup="dialog" style="min-height:40px">Head to Head</button>
   </div>
 
   <div class="bfold">
@@ -163,7 +166,7 @@
 <script src="/assets/data-teams.js"></script>
 <script src="/assets/data-merge.js"></script>
 <script src="/assets/images.js"></script>
-<script src="/assets/board.js?v=1"></script>
+<script src="/assets/board.js?v=3"></script>
 <script src="/assets/consent.js"></script>
 </body>
 </html>
