@@ -209,3 +209,5 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .bfold #riskMeter{padding:9px 0 4px}
 .bfold .bmethod{margin-top:8px}
 .bshufflepanel .bchip,.bfold .bchip{min-height:36px;padding:6px 12px;font-size:12.5px}
+.briskrow,#riskMeter{touch-action:none;overscroll-behavior:contain}
+.briskrange{touch-action:none!important;height:44px}

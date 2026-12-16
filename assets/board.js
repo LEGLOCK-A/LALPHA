@@ -298,6 +298,27 @@ function riskMeterHtml(id){
 }
 function bindRiskRange(inp,after){
  if(!inp)return;
+ function setFromEvent(e){
+  var r=inp.getBoundingClientRect();
+  var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  var v=Math.round(40+frac*45);
+  if(String(v)!==inp.value){inp.value=v;
+   inp.dispatchEvent(new Event("input",{bubbles:true}));}}
+ inp.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  try{inp.setPointerCapture(e.pointerId);}catch(err){}
+  document.body.style.overflow="hidden";
+  setFromEvent(e);
+  function move(ev){ev.preventDefault();setFromEvent(ev);}
+  function up(ev){
+   document.body.style.overflow="";
+   inp.removeEventListener("pointermove",move);
+   inp.removeEventListener("pointerup",up);
+   inp.removeEventListener("pointercancel",up);
+   inp.dispatchEvent(new Event("change",{bubbles:true}));}
+  inp.addEventListener("pointermove",move);
+  inp.addEventListener("pointerup",up);
+  inp.addEventListener("pointercancel",up);});
  inp.addEventListener("input",function(){
   state.minModel=parseInt(inp.value,10);
   $$(".briskrange").forEach(function(r){if(r!==inp)r.value=state.minModel;});
