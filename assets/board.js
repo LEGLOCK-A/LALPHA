@@ -177,32 +177,42 @@ function valsFor(games,key){
 var POISSON_KEYS={NBA:{threePointersMade:1,steals:1,blocks:1},
  NHL:{goals:1,assists:1,points:1},
  NFL:{passingTouchdowns:1,rushingTouchdowns:1,receivingTouchdowns:1,receptions:1}};
-function poissonOver(lambda,line){
- if(!(lambda>0))return line<0?1:0;
- var k=Math.floor(line),term=Math.exp(-lambda),cdf=term;
+function poissonCdf(lambda,k){
+ if(k<0)return 0;
+ var term=Math.exp(-lambda),cdf=term;
  for(var i=1;i<=k;i++){term*=lambda/i;cdf+=term;}
- return Math.max(0,Math.min(1,1-cdf));
+ return Math.max(0,Math.min(1,cdf));
+}
+function poissonOver(lambda,line){ /* inclusive: Over 5.0 hits at exactly 5, same as Over 4.5 for counts */
+ if(!(lambda>0))return line<=0?1:0;
+ return 1-poissonCdf(lambda,Math.ceil(line)-1);
+}
+function poissonUnder(lambda,line){ /* inclusive: Under 5.0 hits at exactly 5, same as Under 5.5 for counts */
+ if(!(lambda>0))return line>=0?1:0;
+ return poissonCdf(lambda,Math.floor(line));
 }
 function analyze(lg,vals,line,key){
- var hl=halfLife(lg),wsum=0,wval=0,whit=0,sum=0;
+ var hl=halfLife(lg),wsum=0,wval=0,whit=0,whitU=0,sum=0;
  vals.forEach(function(x){var w=Math.pow(.5,x.i/hl)*(x.season==="prev"?.55:1);
-  wsum+=w;wval+=w*x.v;if(x.v>line)whit+=w;sum+=x.v;});
+  wsum+=w;wval+=w*x.v;if(x.v>=line)whit+=w;if(x.v<=line)whitU+=w;sum+=x.v;});
  var cur=vals.filter(function(x){return x.season==="cur";});
  function rate(n,over){var xs=vals.slice(0,n);if(!xs.length)return null;
-  var h=xs.filter(function(x){return over?x.v>line:x.v<line;}).length;
+  var h=xs.filter(function(x){return over?x.v>=line:x.v<=line;}).length;
   return Math.round(100*h/xs.length);}
  function streak(over){var s=0;for(var j=0;j<vals.length;j++){
-  if(over?vals[j].v>line:vals[j].v<line)s++;else break;}return s;}
- var emp=wsum?(whit+3)/(wsum+6)*100:50,proj=wsum?wval/wsum:null;
- var pOver=emp;
- if(key&&(POISSON_KEYS[lg]||{})[key]&&proj!=null)
+  if(over?vals[j].v>=line:vals[j].v<=line)s++;else break;}return s;}
+ var emp=wsum?(whit+3)/(wsum+6)*100:50;
+ var empU=wsum?(whitU+3)/(wsum+6)*100:50,proj=wsum?wval/wsum:null;
+ var pOver=emp,pUnder=empU;
+ if(key&&(POISSON_KEYS[lg]||{})[key]&&proj!=null){
   pOver=.5*emp+.5*poissonOver(proj,line)*100; /* 50/50 Poisson blend, low-count stats */
- return {pOver:pOver,proj:proj,
+  pUnder=.5*empU+.5*poissonUnder(proj,line)*100;}
+ return {pOver:pOver,pUnder:pUnder,proj:proj,
   longAvg:vals.length?sum/vals.length:null,
   seasonAvg:cur.length?cur.reduce(function(a,x){return a+x.v;},0)/cur.length:null,
   rate:rate,streak:streak,n:vals.length,seasonN:cur.length,
   seasonRate:function(over){if(!cur.length)return null;
-   return Math.round(100*cur.filter(function(x){return over?x.v>line:x.v<line;}).length/cur.length);}};
+   return Math.round(100*cur.filter(function(x){return over?x.v>=line:x.v<=line;}).length/cur.length);}};
 }
 function weakUnder(a,line){return a.longAvg!=null&&(a.longAvg<.6*line||(line===.5&&a.longAvg<.3));}
 
@@ -233,13 +243,13 @@ function buildLeague(lg){
   var key=p.key==="combo"?"pra":p.key;
   var vals=valsFor(games(p.pid),key);if(!vals.length)return;
   var line=snapLine(p.line);
-  var a=analyze(lg,vals,line,key),over=a.pOver>=50;
+  var a=analyze(lg,vals,line,key),over=a.pOver>=a.pUnder;
   if(!over&&weakUnder(a,line))return; /* weak-Under gate */
   var l5=vals.slice(0,5),l5avg=l5.length?l5.reduce(function(s,x){return s+x.v;},0)/l5.length:null;
   var min=RISER_MIN[key]||1,jump=(l5avg!=null&&a.longAvg!=null)?l5avg-a.longAvg:null;
   var riser=(jump!=null&&jump>=min)?Math.round(jump/min*10+(a.rate(5,true)||0)*.3+a.streak(true)*2):null;
   props.push({league:lg,pid:p.pid,name:p.name,team:p.team,pos:p.pos,stat:p.stat,key:key,
-   line:line,dir:over?"Over":"Under",model:Math.round(over?a.pOver:100-a.pOver),
+   line:line,dir:over?"Over":"Under",model:Math.round(over?a.pOver:a.pUnder),
    streak:a.streak(over),l5:a.rate(5,over),l10:a.rate(10,over),l20:a.rate(20,over),
    season:a.seasonRate(over),long:a.rate(cap(lg),over),longLabel:"L"+cap(lg),
    projAvg:a.proj,longAvg:a.longAvg,seasonAvg:a.seasonAvg,l5avg:l5avg,riser:riser,
@@ -260,11 +270,11 @@ function buildLeague(lg){
    if(v!=null)vals.push({i:i,v:v,season:"cur",g:r});});
   var tline=snapLine(t.line);
   var a=vals.length?analyze(lg,vals,tline):null;
-  var over=a?a.pOver>=50:t.dir==="Over";
+  var over=a?a.pOver>=a.pUnder:t.dir==="Over";
   if(a&&!over&&weakUnder(a,tline))return;
   teamProps.push({league:lg,team:t.team,teamName:t.teamName,opp:t.opp,oppName:t.oppName,
    gameDate:t.gameDate,home:t.home,stat:t.stat,statLabel:t.statLabel,line:tline,
-   dir:over?"Over":"Under",model:a?Math.round(over?a.pOver:100-a.pOver):50,
+   dir:over?"Over":"Under",model:a?Math.round(over?a.pOver:a.pUnder):50,
    streak:a?a.streak(over):0,l5:a?a.rate(5,over):null,l10:a?a.rate(10,over):null,
    l20:a?a.rate(20,over):null,season:a?a.seasonRate(over):null,
    long:a?a.rate(cap(lg),over):null,longLabel:"L"+cap(lg),
@@ -283,7 +293,7 @@ function ratesHtml(p){return '<span class="brates">'+
  [["L5",p.l5],["L10",p.l10],[p.longLabel,p.long]].map(function(r){
   return '<span class="brate">'+r[0]+' <b>'+(r[1]==null?"—":r[1]+"%")+'</b></span>';}).join("")+'</span>';}
 function recentHtml(p){return '<span class="brecent">'+p.recent.map(function(v){
- var hit=p.dir==="Over"?v>p.line:v<p.line;
+ var hit=p.dir==="Over"?v>=p.line:v<=p.line;
  return '<span class="'+(hit?"hit":"miss")+'">'+fmt(v)+'</span>';}).join(" ")+'</span>';}
 function propCard(p,extra){
  return '<button type="button" class="bcard" data-prop="'+esc(p.league)+"|"+esc(p.pid)+"|"+esc(p.key)+'">'+
@@ -412,7 +422,7 @@ function riserH2HNote(p){
  if(!meets.length)return "";
  var avg=meets.reduce(function(s,x){return s+x.v;},0)/meets.length;
  var over=p.dir==="Over";
- var hits=meets.filter(function(x){return over?x.v>p.line:x.v<p.line;}).length;
+ var hits=meets.filter(function(x){return over?x.v>=p.line:x.v<=p.line;}).length;
  return '<span class="bsub bh2hnote">H2H vs '+esc(opp)+": avg "+fmt(avg)+" · "+
   p.dir+" "+fmtLine(p.line)+" hit "+Math.round(100*hits/meets.length)+"% ("+meets.length+")</span>";
 }
@@ -1014,10 +1024,10 @@ function winChipsHtml(lg,win,isTeam){
 }
 function winSummary(vals,line,over,dir,label,statLabel){
  if(!vals.length)return '<div class="bsub">'+esc(label)+": no games in window.</div>";
- var hits=vals.filter(function(x){return over?x.v>line:x.v<line;}).length;
+ var hits=vals.filter(function(x){return over?x.v>=line:x.v<=line;}).length;
  var avg=vals.reduce(function(a,x){return a+x.v;},0)/vals.length;
  var streak=0;for(var j=0;j<vals.length;j++){
-  if(over?vals[j].v>line:vals[j].v<line)streak++;else break;}
+  if(over?vals[j].v>=line:vals[j].v<=line)streak++;else break;}
  return '<div class="bsub"><b>'+esc(label)+"</b> · "+dir+" "+fmtLine(line)+" "+esc(statLabel)+
   " hit <b>"+hits+"/"+vals.length+" ("+Math.round(100*hits/vals.length)+"%)</b> · avg "+
   fmt(avg)+(streak>=2?" · streak "+streak:"")+"</div>";
@@ -1191,7 +1201,7 @@ function monteCarloHtml(p,opt,model,wvals,wlabel){
   }
  }
  var draws=c.draws,overN=0,underN=0,sum=0,i,v;
- for(i=0;i<N;i++){v=draws[i];sum+=v;if(v>p.line)overN++;else if(v<p.line)underN++;}
+ for(i=0;i<N;i++){v=draws[i];sum+=v;if(v>=p.line)overN++;if(v<=p.line)underN++;}
  var pOver=.5+(overN/N-.5)*MC_SHRINK,pUnder=.5+(underN/N-.5)*MC_SHRINK;
  var sorted=draws.slice(0,N).sort();
  function pctile(q){return sorted[Math.min(N-1,Math.floor(q*N))];}
@@ -1438,21 +1448,21 @@ function vsOppHtml(p,opt,a,over){
  if(!meets.length)return dropSec('id="h2hToggle"',title,p.h2hOpen,
   '<div class="bsub">No meetings vs '+esc(opp)+' in the data.</div>');
  var avg=meets.reduce(function(s,x){return s+x.v;},0)/meets.length;
- var hits=meets.filter(function(x){return over?x.v>p.line:x.v<p.line;}).length;
+ var hits=meets.filter(function(x){return over?x.v>=p.line:x.v<=p.line;}).length;
  return dropSec('id="h2hToggle"',title,p.h2hOpen,'<div class="bsub">'+meets.length+" meeting(s) · H2H avg "+fmt(avg)+" "+
   esc(opt.label)+" · "+p.dir+" "+fmtLine(p.line)+" hit "+hits+"/"+meets.length+
   " ("+Math.round(100*hits/meets.length)+"%)</div>"+
   '<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+
   "</th><th>At "+fmtLine(p.line)+"</th></tr>"+
-  meets.map(function(x){var hit=over?x.v>p.line:x.v<p.line;
+  meets.map(function(x){var hit=over?x.v>=p.line:x.v<=p.line;
    return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+
-    (hit?"hit":"miss")+'">'+fmt(x.v)+"</td><td>"+(x.v>p.line?"Over":x.v<p.line?"Under":"Push")+
+    (hit?"hit":"miss")+'">'+fmt(x.v)+"</td><td>"+(x.v===p.line?p.dir:x.v>p.line?"Over":"Under")+
     (x.season==="prev"?" · prev season":"")+"</td></tr>";}).join("")+"</table>");
 }
 function renderPlayer(keepScroll){
  var p=popup,opt=p.opts.filter(function(o){return o.key===p.key;})[0];
  var a=analyze(p.lg,opt.vals,p.line,p.key),over=p.dir==="Over";
- var model=Math.round(over?a.pOver:100-a.pOver);
+ var model=Math.round(over?a.pOver:a.pUnder);
  p.line=snapLine(p.line);p.baseLine=snapLine(p.baseLine);
  var step=.5,changed=p.line!==p.baseLine;
  var wvals=winVals(opt.vals,p.win),wlabel=winLabel(p.lg,p.win,false);
@@ -1465,7 +1475,7 @@ function renderPlayer(keepScroll){
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
   '<div class="bmodel"><span class="pct" style="font-size:30px">'+model+'%</span>'+
   '<span class="lab">Model · '+p.dir+" "+fmtLine(p.line)+" "+esc(opt.label)+"</span>"+
-  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>p.line:wvals[j].v<p.line)st++;else break;}
+  (function(){var st=0;for(var j=0;j<wvals.length;j++){if(over?wvals[j].v>=p.line:wvals[j].v<=p.line)st++;else break;}
    return st>=2?'<span class="bstreak">Streak '+st+"</span>":"";})()+"</div>"+
   '<div class="bstep"><div class="bdir" id="popDir">'+
    ["Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
@@ -1490,13 +1500,13 @@ function renderPlayer(keepScroll){
    '<div class="bstat"><div class="v">'+fmt(a.seasonAvg)+'</div><div class="k">Season avg</div></div>'+
    '<div class="bstat"><div class="v">'+fmt(a.longAvg)+'</div><div class="k">Long avg</div></div></div>'+
   '<div class="bchart"><div class="bchartline" style="bottom:calc(6px + '+linePct+'% * .78)"></div>'+
-   chart.map(function(x){var hit=over?x.v>p.line:x.v<p.line;
+   chart.map(function(x){var hit=over?x.v>=p.line:x.v<=p.line;
     return '<div class="bbar'+(hit?" hit":"")+'" style="height:'+
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
   '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmtLine(p.line)+"</div>"+
   vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model,wvals,wlabel)+
   dropSec('id="logToggle"','Game log · '+esc(wlabel),p.logOpen,'<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
-   (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
+   (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>=p.line:x.v<=p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
      fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>");
  openModal(html,keepScroll);
@@ -1614,7 +1624,7 @@ function paceFor(lg,p,cur,box,g){
 }
 function liveStatus(p,cur,final){
  if(cur==null)return {cls:"pending",label:"—"};
- if(p.dir==="Over")return cur>p.line?{cls:"cashed",label:"✓ Cashed"}:
+ if(p.dir==="Over")return cur>=p.line?{cls:"cashed",label:"✓ Cashed"}:
   final?{cls:"busted",label:"✗ Short"}:{cls:"pending",label:fmt(p.line-cur)+" to go"};
  return cur>p.line?{cls:"busted",label:"✗ Busted"}:
   final?{cls:"cashed",label:"✓ Cashed"}:{cls:"holding",label:"Holding under"};
@@ -1628,7 +1638,7 @@ function paceChip(p,cur,pace,g){
   return danger?'<span class="bchipstat bad">▼ In danger</span>':
    '<span class="bchipstat good">▲ Holding</span>';
  }
- var on=pace!=null?pace>p.line:(cur!=null&&cur/p.line>=elapsedFrac(state.league,g));
+ var on=pace!=null?pace>=p.line:(cur!=null&&cur/p.line>=elapsedFrac(state.league,g));
  return on?'<span class="bchipstat good">▲ On pace</span>':
   '<span class="bchipstat bad">▼ Behind pace</span>';
 }
@@ -1640,7 +1650,7 @@ function statSubRow(p,g,box,highlight){
  var fill=cur==null?0:Math.min(100,cur/scale*100);
  var tick=Math.min(100,p.line/scale*100);
  var pacePct=pace==null?null:Math.min(100,pace/scale*100);
- var paceGood=pace!=null&&(p.dir==="Over"?pace>p.line:pace<p.line);
+ var paceGood=pace!=null&&(p.dir==="Over"?pace>=p.line:pace<=p.line);
  var pctLine=cur==null||!p.line?null:Math.round(cur/p.line*100);
  return '<button type="button" class="bsubrow '+st.cls+(highlight?" hl":"")+'" data-prop="'+
   esc(p.league)+"|"+esc(p.pid)+"|"+esc(p.key)+'">'+
@@ -1691,7 +1701,7 @@ function playerMeterCard(props,g,opts){
 function closestScore(p,g,box){
  var cur=box?box.vals[p.key]:null;
  if(cur==null)return -9;
- var done=(p.dir==="Over"&&cur>p.line)||(p.dir==="Under"&&cur>p.line);
+ var done=(p.dir==="Over"&&cur>=p.line)||(p.dir==="Under"&&cur>p.line);
  if(done)return -10;
  var prog=p.line?cur/p.line:0,exp=elapsedFrac(state.league,g);
  return p.dir==="Over"?(prog-exp):(exp-prog*.5);
@@ -1763,7 +1773,7 @@ function renderLive(el){
     props.sort(function(a,b){return closestScore(b,g,box)-closestScore(a,g,box);});
     groups.push({props:props,g:g,score:closestScore(props[0],g,box),
      done:props.every(function(p){var c=box?box.vals[p.key]:null;
-      return c!=null&&((p.dir==="Over"&&c>p.line)||(p.dir==="Under"&&c>p.line));})});
+      return c!=null&&((p.dir==="Over"&&c>=p.line)||(p.dir==="Under"&&c>p.line));})});
    });});
   groups.sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||b.score-a.score;});
   var open=groups.filter(function(r){return !r.done;}),done=groups.filter(function(r){return r.done;});
