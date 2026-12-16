@@ -25,6 +25,7 @@ var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:
  shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:""}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
+var ptwH2HOpen=false, teamH2HOpen=false, teamLogOpen={};
 
 function cap(lg){return lg==="NFL"?30:82;}
 function halfLife(lg){return lg==="NFL"?8:20;}
@@ -797,6 +798,12 @@ function winSummary(vals,line,over,dir,label,statLabel){
   " hit <b>"+hits+"/"+vals.length+" ("+Math.round(100*hits/vals.length)+"%)</b> · avg "+
   fmt(avg)+(streak>=2?" · streak "+streak:"")+"</div>";
 }
+/* ---------- popup dropdown sections (Monte Carlo pattern) ---------- */
+function dropSec(attrs,title,open,body){
+ return '<div class="bsec"><button type="button" class="bmcbtn" '+attrs+
+  ' aria-expanded="'+!!open+'">'+title+' <span class="bmcarrow">'+(open?"▴":"▾")+
+  "</span></button></div>"+(open?body:"");
+}
 /* ---------- Monte Carlo (popup) + Elo team ratings ---------- */
 function monteCarloHtml(p,opt,model){
  var vals=opt.vals;if(vals.length<5)return "";
@@ -899,6 +906,7 @@ function bindDirSwitch(id,after){$$("#"+id+" button").forEach(function(b){
  b.addEventListener("click",function(){state.dir=b.dataset.dir;state.shown=50;renderBoard();after();});});}
 
 function openPTW(g,keepScroll){
+ if(!keepScroll)ptwH2HOpen=false;
  ptwGame=g;var B=buildLeague(state.league);
  var teams=[g.away.abbr,g.home.abbr];
  var html='<div class="bsheethead"><div><h2>Players to Watch</h2><div class="bsub">'+
@@ -913,7 +921,7 @@ function openPTW(g,keepScroll){
    '<div class="bgrid">'+list.map(function(p){return propCard(p);}).join("")+"</div>":
    '<div class="bempty">No props for this team under the current filter.</div>');});
  var meetings=h2hMeetings(state.league,g.away.abbr,g.home.abbr);
- html+='<div class="bsec">Head to Head</div>'+(meetings.length?
+ html+=dropSec('id="ptwH2HToggle"',"Head to Head",ptwH2HOpen,meetings.length?
   '<table class="blog"><tr><th>Date</th><th>Matchup</th><th>Score</th><th>Winner</th></tr>'+
   meetings.slice(0,6).map(function(m){
    var winner=m.hs>m.as?m.home:m.as>m.hs?m.away:"Tie";
@@ -925,6 +933,8 @@ function openPTW(g,keepScroll){
  if(tp.length)html+='<div class="bsec">Team props</div><div class="bgrid">'+
   tp.map(teamCard).join("")+"</div>";
  openModal(html,keepScroll);bindDirSwitch("ptwDir",function(){if(ptwGame)openPTW(ptwGame,true);});
+ var ph=$("#ptwH2HToggle");if(ph)ph.addEventListener("click",function(){
+  ptwH2HOpen=!ptwH2HOpen;openPTW(g,true);});
 }
 function statOptions(lg,pid){
  var B=buildLeague(lg),games=B.games(pid),out=[];
@@ -942,7 +952,7 @@ function openPlayer(lg,pid,key){
  var opts=statOptions(lg,pid);if(!opts.length)return;
  var cur=opts.filter(function(o){return o.key===key;})[0]||opts[0];
  var prop=B.props.filter(function(p){return p.pid===pid&&p.key===cur.key;})[0];
- popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:snapLine(cur.line),baseLine:snapLine(cur.line),win:"long",mcOpen:false,
+ popup={lg:lg,pid:pid,opts:opts,key:cur.key,line:snapLine(cur.line),baseLine:snapLine(cur.line),win:"long",mcOpen:false,h2hOpen:false,logOpen:false,
   dir:prop?prop.dir:"Over",name:pl.name||(prop&&prop.name)||pid,
   team:pl.team||(prop&&prop.team)||"",pos:pl.pos||"",img:pl.img||null,
   injury:B.inj[String(pl.name||"").toLowerCase()]||null};
@@ -958,15 +968,16 @@ function nextOpp(lg,team){
 }
 function vsOppHtml(p,opt,a,over){
  var opp=nextOpp(p.lg,p.team);
- if(!opp)return '<div class="bsec">Head to Head</div>'+
-  '<div class="bsub">No upcoming opponent in the slate for '+esc(p.team)+'.</div>';
+ if(!opp)return dropSec('id="h2hToggle"',"Head to Head",p.h2hOpen,
+  '<div class="bsub">No upcoming opponent in the slate for '+esc(p.team)+'.</div>');
  var meets=opt.vals.filter(function(x){
   return String(x.g.opp||"").replace(/^(vs|@)\s*/,"")===opp;});
- var head='<div class="bsec">Head to Head vs '+esc(opp)+'</div>';
- if(!meets.length)return head+'<div class="bsub">No meetings vs '+esc(opp)+' in the data.</div>';
+ var title='Head to Head vs '+esc(opp);
+ if(!meets.length)return dropSec('id="h2hToggle"',title,p.h2hOpen,
+  '<div class="bsub">No meetings vs '+esc(opp)+' in the data.</div>');
  var avg=meets.reduce(function(s,x){return s+x.v;},0)/meets.length;
  var hits=meets.filter(function(x){return over?x.v>p.line:x.v<p.line;}).length;
- return head+'<div class="bsub">'+meets.length+" meeting(s) · H2H avg "+fmt(avg)+" "+
+ return dropSec('id="h2hToggle"',title,p.h2hOpen,'<div class="bsub">'+meets.length+" meeting(s) · H2H avg "+fmt(avg)+" "+
   esc(opt.label)+" · "+p.dir+" "+fmtLine(p.line)+" hit "+hits+"/"+meets.length+
   " ("+Math.round(100*hits/meets.length)+"%)</div>"+
   '<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+
@@ -974,7 +985,7 @@ function vsOppHtml(p,opt,a,over){
   meets.map(function(x){var hit=over?x.v>p.line:x.v<p.line;
    return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+
     (hit?"hit":"miss")+'">'+fmt(x.v)+"</td><td>"+(x.v>p.line?"Over":x.v<p.line?"Under":"Push")+
-    (x.season==="prev"?" · prev season":"")+"</td></tr>";}).join("")+"</table>";
+    (x.season==="prev"?" · prev season":"")+"</td></tr>";}).join("")+"</table>");
 }
 function renderPlayer(keepScroll){
  var p=popup,opt=p.opts.filter(function(o){return o.key===p.key;})[0];
@@ -1022,14 +1033,14 @@ function renderPlayer(keepScroll){
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
   '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmtLine(p.line)+"</div>"+
   vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model)+
-  '<div class="bsec">Game log · '+esc(wlabel)+'</div><table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
+  dropSec('id="logToggle"','Game log · '+esc(wlabel),p.logOpen,'<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
    (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>p.line:x.v<p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
-     fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>";
+     fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>");
  openModal(html,keepScroll);
  $$("#popStatChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   var o=p.opts.filter(function(x){return x.key===b.dataset.stat;})[0];
-  p.key=o.key;p.line=snapLine(o.line);p.baseLine=snapLine(o.line);p.mcOpen=false;renderPlayer(true);});});
+  p.key=o.key;p.line=snapLine(o.line);p.baseLine=snapLine(o.line);p.mcOpen=false;p.h2hOpen=false;p.logOpen=false;renderPlayer(true);});});
  $$("#popDir button").forEach(function(b){b.addEventListener("click",function(){
   p.dir=b.dataset.dir;renderPlayer(true);});});
  $("#lineDown").addEventListener("click",function(){p.line=snapLine(p.line-step);renderPlayer(true);});
@@ -1041,6 +1052,10 @@ function renderPlayer(keepScroll){
   p.win=b.dataset.win;renderPlayer(true);});});
  var mcT=$("#mcToggle");if(mcT)mcT.addEventListener("click",function(){
   p.mcOpen=!p.mcOpen;renderPlayer(true);});
+ var hT=$("#h2hToggle");if(hT)hT.addEventListener("click",function(){
+  p.h2hOpen=!p.h2hOpen;renderPlayer(true);});
+ var lT=$("#logToggle");if(lT)lT.addEventListener("click",function(){
+  p.logOpen=!p.logOpen;renderPlayer(true);});
  var selChip=$('#popStatChips .bchip[aria-pressed="true"]'),chipRow=$("#popStatChips");
  if(selChip&&chipRow)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
 }
@@ -1049,7 +1064,7 @@ function teamH2HHtml(lg,team,list){
  var opp=(list[0]&&list[0].opp)||nextOpp(lg,team);
  if(!opp)return "";
  var meetings=h2hMeetings(lg,team,opp);
- return '<div class="bsec">Head to Head vs '+esc(opp)+'</div>'+(meetings.length?
+ return dropSec('id="teamH2HToggle"','Head to Head vs '+esc(opp),teamH2HOpen,meetings.length?
   '<table class="blog"><tr><th>Date</th><th>Matchup</th><th>Score</th><th>Winner</th></tr>'+
   meetings.slice(0,6).map(function(m){
    var winner=m.hs>m.as?m.home:m.as>m.hs?m.away:"Tie";
@@ -1059,6 +1074,7 @@ function teamH2HHtml(lg,team,list){
 }
 var teamWin="10";
 function openTeam(lg,team,keepScroll){
+ if(!keepScroll){teamH2HOpen=false;teamLogOpen={};}
  var B=buildLeague(lg);
  var list=B.teamProps.filter(function(t){return t.team===team;});
  var shown=state.dir==="All"?capUnders(list):list.filter(function(t){return t.dir===state.dir;});
@@ -1076,13 +1092,19 @@ function openTeam(lg,team,keepScroll){
     ' · Model '+t.model+'%</div>'+ratesHtml(t)+
     winSummary(wv,t.line,over,t.dir,winLabel(lg,teamWin,true),t.statLabel)+
     '<div class="brecent" style="margin-top:5px">'+esc(winLabel(lg,teamWin,true))+": "+recentHtml(rec)+"</div>"+
-    '<table class="blog"><tr><th>Date</th><th>Opp</th><th>PF</th><th>PA</th></tr>'+
-    wrows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
-     esc(r.opp)+"</td><td>"+fmt(r.pf)+"</td><td>"+fmt(r.pa)+"</td></tr>";}).join("")+"</table>";
+    dropSec('data-teamlog="'+esc(t.statLabel+"|"+t.dir)+'"',
+     'Game log · '+esc(winLabel(lg,teamWin,true)),teamLogOpen[t.statLabel+"|"+t.dir],
+     '<table class="blog"><tr><th>Date</th><th>Opp</th><th>PF</th><th>PA</th></tr>'+
+     wrows.map(function(r){return "<tr><td>"+esc(r.d)+"</td><td>"+(r.home?"vs ":"@ ")+
+      esc(r.opp)+"</td><td>"+fmt(r.pf)+"</td><td>"+fmt(r.pa)+"</td></tr>";}).join("")+"</table>");
   }).join(""):'<div class="bempty">No team props under the current filter.</div>');
  openModal(html,keepScroll);bindDirSwitch("teamDir",function(){openTeam(lg,team,true);});
  $$("#winChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   teamWin=b.dataset.win;openTeam(lg,team,true);});});
+ var th=$("#teamH2HToggle");if(th)th.addEventListener("click",function(){
+  teamH2HOpen=!teamH2HOpen;openTeam(lg,team,true);});
+ $$("[data-teamlog]").forEach(function(b){b.addEventListener("click",function(){
+  var k=b.dataset.teamlog;teamLogOpen[k]=!teamLogOpen[k];openTeam(lg,team,true);});});
 }
 
 
