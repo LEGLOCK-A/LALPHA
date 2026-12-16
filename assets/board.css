@@ -153,3 +153,7 @@
 #h2hBtn{flex:none;width:132px;white-space:nowrap}
 @media (max-width:380px){#h2hBtn{width:122px;font-size:12px;padding:5px 6px}}
 .game.is-live{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red),var(--shadow)}
+.game.is-live{position:relative;background:radial-gradient(120% 140% at 50% 0%,rgba(220,60,60,.28),rgba(220,60,60,.08) 55%,transparent 80%),linear-gradient(180deg,rgba(220,60,60,.14),transparent 60%),var(--surface);animation:llliveglow 2.4s ease-in-out infinite}
+.blivehead{background:radial-gradient(120% 160% at 50% 0%,rgba(220,60,60,.25),rgba(220,60,60,.07) 60%,transparent 85%);border-radius:12px;animation:llliveglow 2.4s ease-in-out infinite}
+@keyframes llliveglow{0%,100%{box-shadow:0 0 0 1px var(--red),inset 0 0 18px rgba(220,60,60,.18)}50%{box-shadow:0 0 0 1px var(--red),inset 0 0 30px rgba(220,60,60,.38)}}
+@media (prefers-reduced-motion:reduce){.game.is-live,.blivehead{animation:none}.livepulse{animation:none}}

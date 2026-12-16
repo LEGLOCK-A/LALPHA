@@ -537,7 +537,7 @@ function h2hMeetings(lg,a,b){
 function normFallback(g){return {id:g.id,date:g.date,state:g.state,detail:g.shortDetail||g.detail||"",
  clock:g.clock,period:g.period,home:g.home,away:g.away};}
 function sortGames(gs){var rank={in:0,post:1,pre:2}; /* LIVE, finished, upcoming */
- return gs.slice().sort(function(a,b){var r=(rank[a.state]||1)-(rank[b.state]||1);
+ return gs.slice().sort(function(a,b){var ra=rank[a.state]==null?2:rank[a.state],rb=rank[b.state]==null?2:rank[b.state],r=ra-rb;
   return r||new Date(a.date)-new Date(b.date);});}
 function gameStatus(g){
  if(g.state==="in")return '<span class="livepulse"></span>LIVE · '+esc(tickClockText(g));
@@ -582,7 +582,8 @@ function startGamesPoller(){
 function renderGames(){updateLiveDot();renderGameChips();
  var today=dayKey(new Date());
  var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
-  return g.state==="in"||dayKey(new Date(g.date))===today;}));
+  return g.state==="in"||dayKey(new Date(g.date))===today||
+   (g.state==="post"&&Date.now()-new Date(g.date)<18*3600*1000);}));
  var strip=$("#gamesStrip"),scrollL=strip.scrollLeft>4?strip.scrollLeft:0;
  strip.innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
