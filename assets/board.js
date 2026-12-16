@@ -1219,7 +1219,7 @@ function openTeam(lg,team,keepScroll){
 
 
 /* ---------- Live page: player stat meters ---------- */
-var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="",liveOpen={};
+var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="",liveOpen={},liveFoldOpen={};
 function parseClock(c){var m=String(c||"").match(/(\d+):(\d+)/);
  return m?parseInt(m[1],10)*60+parseInt(m[2],10):null;}
 function elapsedFrac(lg,g){
@@ -1416,7 +1416,7 @@ function renderLive(el){
   html+='<div class="bsec">Closest to cashing</div><div class="bmeters">'+
    open.slice(0,30).map(function(r,i){
     return playerMeterCard(r.props,r.g,{showMatchup:true});}).join("")+"</div>";
-  if(done.length)html+='<details class="bmethod"><summary>Cashed / busted ('+done.length+
+  if(done.length)html+='<details class="bmethod" id="cashedFold"'+(liveFoldOpen.cashed?" open":"")+'><summary>Cashed / busted ('+done.length+
    ')</summary><div class="bmeters">'+done.map(function(r){
     return playerMeterCard(r.props,r.g,{showMatchup:true});}).join("")+"</div></details>";
  }else{
@@ -1442,7 +1442,7 @@ return playerMeterCard(props,g,{});}).join("")+"</div>"+
      '<div class="bempty">No props for this game under the current filters.</div>');
   });
  }
- if(finals.length)html+='<details class="bmethod" id="finalsFold"><summary>Finals today ('+
+ if(finals.length)html+='<details class="bmethod" id="finalsFold"'+(liveFoldOpen.finals?" open":"")+'><summary>Finals today ('+
   finals.length+')</summary>'+finals.map(function(g){
    return '<div class="blivehead"><b>'+esc(g.away.abbr)+" "+esc(g.away.score)+" @ "+
     esc(g.home.abbr)+" "+esc(g.home.score)+'</b><span class="bsub">'+gameStatus(g)+"</span></div>"+
@@ -1456,8 +1456,11 @@ return playerMeterCard(props,g,{});}).join("")+"</div>"+
  var rf=$("#liveRefresh",el);if(rf)rf.addEventListener("click",function(){refreshLive(true);});
  $$("[data-livemore]",el).forEach(function(b){b.addEventListener("click",function(){
   liveShown[b.dataset.livemore]=(liveShown[b.dataset.livemore]||12)+12;renderBoard();});});
+ var cf=$("#cashedFold",el);
+ if(cf)cf.addEventListener("toggle",function(){liveFoldOpen.cashed=cf.open;});
  var ff=$("#finalsFold",el);
  if(ff)ff.addEventListener("toggle",function(){
+  liveFoldOpen.finals=ff.open;
   if(!ff.open)return;
   finals.forEach(function(g){if(!liveBox[g.id])fetchBox(g).then(function(){
    if(state.view==="live")renderBoard();});});});
