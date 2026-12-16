@@ -20,7 +20,7 @@ rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,re
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
 var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
- shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",picks:[],gameIds:{},filtersOpen:true}};
+ shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 
@@ -203,8 +203,9 @@ function statFilter(list,isTeam){
  var sel=statSel(isTeam);if(!sel)return list;
  return list.filter(function(p){return sel[isTeam?p.stat:p.key];});
 }
-function statChipsData(){
- var B=buildLeague(state.league),isTeam=state.view==="teams";
+function statChipsData(lg){
+ lg=lg||state.league;
+ var B=buildLeague(lg),isTeam=lg===state.league&&state.view==="teams";
  if(isTeam){var seen={},out=[];
   B.teamProps.forEach(function(t){if(!seen[t.stat]){seen[t.stat]=1;
    out.push({k:t.stat,label:t.statLabel});}});
@@ -225,19 +226,21 @@ function updateFoldBtn(){
  if(state.minModel>40)suffix+=" \u00b7 Model "+state.minModel+"%+";
  b.textContent="Filters & method"+suffix;
 }
-function renderStatChips(el){
+function renderStatChips(el,lg){
  el=el||$("#statChips");if(!el)return;
- var d=statChipsData(),sel=statSel(d.isTeam);
- el.innerHTML='<span class="bstatlab">Statistics</span>'+
+ lg=lg||state.league;
+ var d=statChipsData(lg);
+ var sel=(d.isTeam?state.teamStats:state.stats)[lg]||null;
+ el.innerHTML='<span class="bstatlab">Statistics'+(lg!==state.league||state.view==="shuffle"?" · "+lg:"")+'</span>'+
   '<button type="button" class="bchip" data-statchip="__all" aria-pressed="'+(!sel)+'">All stats</button>'+
   d.items.map(function(i){return '<button type="button" class="bchip" data-statchip="'+esc(i.k)+
    '" aria-pressed="'+!!(sel&&sel[i.k])+'">'+esc(i.label)+"</button>";}).join("");
  $$("[data-statchip]",el).forEach(function(b){b.addEventListener("click",function(){
-  var store=d.isTeam?state.teamStats:state.stats,cur=store[state.league]||null;
-  if(b.dataset.statchip==="__all")store[state.league]=null;
-  else if(!cur){var s={};s[b.dataset.statchip]=1;store[state.league]=s;}
+  var store=d.isTeam?state.teamStats:state.stats,cur=store[lg]||null;
+  if(b.dataset.statchip==="__all")store[lg]=null;
+  else if(!cur){var s={};s[b.dataset.statchip]=1;store[lg]=s;}
   else if(cur[b.dataset.statchip]){delete cur[b.dataset.statchip];
-   if(!Object.keys(cur).length)store[state.league]=null;}
+   if(!Object.keys(cur).length)store[lg]=null;}
   else cur[b.dataset.statchip]=1;
   state.shown=50;renderBoard();});});
  updateFoldBtn();
@@ -355,7 +358,7 @@ function renderBoard(){
 }
 function shufflePool(){
  var floor=state.minModel;
- var leagues=state.shuffle.scope==="all"?["NBA","NFL","NHL"]:[state.league];
+ var leagues=state.shuffle.leagues&&state.shuffle.leagues.length?state.shuffle.leagues:[state.league];
  var pool=[];
  var sel=Object.keys(state.shuffle.gameIds).map(function(id){return state.shuffle.gameIds[id];});
  leagues.forEach(function(lg){var statSelLg=state.stats[lg]||null;
@@ -400,7 +403,7 @@ function renderShuffle(el){
   '<div style="flex-basis:100%"><input class="search" type="search" id="shuffleSearch" '+
   'placeholder="Search players, teams, props…" aria-label="Search players, teams and props" value="'+
   esc(state.search)+'"></div>'+
-  '<div class="bstatrow" id="shuffleStatChips" style="flex-basis:100%"></div>'+
+  '<div id="shuffleStatChips" style="flex-basis:100%"></div>'+
   '<div style="flex-basis:100%"><div class="bstatrow" id="shuffleGameChips"></div></div>'+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
   '<div style="flex-basis:100%"><label>Risk meter</label>'+
@@ -410,7 +413,11 @@ function renderShuffle(el){
     '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
   '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
 
-  "<div><label>Leagues</label>"+chips("scope",["current","all"],s.scope)+"</div>"+
+  '<div><label>Leagues</label><div class="bchips" id="leagueChips">'+
+  ["NBA","NHL","NFL"].map(function(lg){
+   var selL=(s.leagues&&s.leagues.length?s.leagues:[state.league]).indexOf(lg)>=0;
+   return '<button type="button" class="bchip" data-leaguechip="'+lg+
+    '" aria-pressed="'+selL+'">'+lg+"</button>";}).join("")+"</div></div>"+
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
 
@@ -439,7 +446,16 @@ function renderShuffle(el){
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
- renderStatChips($("#shuffleStatChips"));renderGameChips($("#shuffleGameChips"));
+ (function(){var cont=$("#shuffleStatChips");if(!cont)return;cont.innerHTML="";
+  (s.leagues&&s.leagues.length?s.leagues:[state.league]).forEach(function(lg){
+   var row=document.createElement("div");row.className="bstatrow";cont.appendChild(row);
+   renderStatChips(row,lg);});})();
+ renderGameChips($("#shuffleGameChips"));
+ $$("[data-leaguechip]",el).forEach(function(b){b.addEventListener("click",function(){
+  var cur=(s.leagues&&s.leagues.length?s.leagues:[state.league]).slice();
+  var lg=b.dataset.leaguechip,i=cur.indexOf(lg);
+  if(i>=0){if(cur.length===1)return;cur.splice(i,1);}else cur.push(lg);
+  s.leagues=cur;renderBoard();});});
  var ss=$("#shuffleSearch");if(ss)ss.addEventListener("input",function(){
   state.search=ss.value.trim();var main=$("#searchInput");if(main)main.value=ss.value;});
 
@@ -460,7 +476,7 @@ function renderShuffle(el){
 /* ---------- Shuffle: Add games picker (upcoming games only) ---------- */
 function dayKey(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
 function pickerGames(){
- var leagues=state.shuffle.scope==="all"?["NBA","NFL","NHL"]:[state.league];
+ var leagues=state.shuffle.leagues&&state.shuffle.leagues.length?state.shuffle.leagues:[state.league];
  var now=new Date(),today=dayKey(now),
   tomorrow=dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
  var out=[];
@@ -481,7 +497,7 @@ function pickerGames(){
 }
 function openGamePicker(){
  pickerOpen=true;
- var leagues=state.shuffle.scope==="all"?["NBA","NFL","NHL"]:[state.league];
+ var leagues=state.shuffle.leagues&&state.shuffle.leagues.length?state.shuffle.leagues:[state.league];
  leagues.forEach(function(lg){fetchGames(lg).then(function(){if(pickerOpen)renderGamePicker();});});
  renderGamePicker();
 }
