@@ -536,7 +536,7 @@ function h2hMeetings(lg,a,b){
 /* ---------- games slider (ESPN live, data-file fallback) ---------- */
 function normFallback(g){return {id:g.id,date:g.date,state:g.state,detail:g.shortDetail||g.detail||"",
  clock:g.clock,period:g.period,home:g.home,away:g.away};}
-function sortGames(gs){var rank={in:0,pre:1,post:2};
+function sortGames(gs){var rank={in:0,post:1,pre:2}; /* LIVE, finished, upcoming */
  return gs.slice().sort(function(a,b){var r=(rank[a.state]||1)-(rank[b.state]||1);
   return r||new Date(a.date)-new Date(b.date);});}
 function gameStatus(g){
