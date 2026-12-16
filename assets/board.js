@@ -361,7 +361,7 @@ function shufflePool(){
  leagues.forEach(function(lg){var statSelLg=state.stats[lg]||null;
   buildLeague(lg).props.forEach(function(p){
   if(statSelLg&&!statSelLg[p.key])return;
-  if(p.model<floor||(state.shuffle.lean!=="Any"&&p.dir!==state.shuffle.lean))return;
+  if(p.model<floor||(state.dir!=="All"&&p.dir!==state.dir))return;
   if(sel.length&&!sel.some(function(g){return g.league===lg&&(g.away===p.team||g.home===p.team);}))return;
   var h2hSel=Object.keys(state.h2h).map(function(id){return state.h2h[id];})
    .filter(function(g){return g.league===lg;});
@@ -390,7 +390,7 @@ function renderShuffle(el){
  function chips(name,vals,cur){return '<div class="bchips" data-shuffle="'+name+'">'+vals.map(function(v){
   return '<button type="button" class="bchip" data-val="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+v+"</button>";}).join("")+"</div>";}
  var summary=s.legs+" legs · Model "+state.minModel+"%+ · "+
-  (s.lean==="Any"?"Any lean":s.lean+"s")+
+  (state.dir==="All"?"Mixed":state.dir+"S")+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length+" game(s)":"");
  var html='<div class="bshufflepanel">'+
   '<button type="button" class="bshufflefilters" id="shuffleFiltersBtn" aria-expanded="'+
@@ -409,7 +409,7 @@ function renderShuffle(el){
    return '<button type="button" class="bchip" data-riskpreset="'+pv+
     '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
   '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
-  "<div><label>Lean</label>"+chips("lean",["Any","Over","Under"],s.lean)+"</div>"+
+
   "<div><label>Leagues</label>"+chips("scope",["current","all"],s.scope)+"</div>"+
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
