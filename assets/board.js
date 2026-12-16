@@ -325,10 +325,6 @@ function bindRiskRange(inp,after){
   $$(".brisklab").forEach(function(l){l.textContent=
    (state.minModel<=40?"Any":("Min Model "+state.minModel+"%"))+" · "+riskWord(state.minModel);});
   updateFoldBtn();
-  var pr=$("#poolReadout");
-  if(pr)pr.textContent="Pool: "+shufflePool().length+" props"+
-   (Object.keys(state.shuffle.gameIds).length?" from "+
-    Object.keys(state.shuffle.gameIds).length+" selected game(s)":" (all games)");
  });
  inp.addEventListener("change",function(){
   if(!after)return;var y=window.scrollY;after();
@@ -431,19 +427,13 @@ function renderShuffle(el){
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
 
-  '<details class="bmethod" style="flex-basis:100%"><summary>How the long-stats model works</summary>'+
-  '<p>Long window (L82 NBA/NHL, L30 NFL), recency-weighted, shrunk toward 50%. '+
-  'Low-count stats blend in a Poisson model. Lines are research lines from each player\'s own '+
-  'recent average — not sportsbook lines. Statistics/research only, not gambling advice.</p></details>'+
-  '<div style="flex-basis:100%" class="bsub" id="poolReadout">Pool: '+shufflePool().length+" props"+
-  (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div></div>"+
+  '</div></div>'+
   '<div style="margin:0 0 10px"><button type="button" class="bdeal" id="dealBtn">'+
   (s.picks.length?"Shuffle again":"Deal")+"</button></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';
  if(s.picks.length&&s.picks.length<s.legs)
-  html+='<div class="bempty">Pool too small at Min Model '+state.minModel+
-   '% — only '+shufflePool().length+' props in the pool, dealt '+s.picks.length+
-   ' of '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
+  html+='<div class="bempty">Not enough props match at Min Model '+state.minModel+
+   '% to deal '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
  if(s.picks.length){
   var prob0=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   html+='<div class="bcombinedbar">Combined chance <span class="big">'+
