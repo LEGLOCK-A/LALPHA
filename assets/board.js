@@ -20,7 +20,7 @@ rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,re
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
 var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
- shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",picks:[],gameIds:{}}};
+ shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",picks:[],gameIds:{},filtersOpen:true}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 
@@ -387,7 +387,13 @@ function renderShuffle(el){
  var s=state.shuffle;
  function chips(name,vals,cur){return '<div class="bchips" data-shuffle="'+name+'">'+vals.map(function(v){
   return '<button type="button" class="bchip" data-val="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+v+"</button>";}).join("")+"</div>";}
- var html='<div class="bshufflebar">'+
+ var summary=s.legs+" legs · Model "+state.minModel+"%+ · "+
+  (s.lean==="Any"?"Any lean":s.lean+"s")+
+  (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length+" game(s)":"");
+ var html='<button type="button" class="bshufflefilters" id="shuffleFiltersBtn" aria-expanded="'+
+  s.filtersOpen+'"><span>Shuffle filters'+(s.filtersOpen?"":" · "+summary)+
+  '</span><span class="bchev'+(s.filtersOpen?" open":"")+'" aria-hidden="true">▾</span></button>'+
+  '<div class="bshufflebar" id="shuffleFiltersBody"'+(s.filtersOpen?"":" hidden")+'>'+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
   '<div style="flex-basis:100%"><label>Risk meter</label>'+
   '<div class="bchips" id="riskPresets">'+["Safe","Balanced","Longshot"].map(function(v){
@@ -399,10 +405,11 @@ function renderShuffle(el){
   "<div><label>Leagues</label>"+chips("scope",["current","all"],s.scope)+"</div>"+
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
-  '<div><label>&nbsp;</label><button type="button" class="bdeal" id="dealBtn">'+
-  (s.picks.length?"Shuffle again":"Deal")+"</button></div>"+
+
   '<div style="flex-basis:100%" class="bsub" id="poolReadout">Pool: '+shufflePool().length+" props"+
-  (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div>";
+  (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div>"+
+  '<div style="margin:0 0 10px"><button type="button" class="bdeal" id="dealBtn">'+
+  (s.picks.length?"Shuffle again":"Deal")+"</button></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';
  if(s.picks.length&&s.picks.length<s.legs)
   html+='<div class="bempty">Pool too small at Min Model '+state.minModel+
@@ -420,6 +427,8 @@ function renderShuffle(el){
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
+ var sfb=$("#shuffleFiltersBtn");if(sfb)sfb.addEventListener("click",function(){
+  s.filtersOpen=!s.filtersOpen;renderBoard();});
  bindRiskRange($("#shuffleRisk"),null);
  var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
  $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){

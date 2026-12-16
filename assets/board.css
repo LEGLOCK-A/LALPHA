@@ -183,3 +183,4 @@ input[type="text"],input[type="search"],input[type="number"],textarea{-webkit-us
 .briskrange::-webkit-slider-thumb{width:30px;height:30px}
 .briskrange::-moz-range-thumb{width:30px;height:30px}
 .games,.bstatrow{touch-action:pan-x;overscroll-behavior-x:contain}
+.bshufflefilters{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;color:inherit;margin:0 0 8px;text-align:left}
