@@ -19,7 +19,7 @@ pra:4,pr:3,pa:3,ra:2,goals:.3,shotsTotal:1.2,saves:4,passingYards:40,passingTouc
 rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,receptions:1.5};
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
-var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},
+var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
  shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",picks:[],gameIds:{}}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
@@ -176,6 +176,7 @@ function teamCard(t){
   (t.streak>=3?'<span class="bstreak">Streak '+t.streak+'</span>':"")+'</span>'+
   ratesHtml(t)+recentHtml(t)+'</button>';
 }
+function modelFilter(list){return list.filter(function(p){return p.model>=state.minModel;});}
 function dirFilter(list){return state.dir==="All"?capUnders(list):
  list.filter(function(p){return p.dir===state.dir;});}
 /* All view: Unders capped at half the list shown. */
@@ -221,6 +222,7 @@ function updateFoldBtn(){
  var gn=Object.keys(state.h2h).filter(function(id){
   return state.h2h[id].league===state.league;}).length;
  if(gn)suffix+=" \u00b7 "+gn+(gn===1?" game":" games");
+ if(state.minModel>40)suffix+=" \u00b7 Model "+state.minModel+"%+";
  b.textContent="Filters & method"+suffix;
 }
 function renderStatChips(){
@@ -293,21 +295,50 @@ function riserH2HNote(p){
  return '<span class="bsub bh2hnote">H2H vs '+esc(opp)+": avg "+fmt(avg)+" · "+
   p.dir+" "+fmt(p.line)+" hit "+Math.round(100*hits/meets.length)+"% ("+meets.length+")</span>";
 }
+function riskWord(v){return v<50?"Longshot":v<65?"Balanced":"Safe";}
+function riskMeterHtml(id){
+ var v=state.minModel;
+ return '<span class="bstatlab">Risk</span>'+
+  '<input type="range" class="briskrange" id="'+id+'" min="40" max="85" step="1" value="'+v+
+  '" aria-label="Minimum Model percent">'+
+  '<span class="brisklab" id="'+id+'Lab">'+(v<=40?"Any":("Min Model "+v+"%"))+
+  " · "+riskWord(v)+"</span>";
+}
+function bindRiskRange(inp,after){
+ if(!inp)return;
+ inp.addEventListener("input",function(){
+  state.minModel=parseInt(inp.value,10);
+  $$(".briskrange").forEach(function(r){if(r!==inp)r.value=state.minModel;});
+  $$(".brisklab").forEach(function(l){l.textContent=
+   (state.minModel<=40?"Any":("Min Model "+state.minModel+"%"))+" · "+riskWord(state.minModel);});
+  updateFoldBtn();
+  var pr=$("#poolReadout");
+  if(pr)pr.textContent="Pool: "+shufflePool().length+" props"+
+   (Object.keys(state.shuffle.gameIds).length?" from "+
+    Object.keys(state.shuffle.gameIds).length+" selected game(s)":" (all games)");
+  if(after)after();
+ });
+}
+function renderRiskMeter(){
+ var el=$("#riskMeter");if(!el)return;
+ el.innerHTML=riskMeterHtml("foldRisk");
+ bindRiskRange($("#foldRisk"),function(){state.shown=50;renderBoard();});
+}
 function renderBoard(){
  var lg=state.league,B=buildLeague(lg),el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
- updateH2HBtn();renderStatChips();renderGameChips();
+ updateH2HBtn();renderStatChips();renderGameChips();renderRiskMeter();
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
  if(state.view==="live"){renderLive(el);more.hidden=true;return;}
  var list;
- if(state.view==="props")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props))));
- else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;})))))
+ if(state.view==="props")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props)))));
+ else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;}))))))
    .sort(function(a,b){return b.streak-a.streak||b.model-a.model;});
- else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(dirFilter(B.props.filter(function(p){return p.riser!=null;})))))
+ else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props.filter(function(p){return p.riser!=null;}))))))
    .sort(function(a,b){return b.riser-a.riser;});
- else if(state.view==="teams"){list=h2hFilter(searchFilter(statFilter(dirFilter(B.teamProps),true),true),true);total=list.length;
+ else if(state.view==="teams"){list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.teamProps)),true),true),true);total=list.length;
    html=list.slice(0,state.shown).map(teamCard).join("");}
  if(state.view!=="teams"){total=list.length;
   html=list.slice(0,state.shown).map(function(p){
@@ -319,7 +350,7 @@ function renderBoard(){
  more.hidden=total<=state.shown;
 }
 function shufflePool(){
- var floors={Safe:65,Balanced:55,Longshot:40},floor=floors[state.shuffle.risk];
+ var floor=state.minModel;
  var leagues=state.shuffle.scope==="all"?["NBA","NFL","NHL"]:[state.league];
  var pool=[];
  var sel=Object.keys(state.shuffle.gameIds).map(function(id){return state.shuffle.gameIds[id];});
@@ -356,7 +387,12 @@ function renderShuffle(el){
   return '<button type="button" class="bchip" data-val="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+v+"</button>";}).join("")+"</div>";}
  var html='<div class="bshufflebar">'+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
-  "<div><label>Risk</label>"+chips("risk",["Safe","Balanced","Longshot"],s.risk)+"</div>"+
+  '<div style="flex-basis:100%"><label>Risk meter</label>'+
+  '<div class="bchips" id="riskPresets">'+["Safe","Balanced","Longshot"].map(function(v){
+   var pv={Safe:65,Balanced:55,Longshot:40}[v];
+   return '<button type="button" class="bchip" data-riskpreset="'+pv+
+    '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
+  '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
   "<div><label>Lean</label>"+chips("lean",["Any","Over","Under"],s.lean)+"</div>"+
   "<div><label>Leagues</label>"+chips("scope",["current","all"],s.scope)+"</div>"+
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
@@ -366,6 +402,10 @@ function renderShuffle(el){
   '<div style="flex-basis:100%" class="bsub" id="poolReadout">Pool: '+shufflePool().length+" props"+
   (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';
+ if(s.picks.length&&s.picks.length<s.legs)
+  html+='<div class="bempty">Pool too small at Min Model '+state.minModel+
+   '% — only '+shufflePool().length+' props in the pool, dealt '+s.picks.length+
+   ' of '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
  if(s.picks.length){
   html+='<div class="bgrid bshufflegrid">'+s.picks.map(function(p,i){
    return '<div class="blegwrap">'+propCard(p,riserH2HNote(p)||
@@ -380,6 +420,10 @@ function renderShuffle(el){
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
+ bindRiskRange($("#shuffleRisk"),null);
+ var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
+ $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){
+  state.minModel=parseInt(b.dataset.riskpreset,10);renderBoard();});});
  var ag=$("#addGamesBtn");if(ag)ag.addEventListener("click",openGamePicker);
  $$("[data-shuffle] .bchip",el).forEach(function(b){b.addEventListener("click",function(){
   var k=b.parentNode.dataset.shuffle,v=b.dataset.val;
@@ -1110,7 +1154,7 @@ function fetchBox(g){
 }
 function livePropsFor(g){
  var B=buildLeague(state.league),teams=[g.away.abbr,g.home.abbr];
- var list=B.props.filter(function(p){return teams.indexOf(p.team)>=0;});
+ var list=modelFilter(B.props).filter(function(p){return teams.indexOf(p.team)>=0;});
  list=searchFilter(statFilter(list));
  list=state.dir==="All"?capUnders(list):list.filter(function(p){return p.dir===state.dir;});
  return list;

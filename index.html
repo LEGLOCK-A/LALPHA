@@ -34,7 +34,7 @@
 <meta name="description" content="The LegLock prop board: L5, L10 and L20 hit rates for NBA, NFL and NHL player props, at research lines set from each player's own recent average." />
 <link rel="canonical" href="https://leglock.online/" />
 <link rel="stylesheet" href="/assets/site.css?v=18" />
-<link rel="stylesheet" href="/assets/board.css?v=14" />
+<link rel="stylesheet" href="/assets/board.css?v=15" />
 </head>
 <body>
 
@@ -110,6 +110,7 @@
       <input class="search" type="search" id="searchInput" placeholder="Search players, teams, props…" aria-label="Search players, teams and props" />
       <div class="bstatrow" id="statChips" role="group" aria-label="Statistics filter"></div>
       <div class="bstatrow" id="gameChips" role="group" aria-label="Games filter"></div>
+      <div id="riskMeter" aria-label="Risk meter, minimum Model percent"></div>
       <details class="bmethod">
         <summary>How the long-stats model works</summary>
         <p>Every tracked player with more than 10 games this season is on the board. For each prop the model looks at a long window — the last 82 games for NBA and NHL, the last 30 for NFL — reaching into last season when needed. Recent games count more (a 20-game half-life in the NBA/NHL, 8 in the NFL; last-season games are weighted at 0.55), and the weighted hit rate is shrunk toward 50% as (weighted hits + 3) ÷ (weighted games + 6) so small samples don't shout. Weak Unders are removed: if a player's long-run average is under 60% of the line (or under 0.3 against a 0.5 line), the Under doesn't make the board. In the All view, Unders are capped at half of what's shown. Lines are research lines set from each player's own recent average — not sportsbook lines. Tap any card to switch stats and move the line yourself; tap a game up top for Players to Watch. Low-count stats (NHL goals/assists/points, NBA 3PM/steals/blocks, NFL touchdowns/receptions) blend the weighted hit rate 50/50 with a Poisson count model using the projected average as its mean; continuous stats (points, yards, rebounds, shots, saves) keep the weighted method. Dixon-Coles is a soccer joint-score correction and does not apply here, so it is not used. Player and team popups include an odds-math tool (break-even, edge, EV, fair odds, quarter-Kelly). Player popups also run a 2,000-draw Monte Carlo simulation, and team popups show margin-adjusted Elo ratings (display only for now). All of this is statistics and research math, not gambling advice.</p>
@@ -170,7 +171,7 @@
 <script src="/assets/data-teams.js"></script>
 <script src="/assets/data-merge.js"></script>
 <script src="/assets/images.js"></script>
-<script src="/assets/board.js?v=19"></script>
+<script src="/assets/board.js?v=20"></script>
 <script src="/assets/consent.js"></script>
 </body>
 </html>
