@@ -25,6 +25,7 @@ var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:
  shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:""}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
+var modalStack=[], modalSavedY=null;
 var ptwH2HOpen=false, teamH2HOpen=false, teamLogOpen={};
 
 function cap(lg){return lg==="NFL"?30:82;}
@@ -1056,6 +1057,9 @@ function eloHtml(lg,team,opp,home){
 /* ---------- popups ---------- */
 function openModal(html,keepScroll){
  var sheet=$(".bsheet"),top=keepScroll&&sheet?sheet.scrollTop:0,winY=window.scrollY||0;
+ if(!$("#modal").classList.contains("open"))modalSavedY=winY;
+ if(sheet){sheet.style.transition="";sheet.style.transform="";}
+ var bd=$("#modalBackdrop");if(bd)bd.style.opacity="";
  $("#modalBody").innerHTML=html;$("#modal").classList.add("open");
  document.body.classList.add("modal-open");
  if(sheet)sheet.scrollTop=top;
@@ -1068,8 +1072,71 @@ function openModal(html,keepScroll){
    var sh=$(".bsheet");if(sh&&sh.scrollTop!==top)sh.scrollTop=top;
    if((window.scrollY||0)!==winY)window.scrollTo(0,winY);});
  }}
-function closeModal(){mcJobToken++;$("#modal").classList.remove("open");document.body.classList.remove("modal-open");
- popup=null;ptwGame=null;if(pickerOpen){pickerOpen=false, h2hPickerOpen=false;if(state.view==="shuffle")renderBoard();}}
+function closeModal(){mcJobToken++;
+ if(modalStack.length){var prev=modalStack.pop();popup=null;
+  if(prev.ptw){openPTW(prev.ptw);return;}}
+ $("#modal").classList.remove("open");document.body.classList.remove("modal-open");
+ var sheet=$(".bsheet");if(sheet){sheet.style.transition="";sheet.style.transform="";}
+ var bd=$("#modalBackdrop");if(bd)bd.style.opacity="";
+ popup=null;ptwGame=null;
+ if(modalSavedY!=null&&(window.scrollY||0)!==modalSavedY)window.scrollTo(0,modalSavedY);
+ modalSavedY=null;
+ if(pickerOpen){pickerOpen=false, h2hPickerOpen=false;if(state.view==="shuffle")renderBoard();}}
+function pushModalStack(){
+ if($("#modal").classList.contains("open")&&ptwGame&&!popup)
+  modalStack.push({ptw:ptwGame});}
+/* swipe-down to close: drag handle/header, or content scrolled to top */
+function bindSheetSwipe(){
+ var sheet=$(".bsheet");if(!sheet||sheet.__llSwipe)return;sheet.__llSwipe=true;
+ var drag=null,suppressClick=false;
+ function interactive(t){return t&&t.closest&&t.closest("button,input,select,textarea,a,[data-close]");}
+ function start(x,y,t){
+  if(!$("#modal").classList.contains("open"))return;
+  var onHead=t&&t.closest&&t.closest(".bgrab,.bsheethead");
+  if(interactive(t)&&!t.closest(".bgrab"))return;
+  if(!onHead&&sheet.scrollTop>0)return;
+  drag={x:x,y:y,t:Date.now(),dy:0,active:false,dead:false};}
+ function move(x,y,e){
+  if(!drag||drag.dead)return;
+  var dy=y-drag.y,dx=x-drag.x;
+  if(!drag.active){
+   if(Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy)){drag.dead=true;return;}
+   if(dy<-6){drag.dead=true;return;}
+   if(dy<8)return;
+   drag.active=true;sheet.style.transition="none";}
+  if(e&&e.cancelable)e.preventDefault();
+  drag.dy=Math.max(0,dy);
+  sheet.style.transform="translate(-50%,"+drag.dy+"px)";
+  var bd=$("#modalBackdrop");
+  if(bd)bd.style.opacity=String(Math.max(.25,1-drag.dy/320));}
+ function end(){
+  if(!drag)return;var d=drag;drag=null;
+  if(!d.active)return;
+  suppressClick=true;setTimeout(function(){suppressClick=false;},350);
+  var vel=d.dy/Math.max(1,Date.now()-d.t);
+  if(d.dy>110||(d.dy>32&&vel>.5)){
+   sheet.style.transition="transform .22s ease-in";
+   sheet.style.transform="translate(-50%,110%)";
+   setTimeout(function(){closeModal();},200);
+  }else{
+   sheet.style.transition="transform .25s ease";
+   sheet.style.transform="translate(-50%,0)";
+   var bd=$("#modalBackdrop");if(bd)bd.style.opacity="";
+   setTimeout(function(){sheet.style.transition="";sheet.style.transform="";},260);}}
+ sheet.addEventListener("touchstart",function(e){
+  if(e.touches.length!==1)return;
+  start(e.touches[0].clientX,e.touches[0].clientY,e.target);},{passive:true});
+ sheet.addEventListener("touchmove",function(e){
+  if(e.touches.length!==1)return;
+  move(e.touches[0].clientX,e.touches[0].clientY,e);},{passive:false});
+ sheet.addEventListener("touchend",end,{passive:true});
+ sheet.addEventListener("touchcancel",end,{passive:true});
+ sheet.addEventListener("mousedown",function(e){start(e.clientX,e.clientY,e.target);});
+ document.addEventListener("mousemove",function(e){if(drag)move(e.clientX,e.clientY,e);});
+ document.addEventListener("mouseup",function(){if(drag)end();});
+ sheet.addEventListener("click",function(e){
+  if(suppressClick){e.preventDefault();e.stopPropagation();}},true);
+}
 function dirSwitchHtml(id){return '<div class="bdir" id="'+id+'">'+
  ["All","Over","Under"].map(function(d){return '<button type="button" data-dir="'+d+
  '" aria-pressed="'+(state.dir===d)+'">'+(d==="All"?"All":d.toUpperCase()+"S")+"</button>";}).join("")+"</div>";}
@@ -1119,6 +1186,7 @@ function statOptions(lg,pid){
  return out;
 }
 function openPlayer(lg,pid,key){
+ pushModalStack();
  var B=buildLeague(lg),pl=B.data.players[pid]||{};
  var opts=statOptions(lg,pid);if(!opts.length)return;
  var cur=opts.filter(function(o){return o.key===key;})[0]||opts[0];
@@ -1247,7 +1315,7 @@ function teamH2HHtml(lg,team,list){
 }
 var teamWin="10";
 function openTeam(lg,team,keepScroll){
- if(!keepScroll){teamH2HOpen=false;teamLogOpen={};}
+ if(!keepScroll){pushModalStack();teamH2HOpen=false;teamLogOpen={};}
  var B=buildLeague(lg);
  var list=B.teamProps.filter(function(t){return t.team===team;});
  var shown=state.dir==="All"?capUnders(list):list.filter(function(t){return t.dir===state.dir;});
@@ -1611,6 +1679,7 @@ document.addEventListener("DOMContentLoaded",function(){
    state.shown=50;renderBoard();return;}
   if(e.target.closest&&e.target.closest("[data-close]"))closeModal();});
  $("#modalBackdrop").addEventListener("click",closeModal);
+ bindSheetSwipe();
  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
  try{var sfv=sessionStorage.getItem("ll_shuffle_filters");
    if(sfv!=null)state.shuffle.filtersOpen=sfv==="1";}catch(err){}

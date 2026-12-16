@@ -322,3 +322,9 @@ details.bmethod[open]>summary::after{content:" ▴"}
 .bmcprog{margin:10px 0 4px}
 .bmcprogtrack{height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
 .bmcprogbar{height:100%;background:var(--accent);border-radius:999px;transition:width .15s linear}
+
+/* swipe-down to close */
+body.modal-open{overflow:hidden}
+.bgrab{width:44px;height:5px;border-radius:999px;background:var(--line2);margin:-4px auto 10px;touch-action:none;cursor:grab;flex:none}
+.bsheethead{touch-action:none;cursor:grab}
+.bsheethead button{cursor:pointer}
