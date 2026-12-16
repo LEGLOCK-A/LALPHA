@@ -214,18 +214,7 @@ function statChipsData(lg){
  return {isTeam:false,items:B.defs.filter(function(d){return keys[d.k];})
   .map(function(d){return {k:d.k,label:d.label};})};
 }
-function updateFoldBtn(){
- var b=$("#foldBtn");if(!b)return;
- var d=statChipsData(),sel=statSel(d.isTeam),suffix="";
- if(sel){var names=d.items.filter(function(i){return sel[i.k];})
-   .map(function(i){return i.label;});
-  suffix=" \u00b7 "+(names.length<=2?names.join(", "):names.length+" stats");}
- var gn=Object.keys(state.h2h).filter(function(id){
-  return state.h2h[id].league===state.league;}).length;
- if(gn)suffix+=" \u00b7 "+gn+(gn===1?" game":" games");
- if(state.minModel>40)suffix+=" \u00b7 Model "+state.minModel+"%+";
- b.textContent="Filters & method"+suffix;
-}
+function updateFoldBtn(){var b=$("#foldBtn");if(b)b.textContent="Filter";}
 function renderStatChips(el,lg){
  el=el||$("#statChips");if(!el)return;
  lg=lg||state.league;
@@ -397,7 +386,7 @@ function renderShuffle(el){
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length+" game(s)":"");
  var html='<div class="bshufflepanel">'+
   '<button type="button" class="bshufflefilters" id="shuffleFiltersBtn" aria-expanded="'+
-  s.filtersOpen+'"><span>Shuffle filters'+(s.filtersOpen?"":" · "+summary)+
+  s.filtersOpen+'"><span>Filter'+
   '</span><span class="bchev'+(s.filtersOpen?" open":"")+'" aria-hidden="true">▾</span></button>'+
   '<div class="bshufflebar" id="shuffleFiltersBody"'+(s.filtersOpen?"":" hidden")+'>'+
   '<div style="flex-basis:100%"><input class="search" type="search" id="shuffleSearch" '+
