@@ -104,3 +104,4 @@
 .bmeter.busted .bstatus{color:var(--red)}
 .bmeter.holding .bstatus{color:var(--amber)}
 .bpace.good{color:var(--accent-ink);font-weight:700}.bpace.bad{color:var(--red);font-weight:700}
+@media (max-width:430px){.bnav{gap:2px;padding:2px}.bnav button{flex:1 1 0;padding:6px 1px;font-size:11px;letter-spacing:-.2px;line-height:1.1;min-height:38px;white-space:normal}}
