@@ -225,8 +225,8 @@ function updateFoldBtn(){
  if(state.minModel>40)suffix+=" \u00b7 Model "+state.minModel+"%+";
  b.textContent="Filters & method"+suffix;
 }
-function renderStatChips(){
- var el=$("#statChips");if(!el)return;
+function renderStatChips(el){
+ el=el||$("#statChips");if(!el)return;
  var d=statChipsData(),sel=statSel(d.isTeam);
  el.innerHTML='<span class="bstatlab">Statistics</span>'+
   '<button type="button" class="bchip" data-statchip="__all" aria-pressed="'+(!sel)+'">All stats</button>'+
@@ -242,8 +242,8 @@ function renderStatChips(){
   state.shown=50;renderBoard();});});
  updateFoldBtn();
 }
-function renderGameChips(){
- var el=$("#gameChips");if(!el)return;
+function renderGameChips(el){
+ el=el||$("#gameChips");if(!el)return;
  var games=h2hGames(),sel=state.h2h;
  var n=games.filter(function(g){return sel[g.id];}).length;
  el.innerHTML='<span class="bstatlab">Games</span>'+
@@ -331,6 +331,8 @@ function renderBoard(){
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
  updateH2HBtn();renderStatChips();renderGameChips();renderRiskMeter();
+ var fold=document.querySelector(".bfold");
+ if(fold)fold.style.display=state.view==="shuffle"?"none":"";
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
  if(state.view==="live"){renderLive(el);more.hidden=true;return;}
@@ -395,6 +397,11 @@ function renderShuffle(el){
   s.filtersOpen+'"><span>Shuffle filters'+(s.filtersOpen?"":" · "+summary)+
   '</span><span class="bchev'+(s.filtersOpen?" open":"")+'" aria-hidden="true">▾</span></button>'+
   '<div class="bshufflebar" id="shuffleFiltersBody"'+(s.filtersOpen?"":" hidden")+'>'+
+  '<div style="flex-basis:100%"><input class="search" type="search" id="shuffleSearch" '+
+  'placeholder="Search players, teams, props…" aria-label="Search players, teams and props" value="'+
+  esc(state.search)+'"></div>'+
+  '<div class="bstatrow" id="shuffleStatChips" style="flex-basis:100%"></div>'+
+  '<div style="flex-basis:100%"><div class="bstatrow" id="shuffleGameChips"></div></div>'+
   "<div><label>Legs</label>"+chips("legs",[2,3,4,5,6,9],s.legs)+"</div>"+
   '<div style="flex-basis:100%"><label>Risk meter</label>'+
   '<div class="bchips" id="riskPresets">'+["Safe","Balanced","Longshot"].map(function(v){
@@ -407,6 +414,10 @@ function renderShuffle(el){
   '<div><label>Games</label><button type="button" class="bchip" id="addGamesBtn" aria-haspopup="dialog">Add games'+
   (Object.keys(s.gameIds).length?" · "+Object.keys(s.gameIds).length:"")+"</button></div>"+
 
+  '<details class="bmethod" style="flex-basis:100%"><summary>How the long-stats model works</summary>'+
+  '<p>Long window (L82 NBA/NHL, L30 NFL), recency-weighted, shrunk toward 50%. '+
+  'Low-count stats blend in a Poisson model. Lines are research lines from each player\'s own '+
+  'recent average — not sportsbook lines. Statistics/research only, not gambling advice.</p></details>'+
   '<div style="flex-basis:100%" class="bsub" id="poolReadout">Pool: '+shufflePool().length+" props"+
   (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div></div>"+
   '<div style="margin:0 0 10px"><button type="button" class="bdeal" id="dealBtn">'+
@@ -428,6 +439,9 @@ function renderShuffle(el){
  }else html+='<div class="bempty">Pick your legs and hit Deal.</div>';
  el.innerHTML=html;
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
+ renderStatChips($("#shuffleStatChips"));renderGameChips($("#shuffleGameChips"));
+ var ss=$("#shuffleSearch");if(ss)ss.addEventListener("input",function(){
+  state.search=ss.value.trim();var main=$("#searchInput");if(main)main.value=ss.value;});
 
  bindRiskRange($("#shuffleRisk"),null);
  var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
