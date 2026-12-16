@@ -168,3 +168,10 @@
 .briskrange{flex:1;min-width:120px;accent-color:var(--accent);height:36px}
 .brisklab{font-weight:700;font-size:12.5px;white-space:nowrap}
 #riskMeter{display:flex;align-items:center;gap:10px;padding:2px}
+.bshufflegrid .bcard{container-type:inline-size;line-height:1.35}
+.bshufflegrid .bname{font-size:clamp(11px,8.5cqw,15px);font-weight:800;color:var(--ink);line-height:1.25}
+.bshufflegrid .bsub{font-size:clamp(10px,6.5cqw,12px);color:var(--ink2)}
+.bshufflegrid .bline{font-size:clamp(11px,8cqw,14.5px);font-weight:700;color:var(--ink)}
+.bshufflegrid .bmodel .pct{font-size:clamp(17px,13cqw,24px);color:var(--accent-ink)}
+.bshufflegrid .brates{font-size:clamp(9.5px,6cqw,11.5px);color:var(--ink2)}
+.bshufflegrid .bh2hnote{font-size:clamp(9.5px,6.2cqw,11.5px);color:var(--ink2)}
