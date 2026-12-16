@@ -26,6 +26,129 @@ var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 var modalStack=[], modalSavedY=null;
+
+/* ---------- lazy data loading (speed pass) ----------
+   Only the viewed league's data loads before first render; other leagues
+   and team data load in the background / on switch. Data files stay
+   unversioned so the refresh bot's updates are picked up via HTTP cache
+   revalidation, exactly as before. */
+var DATA=window.DATA={leagues:{},fetchedAt:null};
+var TEAMS_DATA=window.TEAMS_DATA={fetchedAt:null,leagues:{},logs:{}};
+var leagueReady={},leagueLoading={},teamsReady=false,teamsLoading=null,firstRenderDone=false;
+var scriptCache={};
+function loadScript(src){
+ if(scriptCache[src])return scriptCache[src];
+ scriptCache[src]=new Promise(function(res,rej){
+  var s=document.createElement("script");s.src=src;s.async=true;
+  s.onload=function(){res();};s.onerror=function(){delete scriptCache[src];rej(new Error(src));};
+  document.head.appendChild(s);});
+ return scriptCache[src];
+}
+function stampData(){
+ var stamp=$("#snapStamp"),at=TEAMS_DATA.fetchedAt||DATA.fetchedAt;
+ if(stamp&&at)stamp.textContent="Data updated "+
+  new Date(at).toLocaleString("en-US",{timeZone:"America/New_York",
+  weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" ET";
+}
+/* ESPN gamelog gameDate is a UTC instant; older data files stored its UTC
+   date, which is +1 day for evening ET games (e.g. BOS vs WSH played
+   Dec 14 ET was stored Dec 15). Team logs already carry the correct
+   Toronto date, so correct player-log/H2H dates against them by matching
+   teams + score. Harmless once refresh.py writes Toronto dates. */
+function correctDates(lg){
+ var d=DATA.leagues[lg],tlogs=(TEAMS_DATA.logs||{})[lg]||{};
+ if(!d||!Object.keys(tlogs).length)return;
+ var byGame={};
+ Object.keys(tlogs).forEach(function(team){
+  ((tlogs[team]||{}).rows||[]).forEach(function(r){
+   var pair=[team,r.opp].sort().join("|");
+   byGame[pair+"|"+(r.home?r.pf:r.pa)+"|"+(r.home?r.pa:r.pf)]=r.d;});});
+ Object.keys(d.h2h||{}).forEach(function(pk){
+  (d.h2h[pk]||[]).forEach(function(m){
+   var fixed=byGame[pk+"|"+m.hs+"|"+m.as];if(fixed)m.d=fixed;});});
+ [d.logs,d.logsPrev].forEach(function(logs){
+  Object.keys(logs||{}).forEach(function(pid){
+   var team=(d.players[pid]||{}).team;
+   (logs[pid]||[]).forEach(function(r){
+    var om=/^(vs|@) (.+)$/.exec(r.opp||""),sm=/^[WLT] (\d+)-(\d+)$/.exec(r.res||"");
+    if(!om||!sm||!team)return;
+    var pair=[team,om[2]].sort().join("|");
+    var hs=om[1]==="vs"?(r.res[0]==="W"?sm[1]:sm[2]):(r.res[0]==="W"?sm[2]:sm[1]);
+    var as=om[1]==="vs"?(r.res[0]==="W"?sm[2]:sm[1]):(r.res[0]==="W"?sm[1]:sm[2]);
+    var fixed=byGame[pair+"|"+hs+"|"+as];
+    if(fixed&&Math.abs((new Date(fixed)-new Date(r.d))/864e5)<=1)r.d=fixed;});});});
+}
+function ensureTeams(){
+ if(teamsReady)return Promise.resolve();
+ if(teamsLoading)return teamsLoading;
+ teamsLoading=loadScript("/assets/data-teams.js").then(function(){
+  if(window.__TEAMS_DATA)TEAMS_DATA=window.TEAMS_DATA=window.__TEAMS_DATA;
+  teamsReady=true;stampData();
+  Object.keys(leagueReady).forEach(correctDates);
+  L={}; /* team props rebuild with team data */
+ }).catch(function(){teamsLoading=null;});
+ return teamsLoading;
+}
+function ensureLeague(lg){
+ if(leagueReady[lg])return Promise.resolve();
+ if(leagueLoading[lg])return leagueLoading[lg];
+ var f=lg.toLowerCase();
+ leagueLoading[lg]=Promise.all([
+  loadScript("/assets/data-"+f+".js"),
+  loadScript("/assets/data-"+f+"-prev.js"),
+  ensureTeams()
+ ]).then(function(){
+  var d=window["__DL_"+lg];
+  if(d){DATA.leagues[lg]=d;d.logsPrev=window["__DL_"+lg+"_PREV"]||{};}
+  leagueReady[lg]=true;delete L[lg];
+  gamesByLeague[lg]=((DATA.leagues[lg]||{}).games||[]).map(normFallback);
+  correctDates(lg);stampData();
+ }).catch(function(){delete leagueLoading[lg];});
+ return leagueLoading[lg];
+}
+function skeletonHTML(){
+ return '<div class="bgrid bskelwrap" aria-hidden="true">'+
+  '<div class="bskel"></div><div class="bskel"></div><div class="bskel"></div>'+
+  '<div class="bskel"></div><div class="bskel"></div><div class="bskel"></div></div>'+
+  '<div class="bsub" style="text-align:center;padding:10px">Loading props…</div>';
+}
+/* Ads + GA4 load only after the board first renders, so they never block
+   it. Ad slots keep each site's own keys/sizes (data attributes in the
+   HTML); the invoke script runs inside an isolated iframe, where its
+   document.write is safe. */
+var deferredLoaded=false;
+function loadDeferred(){
+ if(deferredLoaded)return;deferredLoaded=true;
+ var ga=document.createElement("script");ga.async=true;
+ ga.src="https://www.googletagmanager.com/gtag/js?id=G-MJB3JWSKZB";
+ document.head.appendChild(ga);
+ $$(".ll-adslot").forEach(function(slot){
+  var key=slot.dataset.adKey,w=slot.dataset.adW,h=slot.dataset.adH;
+  if(!key)return;
+  var f=document.createElement("iframe");
+  f.width=w;f.height=h;f.title="Advertisement";
+  f.setAttribute("scrolling","no");f.setAttribute("frameborder","0");
+  f.style.cssText="border:0;display:block;max-width:100%";
+  f.srcdoc="<!doctype html><html><head><meta charset=\"utf-8\"></head>"+
+   "<body style=\"margin:0;overflow:hidden\"><script>atOptions={'key':'"+key+
+   "','format':'iframe','height':"+h+",'width':"+w+",'params':{}};<\/script>"+
+   "<script src=\"https://bauval.org/22/"+key+"\"><\/script></body></html>";
+  slot.appendChild(f);});
+}
+function markFirstRender(){
+ if(firstRenderDone)return;firstRenderDone=true;
+ setTimeout(function(){loadDeferred();backgroundLoad();},0);
+}
+function backgroundLoad(){
+ var idle=window.requestIdleCallback||function(fn){return setTimeout(fn,600);};
+ idle(function(){
+  ["NFL","NHL","NBA"].filter(function(lg){return !leagueReady[lg];})
+   .reduce(function(p,lg){return p.then(function(){return ensureLeague(lg);});},
+    Promise.resolve())
+   .then(function(){if(state.view==="shuffle")renderBoard();});
+ });
+}
+
 var ptwH2HOpen=false, teamH2HOpen=false, teamLogOpen={};
 
 function cap(lg){return lg==="NFL"?30:82;}
@@ -342,15 +465,26 @@ function renderRiskMeter(){
  bindRiskRange($("#foldRisk"),function(){state.shown=50;renderBoard();});
 }
 function renderBoard(){
- var lg=state.league,B=buildLeague(lg),el=$("#board"),more=$("#showMore");
+ var lg=state.league,el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
+ var need=[lg];
+ if(state.view==="shuffle"&&state.shuffle.leagues&&state.shuffle.leagues.length)
+  need=state.shuffle.leagues.slice();
+ var missing=need.filter(function(x){return !leagueReady[x];});
+ if(missing.length){
+  el.innerHTML=skeletonHTML();more.hidden=true;updateH2HBtn();renderGameChips();
+  Promise.all(missing.map(ensureLeague)).then(function(){
+   if(need.every(function(x){return leagueReady[x];}))renderBoard();});
+  return;
+ }
+ var B=buildLeague(lg);
  updateH2HBtn();renderStatChips();renderGameChips();renderRiskMeter();
  var fold=document.querySelector(".bfold");
  if(fold)fold.style.display=state.view==="shuffle"?"none":"";
  var html="",total=0;
- if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;return;}
- if(state.view==="live"){renderLive(el);more.hidden=true;return;}
+ if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;markFirstRender();return;}
+ if(state.view==="live"){renderLive(el);more.hidden=true;markFirstRender();return;}
  var list;
  if(state.view==="props")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props)))));
  else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;}))))))
@@ -367,6 +501,7 @@ function renderBoard(){
   '<div class="bempty">No props match the current filters.'+
   '<br><button type="button" class="bchip" data-reset-filters style="margin-top:10px">Reset filters</button></div>';
  more.hidden=total<=state.shown;
+ markFirstRender();
 }
 function shufflePool(){
  var floor=state.minModel;
@@ -1631,12 +1766,7 @@ function setLeague(lg){state.league=lg;state.shown=50;
 document.addEventListener("DOMContentLoaded",function(){
  if(window.__llBoardInit)return;window.__llBoardInit=true;
  if(window.__IMG&&window.__IMG.logo){var im=$("#brandLogo");if(im)im.src=window.__IMG.logo;}
- ["NBA","NFL","NHL"].forEach(function(lg){
-  gamesByLeague[lg]=((DATA.leagues[lg]||{}).games||[]).map(normFallback);});
- var stamp=$("#snapStamp");
- if(stamp&&DATA.fetchedAt)stamp.textContent="Data updated "+
-  new Date(DATA.fetchedAt).toLocaleString("en-US",{timeZone:"America/New_York",
-  weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" ET";
+ setTimeout(loadDeferred,5000); /* ads/GA even if data stalls */
  $$("[data-league]").forEach(function(b){b.addEventListener("click",function(){setLeague(b.dataset.league);});});
  $$(".bnav button").forEach(function(b){b.addEventListener("click",function(){
   state.view=b.dataset.view;state.shown=50;renderBoard();

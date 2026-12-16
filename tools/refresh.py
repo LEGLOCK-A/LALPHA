@@ -398,10 +398,21 @@ def build_rows(lg, payload, row_keys, use_names_order=False):
                     have_fg = True
                 except ValueError:
                     pass
+        # ESPN gameDate is a UTC instant (evening ET tips land after
+        # midnight UTC); store the America/Toronto calendar date so
+        # game logs / Head to Head show the day the game was played.
+        _gd = (m.get("gameDate") or "").replace("Z", "+00:00")
+        try:
+            _dt = datetime.fromisoformat(_gd)
+            if _dt.tzinfo is None:
+                _dt = _dt.replace(tzinfo=timezone.utc)
+            _d = _dt.astimezone(ZoneInfo("America/Toronto")).date().isoformat()
+        except ValueError:
+            _d = _gd[:10]
         dated.append({
             "date": m.get("gameDate") or "",
             "row": {
-                "d": (m.get("gameDate") or "")[:10],
+                "d": _d,
                 "opp": f"{m.get('atVs') or ''} {(m.get('opponent') or {}).get('abbreviation') or ''}".strip(),
                 "res": f"{m.get('gameResult')} {m.get('score')}",
                 "s": s,

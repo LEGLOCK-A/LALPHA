@@ -373,3 +373,13 @@ body.modal-open{overflow:hidden}
 .bsheet .blog td,.bsheet .blog th{padding:4px 5px;white-space:nowrap}
 .bsheet img,.bsheet svg,.bsheet canvas{max-width:100%}
 @media (max-width:380px){.bsheet{padding:10px 10px calc(16px + env(safe-area-inset-bottom))}.bsheet .bmcstat .v{font-size:16px}.bsheethead h2{font-size:16px}}
+
+/* Loading skeleton (speed pass) */
+.bskel{min-height:118px;border-radius:14px;background:var(--card,#fff);
+ border:1px solid var(--line,#e3e6e1);position:relative;overflow:hidden}
+.bskel::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(100deg,transparent 30%,rgba(127,127,127,.14) 50%,transparent 70%);
+ animation:bskel 1.2s infinite;transform:translateX(-100%)}
+@keyframes bskel{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.bskel::after{animation:none}}
+.ll-adslot{margin:0 auto}
