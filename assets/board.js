@@ -290,7 +290,7 @@ function riserH2HNote(p){
  var avg=meets.reduce(function(s,x){return s+x.v;},0)/meets.length;
  var over=p.dir==="Over";
  var hits=meets.filter(function(x){return over?x.v>p.line:x.v<p.line;}).length;
- return '<span class="bsub">H2H vs '+esc(opp)+": avg "+fmt(avg)+" · "+
+ return '<span class="bsub bh2hnote">H2H vs '+esc(opp)+": avg "+fmt(avg)+" · "+
   p.dir+" "+fmt(p.line)+" hit "+Math.round(100*hits/meets.length)+"% ("+meets.length+")</span>";
 }
 function renderBoard(){
@@ -367,8 +367,10 @@ function renderShuffle(el){
   (Object.keys(s.gameIds).length?" from "+Object.keys(s.gameIds).length+" selected game(s)":" (all games)")+"</div></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';
  if(s.picks.length){
-  html+='<div class="bgrid">'+s.picks.map(function(p,i){
-   return '<div>'+propCard(p,riserH2HNote(p))+'<button type="button" class="bswap" data-swap="'+i+'">Swap leg</button></div>';
+  html+='<div class="bgrid bshufflegrid">'+s.picks.map(function(p,i){
+   return '<div class="blegwrap">'+propCard(p,riserH2HNote(p)||
+    '<span class="bh2hnote" aria-hidden="true">&nbsp;</span>')+
+    '<button type="button" class="bswap" data-swap="'+i+'">Swap leg</button></div>';
   }).join("")+"</div>";
   var prob=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   html+='<div class="bslip"><span>Combined <span class="big">'+(prob*100).toFixed(1)+'%</span></span>'+
