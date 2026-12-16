@@ -141,3 +141,6 @@
 .bclvlab{font-size:12.5px;min-width:0}
 .bclvval{font-weight:700;font-size:12.5px}
 #clvBox{display:block;padding:6px 2px}
+.bmchist{display:flex;align-items:flex-end;gap:2px;height:64px;margin:6px 0 2px}
+.bmcbar{flex:1;background:var(--accent);opacity:.55;border-radius:2px 2px 0 0;min-height:3px}
+.bmcbar.linebin{opacity:1;background:var(--amber)}

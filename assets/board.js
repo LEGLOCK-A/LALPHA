@@ -690,6 +690,82 @@ function renderCLV(){
   savePicks(picks2);renderCLV();});});
 }
 
+/* ---------- Monte Carlo (popup) + Elo team ratings ---------- */
+function monteCarloHtml(p,opt,model){
+ var vals=opt.vals;if(vals.length<5)return "";
+ var draws=[],N=2000,i;
+ var pairs=vals.filter(function(x){return num(x.g.s.minutes)>0;})
+  .map(function(x){return {min:x.g.s.minutes,rate:x.v/x.g.s.minutes};});
+ if(p.lg==="NBA"&&pairs.length>=5){
+  for(i=0;i<N;i++){
+   var a=pairs[Math.floor(Math.random()*pairs.length)];
+   var b=pairs[Math.floor(Math.random()*pairs.length)];
+   draws.push(a.min*b.rate);}
+ }else{
+  for(i=0;i<N;i++)draws.push(vals[Math.floor(Math.random()*vals.length)].v);
+ }
+ var over=p.dir==="Over";
+ var hits=draws.filter(function(v){return over?v>p.line:v<p.line;}).length;
+ var pct=Math.round(100*hits/N);
+ var lo=Math.min.apply(null,draws),hi=Math.max.apply(null,draws);
+ var bins=new Array(12).fill(0),span=(hi-lo)||1;
+ draws.forEach(function(v){bins[Math.min(11,Math.floor((v-lo)/span*12))]++;});
+ var maxB=Math.max.apply(null,bins);
+ var lineBin=Math.max(0,Math.min(11,Math.floor((p.line-lo)/span*12)));
+ return '<div class="bsec">Monte Carlo · 2,000 simulations</div>'+
+  '<div class="bsub">'+(p.lg==="NBA"&&pairs.length>=5?
+   "Minutes sampled from his recent games × his per-minute rate.":
+   "Bootstrapped from his recent game values (no minutes/TOI in the data for this league).")+
+  " Simulated "+p.dir+" "+fmt(p.line)+": <b>"+pct+"%</b> vs Model "+model+"%.</div>"+
+  '<div class="bmchist">'+bins.map(function(c,i){
+   return '<div class="bmcbar'+(i===lineBin?" linebin":"")+'" style="height:'+
+    Math.max(3,c/maxB*100)+'%" title="'+c+' sims"></div>';}).join("")+"</div>"+
+  '<div class="bchartlab">Simulated outcomes '+fmt(lo)+" – "+fmt(hi)+
+  " · highlighted bar contains the line</div>";
+}
+var eloCache={};
+function eloRatings(lg){
+ if(eloCache[lg])return eloCache[lg];
+ var logs=(((window.TEAMS_DATA||{}).logs||{})[lg])||{};
+ var games={},rows=[];
+ Object.keys(logs).forEach(function(team){
+  ((logs[team]||{}).rows||[]).forEach(function(r){
+   if(num(r.pf)==null||num(r.pa)==null||!r.opp)return;
+   var key=[r.d,[team,r.opp].sort().join("|")].join("|");
+   if(games[key])return;games[key]=1;
+   rows.push({d:r.d,home:r.home?team:r.opp,away:r.home?r.opp:team,
+    hs:r.home?r.pf:r.pa,as:r.home?r.pa:r.pf});});});
+ rows.sort(function(a,b){return a.d<b.d?-1:1;});
+ var R={},K=lg==="NFL"?20:12,homeAdv=lg==="NFL"?48:lg==="NBA"?60:35;
+ function get(t){return R[t]==null?1500:R[t];}
+ rows.forEach(function(g){
+  var eh=get(g.home)+homeAdv,ea=get(g.away);
+  var exp=1/(1+Math.pow(10,-(eh-ea)/400));
+  var actual=g.hs>g.as?1:g.hs<g.as?0:.5;
+  var margin=Math.abs(g.hs-g.as);
+  var mult=Math.log(margin+1)*(lg==="NHL"?1.4:1);
+  var delta=K*mult*(actual-exp);
+  R[g.home]=get(g.home)+delta;R[g.away]=get(g.away)-delta;});
+ eloCache[lg]={ratings:R,games:rows.length,homeAdv:homeAdv};
+ return eloCache[lg];
+}
+function eloHtml(lg,team,opp,home){
+ var e=eloRatings(lg);if(!e.games)return "";
+ var rt=e.ratings[team],ro=opp?e.ratings[opp]:null;
+ if(rt==null)return "";
+ var html='<div class="bsec">Elo rating</div><div class="bsub">'+esc(team)+
+  " Elo <b>"+Math.round(rt)+"</b> (margin-adjusted, home advantage included, "+
+  e.games+" games)";
+ if(ro!=null&&opp){
+  var diff=(rt-ro)+(home?e.homeAdv:-e.homeAdv);
+  var winP=Math.round(100/(1+Math.pow(10,-diff/400)));
+  var expMargin=diff/(lg==="NFL"?25:lg==="NBA"?28:90);
+  html+=" · vs "+esc(opp)+" Elo "+Math.round(ro)+" · Elo win chance "+winP+
+   "% · expected margin "+(expMargin>=0?"+":"")+fmt(Math.round(expMargin*10)/10);
+ }
+ return html+". Display only — it does not change Model % yet.</div>";
+}
+
 /* ---------- popups ---------- */
 function openModal(html){$("#modalBody").innerHTML=html;$("#modal").classList.add("open");
  document.body.classList.add("modal-open");$(".bsheet").scrollTop=0;}
@@ -807,6 +883,7 @@ function renderPlayer(){
   (a.streak(over)>=2?'<span class="bstreak">Streak '+a.streak(over)+"</span>":"")+"</div>"+
   oddsToolHtml(model,p.dir+" "+fmt(p.line)+" "+opt.label,
    p.name+" "+p.dir+" "+fmt(p.line)+" "+opt.label)+
+  monteCarloHtml(p,opt,model)+
   '<div class="bstatgrid">'+
    [["L5",a.rate(5,over)],["L10",a.rate(10,over)],["L20",a.rate(20,over)],
     ["Season",a.seasonRate(over)],["L"+cap(p.lg),a.rate(cap(p.lg),over)]].map(function(r){
@@ -860,6 +937,7 @@ function openTeam(lg,team){
   '</h2><div class="bsub">Team props · last 10 games shown</div></div>'+
   '<button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
   dirSwitchHtml("teamDir")+teamH2HHtml(lg,team,list)+
+  eloHtml(lg,team,(list[0]&&list[0].opp)||nextOpp(lg,team),list[0]&&list[0].home)+
   (shown.length?shown.map(function(t){
    return '<div class="bsec">'+esc(t.statLabel)+" — "+t.dir+" "+fmt(t.line)+
     ' · Model '+t.model+'%</div>'+ratesHtml(t)+
