@@ -27,6 +27,75 @@ var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
 var modalStack=[], modalSavedY=null;
 
+/* ---------- stationary UI ----------
+   Every control re-renders by replacing innerHTML, which used to reset
+   horizontal chip-row scroll, destroy the focused search box, and let the
+   page jump/clamp upward. Capture scroll + row positions + focus + the
+   tapped control's viewport spot before a render and restore them after,
+   so buttons, dropdowns, sliders and polls stay exactly where they were. */
+var lastAnchor=null;
+function anchorKey(el){
+ if(!el)return null;
+ if(el.id)return "#"+el.id;
+ var attrs=["data-livegame","data-livehead","data-statchip","data-gamechip",
+  "data-leaguechip","data-riskpreset","data-swap","data-livemore","data-view",
+  "data-league","data-dir","data-val","data-stat","data-win","data-mcn",
+  "data-teamlog","data-pickgame","data-pickh2h","data-daytoggle","data-livesort"];
+ for(var i=0;i<attrs.length;i++){
+  var v=el.getAttribute&&el.getAttribute(attrs[i]);
+  if(v!=null){
+   var row=el.closest&&el.closest("[data-rowkey]");
+   var par=el.parentNode&&el.parentNode.id?"#"+el.parentNode.id:"";
+   return attrs[i]+"="+v+(row?"@"+row.dataset.rowkey:par);}}
+ return null;
+}
+function findAnchor(key){
+ if(!key)return null;
+ if(key[0]==="#")return document.getElementById(key.slice(1));
+ var els=$$("button,input,summary");
+ for(var i=0;i<els.length;i++)if(anchorKey(els[i])===key)return els[i];
+ return null;
+}
+document.addEventListener("pointerdown",function(e){
+ var el=e.target&&e.target.closest&&
+  e.target.closest("button,input,summary,[data-livehead]");
+ if(el)lastAnchor={key:anchorKey(el),
+  top:el.getBoundingClientRect().top,at:Date.now()};
+},true);
+function rowKey(el,i){return el.dataset.rowkey||el.id||(el.className+"#"+i);}
+function captureUI(){
+ var rows={};
+ $$(".bstatrow,.bchiprow,#gamesStrip,#popStatChips").forEach(function(el,i){
+  rows[rowKey(el,i)]=el.scrollLeft;});
+ var a=document.activeElement,focus=null;
+ if(a&&a.id&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))
+  focus={id:a.id,start:a.selectionStart,end:a.selectionEnd};
+ var anchor=(lastAnchor&&Date.now()-lastAnchor.at<2000)?lastAnchor:null;
+ return {x:window.scrollX||0,y:window.scrollY||0,rows:rows,focus:focus,
+  anchor:anchor};
+}
+function restoreUI(snap){
+ if(!snap)return;
+ $$(".bstatrow,.bchiprow,#gamesStrip,#popStatChips").forEach(function(el,i){
+  var v=snap.rows[rowKey(el,i)];
+  if(v!=null&&Math.abs(el.scrollLeft-v)>1)el.scrollLeft=v;});
+ if(snap.focus){
+  var f=document.getElementById(snap.focus.id);
+  if(f&&document.activeElement!==f){
+   try{f.focus({preventScroll:true});}catch(e){f.focus();}
+   try{if(snap.focus.start!=null)
+    f.setSelectionRange(snap.focus.start,snap.focus.end);}catch(e){}}}
+ if(Math.abs((window.scrollY||0)-snap.y)>1||
+    Math.abs((window.scrollX||0)-snap.x)>1)
+  window.scrollTo(snap.x,snap.y);
+ if(snap.anchor){
+  if(lastAnchor===snap.anchor)lastAnchor=null;
+  var el=findAnchor(snap.anchor.key);
+  if(el){
+   var delta=el.getBoundingClientRect().top-snap.anchor.top;
+   if(Math.abs(delta)>1)window.scrollBy(0,delta);}}
+}
+
 /* ---------- lazy data loading (speed pass) ----------
    Only the viewed league's data loads before first render; other leagues
    and team data load in the background / on switch. Data files stay
@@ -413,10 +482,12 @@ function renderStatChips(el,lg){
  lg=lg||state.league;
  var d=statChipsData(lg);
  var sel=(d.isTeam?state.teamStats:state.stats)[lg]||null;
- el.innerHTML='<span class="bstatlab">Statistics'+(lg!==state.league||state.view==="shuffle"?" · "+lg:"")+'</span>'+
+ var html='<span class="bstatlab">Statistics'+(lg!==state.league||state.view==="shuffle"?" · "+lg:"")+'</span>'+
   '<button type="button" class="bchip" data-statchip="__all" aria-pressed="'+(!sel)+'">All stats</button>'+
   d.items.map(function(i){return '<button type="button" class="bchip" data-statchip="'+esc(i.k)+
    '" aria-pressed="'+!!(sel&&sel[i.k])+'">'+esc(i.label)+"</button>";}).join("");
+ if(el.__llHtml===html){updateFoldBtn();return;}
+ var sl=el.scrollLeft;el.innerHTML=html;el.__llHtml=html;el.scrollLeft=sl;
  $$("[data-statchip]",el).forEach(function(b){b.addEventListener("click",function(){
   var store=d.isTeam?state.teamStats:state.stats,cur=store[lg]||null;
   if(b.dataset.statchip==="__all")store[lg]=null;
@@ -431,7 +502,7 @@ function renderGameChips(el){
  el=el||$("#gameChips");if(!el)return;
  var games=h2hGames(),sel=state.h2h;
  var n=games.filter(function(g){return sel[g.id];}).length;
- el.innerHTML='<span class="bstatlab">Games</span>'+
+ var html='<span class="bstatlab">Games</span>'+
   '<button type="button" class="bchip" data-gamechip="__all" aria-pressed="'+(!n)+'">All games</button>'+
   (games.length?games.map(function(g){
    var t=g.state==="in"?"LIVE":
@@ -442,6 +513,8 @@ function renderGameChips(el){
     esc(g.away)+" @ "+esc(g.home)+" · "+esc(t)+
     (g.day!=="Today"?" · "+esc(g.day):"")+"</button>";}).join(""):
    '<span class="bsub">No games listed</span>');
+ if(el.__llHtml===html)return;
+ var sl=el.scrollLeft;el.innerHTML=html;el.__llHtml=html;el.scrollLeft=sl;
  $$("[data-gamechip]",el).forEach(function(b){b.addEventListener("click",function(){
   if(b.dataset.gamechip==="__all"){
    Object.keys(sel).forEach(function(id){
@@ -518,6 +591,7 @@ function bindRiskRange(inp,after){
   $$(".brisklab").forEach(function(l){l.textContent=
    (state.minModel<=40?"Any":("Min Model "+state.minModel+"%"))+" · "+riskWord(state.minModel);});
   updateFoldBtn();
+  var rm=$("#riskMeter");if(rm)rm.__llHtml=riskMeterHtml("foldRisk");
  });
  inp.addEventListener("change",function(){
   if(!after)return;var y=window.scrollY;after();
@@ -525,10 +599,17 @@ function bindRiskRange(inp,after){
 }
 function renderRiskMeter(){
  var el=$("#riskMeter");if(!el)return;
- el.innerHTML=riskMeterHtml("foldRisk");
+ var html=riskMeterHtml("foldRisk");
+ if(el.__llHtml===html&&$("#foldRisk"))return;
+ el.innerHTML=html;el.__llHtml=html;
  bindRiskRange($("#foldRisk"),function(){state.shown=50;renderBoard();});
 }
 function renderBoard(){
+ var snap=captureUI();
+ renderBoardInner();
+ restoreUI(snap);
+}
+function renderBoardInner(){
  var lg=state.league,el=$("#board"),more=$("#showMore");
  $$(".bnav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===state.view?"true":"false");});
  $$("#dirFilter button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.dir===state.dir?"true":"false");});
@@ -756,7 +837,8 @@ function renderShuffle(el){
  var db=$("#dealBtn");if(db)db.addEventListener("click",deal);
  (function(){var cont=$("#shuffleStatChips");if(!cont)return;cont.innerHTML="";
   (s.leagues&&s.leagues.length?s.leagues:[state.league]).forEach(function(lg){
-   var row=document.createElement("div");row.className="bstatrow";cont.appendChild(row);
+   var row=document.createElement("div");row.className="bstatrow";
+   row.dataset.rowkey="shuffle-"+lg;cont.appendChild(row);
    renderStatChips(row,lg);});})();
  $$("[data-leaguechip]",el).forEach(function(b){b.addEventListener("click",function(){
   var cur=(s.leagues&&s.leagues.length?s.leagues:[state.league]).slice();
@@ -999,8 +1081,28 @@ function renderGames(){updateLiveDot();renderGameChips();
  var gs=sortGames((gamesByLeague[state.league]||[]).filter(function(g){
   return g.state==="in"||dayKey(new Date(g.date))===today||
    (g.state==="post"&&Date.now()-new Date(g.date)<18*3600*1000);}));
- var strip=$("#gamesStrip"),scrollL=strip.scrollLeft>4?strip.scrollLeft:0;
+ var strip=$("#gamesStrip"),scrollL=strip.scrollLeft;
  ensureGameArrows(strip);
+ var existing=$$("#gamesStrip [data-game]");
+ if(gs.length&&existing.length===gs.length&&existing.every(function(b,i){
+     return b.dataset.gid===String(gs[i].id);})){
+  /* same games: tick clock/score in place so the strip never resets
+     under the user's thumb or kills momentum scrolling */
+  gs.forEach(function(g,i){
+   var b=existing[i],live=g.state==="in",showScore=g.state!=="pre";
+   var key=state.league+"|"+g.id,scoreKey=g.away.score+"-"+g.home.score;
+   var changed=prevScores[key]!=null&&prevScores[key]!==scoreKey;
+   prevScores[key]=scoreKey;
+   b.className="game"+(live?" is-live":g.state==="post"?" is-final":" is-upcoming")+
+    (changed?" scoreflash":"");
+   var sc=$$(".gsc",b);
+   if(sc[0])sc[0].textContent=showScore?g.away.score:"";
+   if(sc[1])sc[1].textContent=showScore?g.home.score:"";
+   var tm=$(".time",b);if(tm)tm.innerHTML=gameStatus(g);});
+  var gu0=$("#gamesUpdated");
+  if(gu0&&gamesUpdatedAt)gu0.textContent="Scores updated "+gamesUpdatedAt;
+  return;
+ }
  strip.innerHTML=gs.length?gs.map(function(g,i){
   var live=g.state==="in",showScore=g.state!=="pre";
   var key=state.league+"|"+g.id,scoreKey=g.away.score+"-"+g.home.score;
@@ -1009,7 +1111,7 @@ function renderGames(){updateLiveDot();renderGameChips();
   function row(t){return '<span class="gteamrow"><span class="gabbr">'+esc(t.abbr)+
    '</span><span class="gsc">'+(showScore?esc(t.score):"")+"</span></span>";}
   return '<button type="button" class="game'+(live?" is-live":g.state==="post"?" is-final":" is-upcoming")+(changed?" scoreflash":"")+
-   '" data-game="'+i+'">'+
+   '" data-game="'+i+'" data-gid="'+esc(g.id)+'">'+
    row(g.away)+row(g.home)+'<span class="time">'+gameStatus(g)+"</span></button>";}).join(""):
   '<div class="bempty">No games listed right now.</div>';
  strip.scrollLeft=scrollL;
@@ -1357,6 +1459,12 @@ function openModal(html,keepScroll){
  $("#modalBody").innerHTML=html;$("#modal").classList.add("open");
  document.body.classList.add("modal-open");
  if(sheet)sheet.scrollTop=top;
+ if(keepScroll&&sheet&&lastAnchor&&Date.now()-lastAnchor.at<2000){
+  var aEl=findAnchor(lastAnchor.key);
+  if(aEl&&sheet.contains(aEl)){
+   var aDelta=aEl.getBoundingClientRect().top-lastAnchor.top;
+   if(Math.abs(aDelta)>1)sheet.scrollTop+=aDelta;}
+  lastAnchor=null;}
  if(keepScroll){
   /* re-render replaced the tapped control: stop focus/anchoring jumping the
      popup or page back to the top, now and on the next frame */
@@ -1584,7 +1692,11 @@ function vsOppHtml(p,opt,a,over){
     (hit?"hit":"miss")+'">'+fmt(x.v)+"</td><td>"+(x.v===p.line?p.dir:x.v>p.line?"Over":"Under")+
     (x.season==="prev"?" · prev season":"")+"</td></tr>";}).join("")+"</table>");
 }
+var popChipScroll=null;
 function renderPlayer(keepScroll){
+ var oldRow=$("#popStatChips");
+ if(oldRow)popChipScroll=oldRow.scrollLeft;
+ if(!keepScroll)popChipScroll=null;
  var p=popup,opt=p.opts.filter(function(o){return o.key===p.key;})[0];
  var a=analyze(p.lg,opt.vals,p.line,p.key),over=p.dir==="Over";
  var model=Math.round(over?a.pOver:a.pUnder);
@@ -1656,7 +1768,10 @@ function renderPlayer(keepScroll){
  var lT=$("#logToggle");if(lT)lT.addEventListener("click",function(){
   p.logOpen=!p.logOpen;renderPlayer(true);});
  var selChip=$('#popStatChips .bchip[aria-pressed="true"]'),chipRow=$("#popStatChips");
- if(selChip&&chipRow)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
+ if(chipRow){
+  if(keepScroll&&popChipScroll!=null)chipRow.scrollLeft=popChipScroll;
+  else if(selChip)chipRow.scrollLeft=Math.max(0,selChip.offsetLeft-70);
+  popChipScroll=chipRow.scrollLeft;}
 }
 
 function teamH2HHtml(lg,team,list){

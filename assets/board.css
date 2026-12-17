@@ -409,3 +409,8 @@ button.blivehead{width:100%;box-sizing:border-box;border:0;color:inherit;
  font:inherit;border-radius:999px}
 .blivegamehead .bchev{margin-left:auto;flex:none}
 .blivegamehead b{white-space:nowrap}
+
+/* stationary UI: no scroll anchoring jumps, no smooth-scroll fighting
+   the games strip position restore */
+html,body,#board{overflow-anchor:none}
+.games{scroll-behavior:auto}
