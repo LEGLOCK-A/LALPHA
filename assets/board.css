@@ -394,3 +394,10 @@ body.modal-open{overflow:hidden}
  touch-action:pan-x pan-y;overscroll-behavior-x:contain;
  -webkit-overflow-scrolling:touch;scrollbar-width:none}
 .bstatrow .bchip,.bstatrow .bstatlab{touch-action:pan-x pan-y}
+
+/* Live game header dropdown: whole red bar is the toggle */
+button.blivehead{width:100%;box-sizing:border-box;border:0;color:inherit;
+ text-align:left;cursor:pointer;padding:10px 14px;min-height:48px;
+ font:inherit;border-radius:999px}
+.blivegamehead .bchev{margin-left:auto;flex:none}
+.blivegamehead b{white-space:nowrap}

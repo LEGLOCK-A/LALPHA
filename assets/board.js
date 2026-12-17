@@ -1644,7 +1644,7 @@ function openTeam(lg,team,keepScroll){
 
 
 /* ---------- Live page: player stat meters ---------- */
-var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="",liveOpen={},liveFoldOpen={};
+var liveBox={},liveTimer=null,liveSort="game",liveShown={},liveUpdated=null,liveErr="",liveOpen={},liveFoldOpen={},liveGameOpen={};
 function parseClock(c){var m=String(c||"").match(/(\d+):(\d+)/);
  return m?parseInt(m[1],10)*60+parseInt(m[2],10):null;}
 function elapsedFrac(lg,g){
@@ -1856,11 +1856,15 @@ function renderLive(el){
    .slice(0,3).forEach(function(k){topSet[k]=true;});
   topKeys=topSet;
   live.forEach(function(g){
-   var list=groupByPlayer(livePropsFor(g)),capN=liveShown[g.id]||12;
-   html+='<div class="blivehead"><span class="livepulse"></span><b>'+
+   var gkey=state.league+"|"+g.id,gopen=!!liveGameOpen[gkey];
+   html+='<button type="button" class="blivehead blivegamehead" data-livegame="'+esc(gkey)+
+    '" aria-expanded="'+gopen+'"><span class="livepulse"></span><b>'+
     esc(g.away.abbr)+" "+esc(g.away.score)+" @ "+esc(g.home.abbr)+" "+esc(g.home.score)+
-    '</b><span class="bsub">'+gameStatus(g)+"</span></div>"+
-    (list.length?'<div class="bmeters">'+list.slice(0,capN).map(function(props){
+    '</b><span class="bsub">'+gameStatus(g)+'</span>'+
+    '<span class="bchev'+(gopen?" open":"")+'" aria-hidden="true">\u25be</span></button>';
+   if(!gopen)return; /* auto-closed: players hidden until the bar is tapped */
+   var list=groupByPlayer(livePropsFor(g)),capN=liveShown[g.id]||12;
+   html+=(list.length?'<div class="bmeters">'+list.slice(0,capN).map(function(props){
 return playerMeterCard(props,g,{});}).join("")+"</div>"+
      (list.length>capN?'<button type="button" class="bmore" data-livemore="'+esc(g.id)+
       '">Show more ('+(list.length-capN)+' more)</button>':""):
@@ -1928,7 +1932,9 @@ document.addEventListener("DOMContentLoaded",function(){
  setTimeout(loadDeferred,5000); /* ads/GA even if data stalls */
  $$("[data-league]").forEach(function(b){b.addEventListener("click",function(){setLeague(b.dataset.league);});});
  $$(".bnav button").forEach(function(b){b.addEventListener("click",function(){
-  state.view=b.dataset.view;state.shown=50;renderBoard();
+  state.view=b.dataset.view;state.shown=50;
+  if(state.view==="live")liveGameOpen={}; /* game dropdowns auto-closed on opening Live */
+  renderBoard();
   if(state.view==="live")refreshLive(false);else scheduleLivePoll();});});
  document.addEventListener("visibilitychange",function(){
   if(document.hidden)return;
@@ -1952,6 +1958,9 @@ document.addEventListener("DOMContentLoaded",function(){
    state.shuffle.filtersOpen=!state.shuffle.filtersOpen;
    try{sessionStorage.setItem("ll_shuffle_filters",state.shuffle.filtersOpen?"1":"0");}catch(err){}
    renderBoard();return;}
+  var gbtn=e.target.closest?e.target.closest("[data-livegame]"):null;
+  if(gbtn){var gk=gbtn.dataset.livegame;
+   liveGameOpen[gk]=!liveGameOpen[gk];renderBoard();return;}
   var lh=e.target.closest?e.target.closest("[data-livehead]"):null;
   if(lh){var k=lh.dataset.livehead,wasOpen=lh.getAttribute("aria-expanded")==="true";
    liveOpen={};if(!wasOpen)liveOpen[k]=true; /* accordion: one open at a time */
