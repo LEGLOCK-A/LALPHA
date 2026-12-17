@@ -118,6 +118,7 @@
 .bchipstat{flex:none;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .bchipstat.good{background:var(--accent-soft,var(--surface));color:var(--accent-ink)}
 .bchipstat.bad{background:var(--red-soft,var(--surface));color:var(--red)}
+.bsubrow .bbarwrap{background:var(--surface)}
 .bsubrow .bfill{background:var(--accent)}
 .bsubrow.busted .bfill{background:var(--red)}
 .bsubrow.holding .bfill{background:var(--amber)}

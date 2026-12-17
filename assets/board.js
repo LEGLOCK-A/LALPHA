@@ -1762,12 +1762,12 @@ function liveStatus(p,cur,final){
 function meterGeom(p,cur,pace,final){
  var line=p.line||0;
  var fill=0;
- if(cur!=null&&line>0){
+ if(cur!=null&&isFinite(cur)&&line>0){
   if(p.dir==="Over")fill=Math.min(100,cur/line*100);
   else if(cur>line||final)fill=100;
   else fill=Math.min(100,cur/line*100);
  }
- var pacePct=(pace==null||line<=0)?null:Math.max(0,Math.min(100,pace/line*100));
+ var pacePct=(pace==null||!isFinite(pace)||line<=0)?null:Math.max(0,Math.min(100,pace/line*100));
  return {fill:fill,pacePct:pacePct};
 }
 function paceChip(p,cur,pace,g){
