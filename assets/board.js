@@ -316,17 +316,71 @@ function teamCard(t){
   ratesHtml(t)+recentHtml(t)+'</button>';
 }
 function modelFilter(list){return list.filter(function(p){return p.model>=state.minModel;});}
-function dirFilter(list){return state.dir==="All"?capUnders(list):
- list.filter(function(p){return p.dir===state.dir;});}
-/* All view: Unders capped at half the list shown. */
-function capUnders(list){
- /* Unders never exceed half of any shown prefix (so first page / popup too). */
- var sorted=list.slice().sort(function(a,b){return b.model-a.model;});
- var out=[],deferred=[],unders=0;
- sorted.forEach(function(p){
-  if(p.dir==="Under"&&unders+1>Math.ceil((out.length+1)/2)){deferred.push(p);return;}
-  if(p.dir==="Under")unders++;out.push(p);});
- return out.concat(deferred);
+/* Day-first ordering: today's games ahead of tomorrow's, then later days,
+   no upcoming game last; existing ranking kept within each day. Days are
+   Toronto calendar days. */
+function torontoDay(date){
+ var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",
+  year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date),o={};
+ parts.forEach(function(x){o[x.type]=x.value;});
+ return o.year+"-"+o.month+"-"+o.day;
+}
+function dayDiffFromToday(ymd){
+ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd||"");if(!m)return 999;
+ var t=torontoDay(new Date()).split("-");
+ var diff=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-
+  Date.UTC(+t[0],+t[1]-1,+t[2]))/864e5);
+ return diff<0?999:diff;
+}
+/* Earliest not-finished game per team: live = today, upcoming = its
+   Toronto date; a team with none in the slate gets no entry (last). */
+function nextGameDayDiffs(lg){
+ var map={};
+ (gamesByLeague[lg]||[]).forEach(function(g){
+  if(g.state==="post")return;
+  var d=new Date(g.date);if(isNaN(d))return;
+  var diff=g.state==="in"?0:dayDiffFromToday(torontoDay(d));
+  if(diff>=999)return;
+  [g.away&&g.away.abbr,g.home&&g.home.abbr].forEach(function(team){
+   if(team&&(map[team]==null||diff<map[team]))map[team]=diff;});
+ });
+ return map;
+}
+function dayDiffsFor(list){
+ var maps={};
+ return list.map(function(p){
+  if(p.gameDate)return dayDiffFromToday(p.gameDate); /* team props */
+  if(!maps[p.league])maps[p.league]=nextGameDayDiffs(p.league);
+  var diff=maps[p.league][p.team];
+  return diff==null?999:diff;});
+}
+function byModel(a,b){return b.model-a.model;}
+function sortDayFirst(list,cmp){
+ cmp=cmp||byModel;
+ var diffs=dayDiffsFor(list);
+ return list.map(function(p,i){return {p:p,d:diffs[i],i:i};})
+  .sort(function(x,y){return x.d-y.d||cmp(x.p,y.p)||x.i-y.i;})
+  .map(function(x){return x.p;});
+}
+function dirFilter(list,cmp){return state.dir==="All"?capUnders(list,cmp):
+ sortDayFirst(list.filter(function(p){return p.dir===state.dir;}),cmp);}
+/* All view: Unders capped at half of each day group shown, so deferred
+   Unders from today never fall behind tomorrow's props. */
+function capUnders(list,cmp){
+ cmp=cmp||byModel;
+ var diffs=dayDiffsFor(list),groups={},order=[];
+ list.forEach(function(p,i){
+  if(!groups[diffs[i]]){groups[diffs[i]]=[];order.push(diffs[i]);}
+  groups[diffs[i]].push(p);});
+ order.sort(function(a,b){return a-b;});
+ var out=[];
+ order.forEach(function(d){
+  var sorted=groups[d].slice().sort(cmp),kept=[],deferred=[],unders=0;
+  sorted.forEach(function(p){
+   if(p.dir==="Under"&&unders+1>Math.ceil((kept.length+1)/2)){deferred.push(p);return;}
+   if(p.dir==="Under")unders++;kept.push(p);});
+  out=out.concat(kept,deferred);});
+ return out;
 }
 function searchFilter(list,isTeam){
  if(!state.search)return list;var q=state.search.toLowerCase();
@@ -497,10 +551,12 @@ function renderBoard(){
  if(state.view==="live"){renderLive(el);more.hidden=true;markFirstRender();return;}
  var list;
  if(state.view==="props")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props)))));
- else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props.filter(function(p){return p.streak>=3;}))))))
-   .sort(function(a,b){return b.streak-a.streak||b.model-a.model;});
- else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props.filter(function(p){return p.riser!=null;}))))))
-   .sort(function(a,b){return b.riser-a.riser;});
+ else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(
+   B.props.filter(function(p){return p.streak>=3;}),
+   function(a,b){return b.streak-a.streak||b.model-a.model;})))));
+ else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(
+   B.props.filter(function(p){return p.riser!=null;}),
+   function(a,b){return b.riser-a.riser||b.model-a.model;})))));
  else if(state.view==="teams"){list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.teamProps)),true),true),true);total=list.length;
    html=list.slice(0,state.shown).map(teamCard).join("");}
  if(state.view!=="teams"){total=list.length;
@@ -983,7 +1039,12 @@ function fetchGames(lg){
    return {id:ev.id,date:ev.date,state:st.state||"pre",
     detail:st.shortDetail||st.detail||"",clock:(ev.status||{}).displayClock,
     period:(ev.status||{}).period,home:team("home"),away:team("away")};});
-  if(gs.length){gamesByLeague[lg]=gs;anchorClocks(gs);
+  if(gs.length){var daySigBefore=JSON.stringify(nextGameDayDiffs(lg));
+   gamesByLeague[lg]=gs;anchorClocks(gs);
+   if(lg===state.league&&JSON.stringify(nextGameDayDiffs(lg))!==daySigBefore&&
+    ["props","teams","streaks","risers"].indexOf(state.view)>=0){
+    var keepY=window.scrollY;renderBoard();
+    if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);}
    gamesUpdatedAt=new Date().toLocaleTimeString("en-US",
     {hour:"numeric",minute:"2-digit",second:"2-digit"});}
   /* a selected game that has tipped off drops out of the shuffle filter */
