@@ -1369,6 +1369,7 @@ function openModal(html,keepScroll){
 function closeModal(){mcJobToken++;
  if(modalStack.length){var prev=modalStack.pop();popup=null;
   if(prev.ptw){openPTW(prev.ptw);return;}}
+ stopPTWLive();
  $("#modal").classList.remove("open");document.body.classList.remove("modal-open");
  var sheet=$(".bsheet");if(sheet){sheet.style.transition="";sheet.style.transform="";}
  var bd=$("#modalBackdrop");if(bd)bd.style.opacity="";
@@ -1437,7 +1438,70 @@ function dirSwitchHtml(id){return '<div class="bdir" id="'+id+'">'+
 function bindDirSwitch(id,after){$$("#"+id+" button").forEach(function(b){
  b.addEventListener("click",function(){state.dir=b.dataset.dir;state.shown=50;renderBoard();after();});});}
 
+var ptwLiveTimer=null,ptwClockTimer=null;
+function stopPTWLive(){
+ if(ptwLiveTimer){clearInterval(ptwLiveTimer);ptwLiveTimer=null;}
+ if(ptwClockTimer){clearInterval(ptwClockTimer);ptwClockTimer=null;}}
+function freshGame(g){
+ return (gamesByLeague[state.league]||[]).filter(function(x){
+  return String(x.id)===String(g.id);})[0]||g;}
+function ptwLiveStatusHtml(g){
+ return esc(g.away.abbr)+" "+esc(g.away.score)+" @ "+esc(g.home.abbr)+" "+
+  esc(g.home.score)+" \u00b7 "+gameStatus(g);}
+/* Clicking a live (or finished) game in the slider shows live stat meters
+   for that game's players, like the Live tab, instead of pregame props.
+   Upcoming games keep the Players to Watch popup below. */
+function openLiveGame(g,keepScroll){
+ if(!keepScroll)ptwH2HOpen=false;
+ ptwGame=g;var live=g.state==="in";
+ var html='<div class="bsheethead"><div><h2>'+(live?"Live stats":"Final stats")+
+  '</h2><div class="bsub" id="ptwLiveStatus">'+ptwLiveStatusHtml(g)+
+  '</div></div><button type="button" class="bclose" data-close aria-label="Close">\u2715</button></div>'+
+  dirSwitchHtml("ptwDir");
+ [g.away.abbr,g.home.abbr].forEach(function(tm){
+  var groups=groupByPlayer(livePropsFor(g).filter(function(p){return p.team===tm;}));
+  groups.forEach(function(props){var box=(liveBox[g.id]||{})[props[0].pid];
+   props.sort(function(a,b){return closestScore(b,g,box)-closestScore(a,g,box);});});
+  groups.sort(function(a,b){
+   return closestScore(b[0],g,(liveBox[g.id]||{})[b[0].pid])-
+    closestScore(a[0],g,(liveBox[g.id]||{})[a[0].pid]);});
+  html+='<div class="bsec">'+esc(tm)+'</div>'+(groups.length?
+   '<div class="bmeters">'+groups.slice(0,15).map(function(props){
+    return playerMeterCard(props,g,{});}).join("")+"</div>":
+   '<div class="bempty">No props for this team under the current filters.</div>');});
+ var meetings=h2hMeetings(state.league,g.away.abbr,g.home.abbr);
+ html+=dropSec('id="ptwH2HToggle"',"Head to Head",ptwH2HOpen,meetings.length?
+  '<table class="blog"><tr><th>Date</th><th>Matchup</th><th>Score</th><th>Winner</th></tr>'+
+  meetings.slice(0,6).map(function(m){
+   var winner=m.hs>m.as?m.home:m.as>m.hs?m.away:"Tie";
+   return "<tr><td>"+esc(m.d)+"</td><td>"+esc(m.away)+" @ "+esc(m.home)+
+    "</td><td>"+esc(m.as)+"\u2013"+esc(m.hs)+'</td><td><b>'+esc(winner)+"</b></td></tr>";}).join("")+
+  "</table>":'<div class="bsub">No recent meetings in data.</div>');
+ openModal(html,keepScroll);bindDirSwitch("ptwDir",function(){if(ptwGame)openPTW(ptwGame,true);});
+ var ph=$("#ptwH2HToggle");if(ph)ph.addEventListener("click",function(){
+  ptwH2HOpen=!ptwH2HOpen;openPTW(g,true);});
+ stopPTWLive();
+ if(!liveBox[g.id])fetchBox(g).then(function(){
+  if(ptwGame&&String(ptwGame.id)===String(g.id)&&!popup&&
+   $("#modal").classList.contains("open"))openLiveGame(freshGame(g),true);});
+ if(live){
+  ptwClockTimer=setInterval(function(){
+   var el=$("#ptwLiveStatus");
+   if(el&&ptwGame&&String(ptwGame.id)===String(g.id))
+    el.innerHTML=ptwLiveStatusHtml(freshGame(g));},1000);
+  ptwLiveTimer=setInterval(function(){
+   if(document.hidden||popup||!ptwGame||String(ptwGame.id)!==String(g.id))return;
+   fetchGames(state.league).then(function(){return fetchBox(freshGame(g));})
+    .then(function(){
+     if(ptwGame&&String(ptwGame.id)===String(g.id)&&!popup&&
+      $("#modal").classList.contains("open"))openLiveGame(freshGame(g),true);});
+  },30000);
+ }
+}
 function openPTW(g,keepScroll){
+ g=freshGame(g);
+ if(g.state==="in"||g.state==="post"){openLiveGame(g,keepScroll);return;}
+ stopPTWLive();
  if(!keepScroll)ptwH2HOpen=false;
  ptwGame=g;var B=buildLeague(state.league);
  var teams=[g.away.abbr,g.home.abbr];
@@ -1964,7 +2028,12 @@ document.addEventListener("DOMContentLoaded",function(){
   var lh=e.target.closest?e.target.closest("[data-livehead]"):null;
   if(lh){var k=lh.dataset.livehead,wasOpen=lh.getAttribute("aria-expanded")==="true";
    liveOpen={};if(!wasOpen)liveOpen[k]=true; /* accordion: one open at a time */
-   renderBoard();return;}
+   renderBoard();
+   /* inside the live-game popup, re-render the sheet too so the tap
+      expands immediately instead of waiting for the next poll */
+   if(ptwGame&&!popup&&$("#modal").classList.contains("open"))
+    openPTW(ptwGame,true);
+   return;}
   var pc=e.target.closest?e.target.closest("[data-prop]"):null;
   if(pc){var parts=pc.dataset.prop.split("|");openPlayer(parts[0],parts[1],parts[2]);return;}
   var tc=e.target.closest?e.target.closest("[data-team]"):null;
