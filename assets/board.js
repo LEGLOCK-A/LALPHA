@@ -1754,6 +1754,22 @@ function liveStatus(p,cur,final){
  return cur>p.line?{cls:"busted",label:"✗ Busted"}:
   final?{cls:"cashed",label:"✓ Cashed"}:{cls:"holding",label:"Holding under"};
 }
+/* Meter geometry: the bar is progress TO the line, so the white tick sits
+   at the bar's end (100%) and the fill reaches it exactly when the line is
+   hit — Over at/above the line = full green, Under past the line = full
+   red, Under holding = proportional amber, final Under cashed = full.
+   Pace marker is pace/line, capped at the tick. */
+function meterGeom(p,cur,pace,final){
+ var line=p.line||0;
+ var fill=0;
+ if(cur!=null&&line>0){
+  if(p.dir==="Over")fill=Math.min(100,cur/line*100);
+  else if(cur>line||final)fill=100;
+  else fill=Math.min(100,cur/line*100);
+ }
+ var pacePct=(pace==null||line<=0)?null:Math.max(0,Math.min(100,pace/line*100));
+ return {fill:fill,pacePct:pacePct};
+}
 function paceChip(p,cur,pace,g){
  var st=liveStatus(p,cur,g.state==="post");
  if(st.cls==="cashed")return '<span class="bchipstat good">✓ Cashed</span>';
@@ -1771,10 +1787,8 @@ function statSubRow(p,g,box,highlight){
  var cur=box?box.vals[p.key]:null;if(cur===undefined)cur=null;
  var pace=paceFor(state.league,p,cur,box,g);
  var st=liveStatus(p,cur,g.state==="post");
- var scale=Math.max(p.line*1.4,cur||0,pace||0,1)*1.05;
- var fill=cur==null?0:Math.min(100,cur/scale*100);
- var tick=Math.min(100,p.line/scale*100);
- var pacePct=pace==null?null:Math.min(100,pace/scale*100);
+ var mg=meterGeom(p,cur,pace,g.state==="post");
+ var fill=mg.fill,pacePct=mg.pacePct;
  var paceGood=pace!=null&&(p.dir==="Over"?pace>=p.line:pace<=p.line);
  var pctLine=cur==null||!p.line?null:Math.round(cur/p.line*100);
  return '<button type="button" class="bsubrow '+st.cls+(highlight?" hl":"")+'" data-prop="'+
@@ -1783,8 +1797,8 @@ function statSubRow(p,g,box,highlight){
   '</span>'+paceChip(p,cur,pace,g)+
   '<span class="bcur">'+(cur==null?"—":fmt(cur))+'</span></span>'+
   '<span class="bbarwrap"><span class="bfill" style="width:'+fill+'%"></span>'+
-  '<span class="btick" style="left:'+tick+'%"></span>'+
-  (pacePct!=null?'<span class="bpacemark '+(paceGood?"good":"bad")+'" style="left:'+pacePct+'%"></span>':"")+
+  '<span class="btick" style="left:calc(100% - 2px)"></span>'+
+  (pacePct!=null?'<span class="bpacemark '+(paceGood?"good":"bad")+'" style="left:clamp(6px,'+pacePct+'%,calc(100% - 6px))"></span>':"")+
   '</span><span class="bmeterlab"><span class="bstatus">'+st.label+'</span>'+
   (pctLine!=null?'<span>'+pctLine+'% of line</span>':"")+
   (pace!=null?'<span class="bpace '+(paceGood?"good":"bad")+'">on pace for '+fmt(Math.round(pace*10)/10)+"</span>":"")+
@@ -1801,9 +1815,8 @@ function playerMeterCard(props,g,opts){
  var open=liveOpen[key]!=null?liveOpen[key]:!!opts.defaultOpen;
  var best=props[0],bcur=box?box.vals[best.key]:null;if(bcur===undefined)bcur=null;
  var bpace=paceFor(state.league,best,bcur,box,g);
- var bscale=Math.max(best.line*1.4,bcur||0,bpace||0,1)*1.05;
- var bfill=bcur==null?0:Math.min(100,bcur/bscale*100);
- var btick=Math.min(100,best.line/bscale*100);
+ var bfill=meterGeom(best,bcur,bpace,g.state==="post").fill;
+ var bst=liveStatus(best,bcur,g.state==="post");
  var bpct=bcur==null||!best.line?null:Math.round(bcur/best.line*100);
  var head='<button type="button" class="bliveplayerhead" data-livehead="'+esc(key)+
   '" aria-expanded="'+open+'">'+avHtml(p0.img,p0.name)+
@@ -1815,8 +1828,8 @@ function playerMeterCard(props,g,opts){
   (opts.showMatchup?" · "+esc(g.away.abbr)+" @ "+esc(g.home.abbr)+" · "+gameStatus(g):"")+
   '</span><span class="bsub bbestline">'+best.dir+" "+fmtLine(best.line)+" "+esc(best.stat)+
   " · "+(bcur==null?"—":fmt(bcur))+(bpct!=null?" ("+bpct+"% of line)":"")+'</span>'+
-  '<span class="bbarwrap bminimeter"><span class="bfill" style="width:'+bfill+'%"></span>'+
-  '<span class="btick" style="left:'+btick+'%"></span></span></span>'+
+  '<span class="bbarwrap bminimeter '+bst.cls+'"><span class="bfill" style="width:'+bfill+'%"></span>'+
+  '<span class="btick" style="left:calc(100% - 2px)"></span></span></span>'+
   paceChip(best,bcur,bpace,g)+
   '<span class="bchev'+(open?" open":"")+'" aria-hidden="true">▾</span></button>';
  if(!open)return '<div class="bmeter">'+head+"</div>";
