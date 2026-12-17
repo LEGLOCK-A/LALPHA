@@ -942,7 +942,7 @@ function h2hMeetings(lg,a,b){
 /* ---------- games slider (ESPN live, data-file fallback) ---------- */
 function normFallback(g){return {id:g.id,date:g.date,state:g.state,detail:g.shortDetail||g.detail||"",
  clock:g.clock,period:g.period,home:g.home,away:g.away};}
-function sortGames(gs){var rank={in:0,post:1,pre:2}; /* LIVE, finished, upcoming */
+function sortGames(gs){var rank={in:0,pre:1,post:2}; /* LIVE, upcoming, completed last */
  return gs.slice().sort(function(a,b){var ra=rank[a.state]==null?2:rank[a.state],rb=rank[b.state]==null?2:rank[b.state],r=ra-rb;
   return r||new Date(a.date)-new Date(b.date);});}
 function gameStatus(g){
@@ -1008,7 +1008,7 @@ function renderGames(){updateLiveDot();renderGameChips();
   prevScores[key]=scoreKey;
   function row(t){return '<span class="gteamrow"><span class="gabbr">'+esc(t.abbr)+
    '</span><span class="gsc">'+(showScore?esc(t.score):"")+"</span></span>";}
-  return '<button type="button" class="game'+(live?" is-live":"")+(changed?" scoreflash":"")+
+  return '<button type="button" class="game'+(live?" is-live":g.state==="post"?" is-final":" is-upcoming")+(changed?" scoreflash":"")+
    '" data-game="'+i+'">'+
    row(g.away)+row(g.home)+'<span class="time">'+gameStatus(g)+"</span></button>";}).join(""):
   '<div class="bempty">No games listed right now.</div>';
