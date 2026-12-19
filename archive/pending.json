@@ -2028,32 +2028,6 @@
    "pModel": 0.449
   },
   {
-   "league": "NHL",
-   "snapshotDate": "2026-12-17",
-   "pid": "4319911",
-   "name": "Devin Cooley",
-   "team": "CGY",
-   "key": "saves",
-   "stat": "Saves",
-   "dir": "Over",
-   "line": 24.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    11,
-    16
-   ],
-   "gameDate": "2026-12-17",
-   "opp": "TB",
-   "pModel": 0.48
-  },
-  {
    "league": "NBA",
    "snapshotDate": "2026-12-18",
    "pid": "4433188",
@@ -42274,6 +42248,34 @@
     "pModel": 0.634,
     "value": 0,
     "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-17",
+    "pid": "4319911",
+    "name": "Devin Cooley",
+    "team": "CGY",
+    "key": "saves",
+    "stat": "Saves",
+    "dir": "Over",
+    "line": 24.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     11,
+     16
+    ],
+    "gameDate": "2026-12-17",
+    "opp": "TB",
+    "pModel": 0.48,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-18": [
