@@ -414,3 +414,9 @@ button.blivehead{width:100%;box-sizing:border-box;border:0;color:inherit;
    the games strip position restore */
 html,body,#board{overflow-anchor:none}
 .games{scroll-behavior:auto}
+
+/* Min Season % filter row (mirrors risk meter, wraps chips on narrow phones) */
+#seasonMeter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px;touch-action:none;overscroll-behavior:contain}
+.bfold #seasonMeter{padding:4px 0 2px}
+.briskrow{flex-wrap:wrap}
+.brisklab[data-sliderlab="season"]{min-width:104px}

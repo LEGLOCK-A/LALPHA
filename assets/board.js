@@ -21,7 +21,7 @@ pra:4,pr:3,pa:3,ra:2,goals:.3,shotsTotal:1.2,saves:4,passingYards:40,passingTouc
 rushingYards:20,rushingTouchdowns:.4,receivingYards:20,receivingTouchdowns:.4,receptions:1.5};
 var ESPN={NBA:"basketball/nba",NHL:"hockey/nhl",NFL:"football/nfl"};
 
-var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,
+var state={league:"NBA",view:"props",dir:"Over",search:"",shown:50,h2h:{},stats:{},teamStats:{},minModel:50,minSeason:0,
  shuffle:{legs:3,risk:"Balanced",lean:"Any",scope:"current",leagues:null,picks:[],gameIds:{},filtersOpen:true,target:0,note:"",sgp:false,sgpGame:null}};
 var L={}; /* per-league built data */
 var gamesByLeague={}, pollTimer=null, popup=null, ptwGame=null, pickerOpen=false, h2hPickerOpen=false;
@@ -38,7 +38,7 @@ function anchorKey(el){
  if(!el)return null;
  if(el.id)return "#"+el.id;
  var attrs=["data-livegame","data-livehead","data-statchip","data-gamechip",
-  "data-leaguechip","data-riskpreset","data-swap","data-livemore","data-view",
+  "data-leaguechip","data-riskpreset","data-seasonpreset","data-swap","data-livemore","data-view",
   "data-league","data-dir","data-val","data-stat","data-win","data-mcn",
   "data-teamlog","data-pickgame","data-pickh2h","data-daytoggle","data-livesort"];
  for(var i=0;i<attrs.length;i++){
@@ -385,6 +385,19 @@ function teamCard(t){
   ratesHtml(t)+recentHtml(t)+'</button>';
 }
 function modelFilter(list){return list.filter(function(p){return p.model>=state.minModel;});}
+/* Min Season %: season hit rate at the line in the prop direction,
+   inclusive (exact landing hits both ways, as everywhere). 0 = Any. */
+function seasonFilter(list){if(!state.minSeason)return list;
+ return list.filter(function(p){return p.season!=null&&p.season>=state.minSeason;});}
+/* Steals/Blocks Unders gate: can't bet those most of the time, so they
+   stay off the board unless UNDERS is chosen AND that stat is explicitly
+   selected in Statistics. Overs unaffected. */
+function sbGate(list,lg){
+ var sel=state.stats[lg||state.league]||null;
+ return list.filter(function(p){
+  if(p.dir!=="Under"||(p.key!=="steals"&&p.key!=="blocks"))return true;
+  return state.dir==="Under"&&!!(sel&&sel[p.key]);});
+}
 /* Day-first ordering: today's games ahead of tomorrow's, then later days,
    no upcoming game last; existing ranking kept within each day. Days are
    Toronto calendar days. */
@@ -433,8 +446,9 @@ function sortDayFirst(list,cmp){
 }
 function dirFilter(list,cmp){return state.dir==="All"?capUnders(list,cmp):
  sortDayFirst(list.filter(function(p){return p.dir===state.dir;}),cmp);}
-/* All view: Unders capped at half of each day group shown, so deferred
-   Unders from today never fall behind tomorrow's props. */
+/* All view: Unders capped at half of each day group — excess Unders are
+   left out of All entirely (they live under UNDERS), so a filter that
+   leaves few Overs (e.g. Min Season 78%) can't flood the page with Unders. */
 function capUnders(list,cmp){
  cmp=cmp||byModel;
  var diffs=dayDiffsFor(list),groups={},order=[];
@@ -444,11 +458,12 @@ function capUnders(list,cmp){
  order.sort(function(a,b){return a-b;});
  var out=[];
  order.forEach(function(d){
-  var sorted=groups[d].slice().sort(cmp),kept=[],deferred=[],unders=0;
+  var sorted=groups[d].slice().sort(cmp),kept=[],unders=0;
+  var overCap=sorted.filter(function(p){return p.dir==="Over";}).length;
   sorted.forEach(function(p){
-   if(p.dir==="Under"&&unders+1>Math.ceil((kept.length+1)/2)){deferred.push(p);return;}
+   if(p.dir==="Under"&&unders>=overCap)return; /* at most half the group */
    if(p.dir==="Under")unders++;kept.push(p);});
-  out=out.concat(kept,deferred);});
+  out=out.concat(kept);});
  return out;
 }
 function searchFilter(list,isTeam){
@@ -557,17 +572,17 @@ function riskWord(v){return v<50?"Longshot":v<65?"Balanced":"Safe";}
 function riskMeterHtml(id){
  var v=state.minModel;
  return '<span class="bstatlab">Risk</span>'+
-  '<input type="range" class="briskrange" id="'+id+'" min="40" max="85" step="1" value="'+v+
+  '<input type="range" class="briskrange" data-slider="risk" id="'+id+'" min="40" max="85" step="1" value="'+v+
   '" aria-label="Minimum Model percent">'+
-  '<span class="brisklab" id="'+id+'Lab">'+(v<=40?"Any":("Min Model "+v+"%"))+
+  '<span class="brisklab" data-sliderlab="risk" id="'+id+'Lab">'+(v<=40?"Any":("Min Model "+v+"%"))+
   " · "+riskWord(v)+"</span>";
 }
-function bindRiskRange(inp,after){
+function bindRange(inp,min,max,onInput,after){
  if(!inp)return;
  function setFromEvent(e){
   var r=inp.getBoundingClientRect();
   var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-  var v=Math.round(40+frac*45);
+  var v=Math.round(min+frac*(max-min));
   if(String(v)!==inp.value){inp.value=v;
    inp.dispatchEvent(new Event("input",{bubbles:true}));}}
  inp.addEventListener("pointerdown",function(e){
@@ -585,17 +600,54 @@ function bindRiskRange(inp,after){
   inp.addEventListener("pointermove",move);
   inp.addEventListener("pointerup",up);
   inp.addEventListener("pointercancel",up);});
- inp.addEventListener("input",function(){
-  state.minModel=parseInt(inp.value,10);
-  $$(".briskrange").forEach(function(r){if(r!==inp)r.value=state.minModel;});
-  $$(".brisklab").forEach(function(l){l.textContent=
-   (state.minModel<=40?"Any":("Min Model "+state.minModel+"%"))+" · "+riskWord(state.minModel);});
-  updateFoldBtn();
-  var rm=$("#riskMeter");if(rm)rm.__llHtml=riskMeterHtml("foldRisk");
- });
+ inp.addEventListener("input",function(){onInput(parseInt(inp.value,10));});
  inp.addEventListener("change",function(){
   if(!after)return;var y=window.scrollY;after();
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
+}
+function syncSlider(kind,val,label){
+ $$('.briskrange[data-slider="'+kind+'"]').forEach(function(r){r.value=val;});
+ $$('.brisklab[data-sliderlab="'+kind+'"]').forEach(function(l){l.textContent=label;});
+}
+function bindRiskRange(inp,after){
+ bindRange(inp,40,85,function(v){
+  state.minModel=v;
+  syncSlider("risk",v,(v<=40?"Any":("Min Model "+v+"%"))+" · "+riskWord(v));
+  updateFoldBtn();
+  var rm=$("#riskMeter");if(rm)rm.__llHtml=riskMeterHtml("foldRisk");
+ },after);
+}
+function seasonLab(v){return v?"Min Season "+v+"%":"Season: Any";}
+function seasonMeterHtml(id){
+ var v=state.minSeason;
+ return '<input type="range" class="briskrange" data-slider="season" id="'+id+'" min="0" max="100" step="1" value="'+v+
+  '" aria-label="Minimum Season hit rate percent">'+
+  '<span class="brisklab" data-sliderlab="season" id="'+id+'Lab">'+seasonLab(v)+"</span>"+
+  '<button type="button" class="bchip" data-seasonpreset="78" aria-pressed="'+(v===78)+'">78%+</button>'+
+  '<button type="button" class="bchip" data-seasonpreset="0" aria-pressed="'+(v===0)+'">Any</button>';
+}
+function bindSeasonRange(inp,after){
+ bindRange(inp,0,100,function(v){
+  state.minSeason=v;syncSlider("season",v,seasonLab(v));
+  $$("[data-seasonpreset]").forEach(function(b){
+   b.setAttribute("aria-pressed",String(parseInt(b.dataset.seasonpreset,10)===v));});
+  var sm=$("#seasonMeter");if(sm)sm.__llHtml=seasonMeterHtml("foldSeason");
+ },after);
+}
+function bindSeasonPresets(root){
+ $$("[data-seasonpreset]",root).forEach(function(b){
+  if(b.__llBound)return;b.__llBound=true;
+  b.addEventListener("click",function(){
+   state.minSeason=parseInt(b.dataset.seasonpreset,10);
+   state.shown=50;renderBoard();});});
+}
+function renderSeasonMeter(){
+ var el=$("#seasonMeter");if(!el)return;
+ var html=seasonMeterHtml("foldSeason");
+ if(el.__llHtml===html&&$("#foldSeason"))return;
+ el.innerHTML=html;el.__llHtml=html;
+ bindSeasonRange($("#foldSeason"),function(){state.shown=50;renderBoard();});
+ bindSeasonPresets(el);
 }
 function renderRiskMeter(){
  var el=$("#riskMeter");if(!el)return;
@@ -624,21 +676,21 @@ function renderBoardInner(){
   return;
  }
  var B=buildLeague(lg);
- updateH2HBtn();renderStatChips();renderGameChips();renderRiskMeter();
+ updateH2HBtn();renderStatChips();renderGameChips();renderRiskMeter();renderSeasonMeter();
  var fold=document.querySelector(".bfold");
  if(fold)fold.style.display=state.view==="shuffle"?"none":"";
  var html="",total=0;
  if(state.view==="shuffle"){renderShuffle(el);more.hidden=true;markFirstRender();return;}
  if(state.view==="live"){renderLive(el);more.hidden=true;markFirstRender();return;}
  var list;
- if(state.view==="props")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.props)))));
- else if(state.view==="streaks")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(
-   B.props.filter(function(p){return p.streak>=3;}),
-   function(a,b){return b.streak-a.streak||b.model-a.model;})))));
- else if(state.view==="risers")list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(
-   B.props.filter(function(p){return p.riser!=null;}),
-   function(a,b){return b.riser-a.riser||b.model-a.model;})))));
- else if(state.view==="teams"){list=h2hFilter(searchFilter(statFilter(modelFilter(dirFilter(B.teamProps)),true),true),true);total=list.length;
+ if(state.view==="props")list=dirFilter(h2hFilter(searchFilter(statFilter(sbGate(seasonFilter(modelFilter(B.props)))))));
+ else if(state.view==="streaks")list=dirFilter(h2hFilter(searchFilter(statFilter(sbGate(seasonFilter(modelFilter(
+   B.props.filter(function(p){return p.streak>=3;}))))))),
+   function(a,b){return b.streak-a.streak||b.model-a.model;});
+ else if(state.view==="risers")list=dirFilter(h2hFilter(searchFilter(statFilter(sbGate(seasonFilter(modelFilter(
+   B.props.filter(function(p){return p.riser!=null;}))))))),
+   function(a,b){return b.riser-a.riser||b.model-a.model;});
+ else if(state.view==="teams"){list=dirFilter(h2hFilter(searchFilter(statFilter(seasonFilter(modelFilter(B.teamProps)),true),true),true));total=list.length;
    html=list.slice(0,state.shown).map(teamCard).join("");}
  if(state.view!=="teams"){total=list.length;
   html=list.slice(0,state.shown).map(function(p){
@@ -659,6 +711,9 @@ function shufflePool(){
   buildLeague(lg).props.forEach(function(p){
   if(statSelLg&&!statSelLg[p.key])return;
   if(p.model<floor||(state.dir!=="All"&&p.dir!==state.dir))return;
+  if(state.minSeason&&(p.season==null||p.season<state.minSeason))return;
+  if(p.dir==="Under"&&(p.key==="steals"||p.key==="blocks")&&
+   !(state.dir==="Under"&&statSelLg&&statSelLg[p.key]))return;
   if(sel.length&&!sel.some(function(g){return g.league===lg&&(g.away===p.team||g.home===p.team);}))return;
   var h2hSel=Object.keys(state.h2h).map(function(id){return state.h2h[id];})
    .filter(function(g){return g.league===lg;});
@@ -801,9 +856,11 @@ function renderShuffle(el){
    return '<button type="button" class="bchip" data-riskpreset="'+pv+
     '" aria-pressed="'+(state.minModel===pv)+'">'+v+" "+pv+"%</button>";}).join("")+"</div>"+
   '<div class="briskrow">'+riskMeterHtml("shuffleRisk")+"</div></div>"+
+  '<div style="flex-basis:100%"><label>Season %</label>'+
+  '<div class="briskrow">'+seasonMeterHtml("shuffleSeason")+"</div></div>"+
   '<div style="flex-basis:100%"><label>Target combined chance</label>'+
   '<div class="briskrow"><span class="bstatlab">Target</span>'+
-  '<input type="range" class="briskrange" id="targetRange" min="0" max="60" step="1" value="'+
+  '<input type="range" class="briskrange" data-slider="target" id="targetRange" min="0" max="60" step="1" value="'+
   s.target+'" aria-label="Target combined chance percent">'+
   '<span class="brisklab" id="targetLab">'+(s.target?s.target+"%+":"Any")+'</span></div></div>'+
   '</div></div>'+
@@ -811,8 +868,10 @@ function renderShuffle(el){
   (s.picks.length?"Shuffle again":"Deal")+"</button></div>";
  if(s.legs===9)html+='<p class="bsub" style="margin:0 0 8px">9-leg Jordan — good luck.</p>';
  if(s.picks.length&&s.picks.length<s.legs)
-  html+='<div class="bempty">Not enough props match at Min Model '+state.minModel+
-   '% to deal '+s.legs+' legs. Lower the risk meter or widen filters.</div>';
+  html+='<div class="bempty">Not enough props match at Min Model '+state.minModel+'%'+
+   (state.minSeason?" and Min Season "+state.minSeason+"%":"")+
+   ' to deal '+s.legs+' legs. Lower the meters or widen filters.'+
+   '<br><button type="button" class="bchip" data-reset-filters style="margin-top:10px">Reset filters</button></div>';
  if(s.picks.length){
   var prob0=s.picks.reduce(function(a,p){return a*p.model/100;},1);
   var sgpG=s.sgp?s.sgpGame:null;
@@ -849,6 +908,8 @@ function renderShuffle(el){
   state.search=ss.value.trim();var main=$("#searchInput");if(main)main.value=ss.value;});
 
  bindRiskRange($("#shuffleRisk"),null);
+ bindSeasonRange($("#shuffleSeason"),null);
+ bindSeasonPresets(el);
  (function(){var tr=$("#targetRange");if(!tr)return;
   function setT(e){var r=tr.getBoundingClientRect();
    var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
@@ -866,6 +927,7 @@ function renderShuffle(el){
    tr.addEventListener("pointerup",up);
    tr.addEventListener("pointercancel",up);});})();
  var sr=$("#shuffleRisk");if(sr)sr.addEventListener("change",function(){renderBoard();});
+ var ssr=$("#shuffleSeason");if(ssr)ssr.addEventListener("change",function(){renderBoard();});
  $$("[data-riskpreset]",el).forEach(function(b){b.addEventListener("click",function(){
   state.minModel=parseInt(b.dataset.riskpreset,10);renderBoard();});});
  var ag=$("#addGamesBtn");if(ag)ag.addEventListener("click",openGamePicker);
@@ -1618,7 +1680,7 @@ function openPTW(g,keepScroll){
   '</div></div><button type="button" class="bclose" data-close aria-label="Close">✕</button></div>'+
   dirSwitchHtml("ptwDir");
  teams.forEach(function(tm){
-  var list=B.props.filter(function(p){return p.team===tm;});
+  var list=sbGate(B.props.filter(function(p){return p.team===tm;}));
   list=state.dir==="All"?capUnders(list).slice(0,12):
    list.filter(function(p){return p.dir===state.dir;}).slice(0,12);
   html+='<div class="bsec">'+esc(tm)+'</div>'+(list.length?
@@ -1994,7 +2056,7 @@ function fetchBox(g){
 }
 function livePropsFor(g){
  var B=buildLeague(state.league),teams=[g.away.abbr,g.home.abbr];
- var list=modelFilter(B.props).filter(function(p){return teams.indexOf(p.team)>=0;});
+ var list=sbGate(seasonFilter(modelFilter(B.props))).filter(function(p){return teams.indexOf(p.team)>=0;});
  list=searchFilter(statFilter(list));
  list=state.dir==="All"?capUnders(list):list.filter(function(p){return p.dir===state.dir;});
  return list;
@@ -2167,7 +2229,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var tc=e.target.closest?e.target.closest("[data-team]"):null;
   if(tc){var tp=tc.dataset.team.split("|");openTeam(tp[0],tp[1]);return;}
   if(e.target.closest&&e.target.closest("[data-reset-filters]")){
-   state.stats[state.league]=null;state.teamStats[state.league]=null;
+   state.stats[state.league]=null;state.teamStats[state.league]=null;state.minSeason=0;
    state.search="";var si=$("#searchInput");if(si)si.value="";
    Object.keys(state.h2h).forEach(function(id){
     if(state.h2h[id].league===state.league)delete state.h2h[id];});
