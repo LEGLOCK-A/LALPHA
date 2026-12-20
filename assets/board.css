@@ -325,8 +325,6 @@ details.bmethod[open]>summary::after{content:" ▴"}
 .bmcnote{font-size:12px;line-height:1.45;color:var(--ink2);margin-top:6px}
 @media (max-width:380px){.bmcstat .v{font-size:18px}}
 
-.bmcsims{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
-.bmcsims .bchip{padding:6px 2px;text-align:center;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bmcprog{margin:10px 0 4px}
 .bmcprogtrack{height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
 .bmcprogbar{height:100%;background:var(--accent);border-radius:999px;transition:width .15s linear}
@@ -375,8 +373,6 @@ body.modal-open{overflow:hidden}
 .bsheet .bmchist{height:68px}
 .bsheet .bmcline span{max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .bsheet .bmcnote{font-size:11.5px;margin-top:4px}
-.bsheet .bmcsims{gap:5px;margin:8px 0 4px}
-.bsheet .bmcsims .bchip{padding:4px 1px}
 .bsheet .blog{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:12px;max-width:100%}
 .bsheet .blog td,.bsheet .blog th{padding:4px 5px;white-space:nowrap}
 .bsheet img,.bsheet svg,.bsheet canvas{max-width:100%}
