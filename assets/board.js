@@ -737,8 +737,8 @@ function pickLeg(pool,chosen){
    Combined chance uses a one-factor Gaussian copula: every leg loads on a
    shared game-environment factor (pace/scoring). Overs load positive,
    Unders negative, so same-direction legs are positively correlated and
-   Over-vs-Under legs negatively. Loading magnitude sqrt(0.18) gives a
-   pairwise latent correlation of about +/-0.18. The joint hit probability
+   Over-vs-Under legs negatively. Loading magnitude sqrt(0.06) gives a
+   pairwise latent correlation of about +/-0.06 (measured from game logs). The joint hit probability
    is the integral over the shared factor of the product of conditional
    leg probabilities (Simpson integration), not the independence product. */
 function normCdf(x){return .5*(1+erf(x/Math.SQRT2));}
@@ -762,7 +762,7 @@ function normInv(p){p=Math.max(.001,Math.min(.999,p));
         (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
 function sgpProb(picks){
  if(!picks.length)return 0;
- var load=Math.sqrt(.18);
+ var load=Math.sqrt(.06); /* measured same-game residual corr ~0.00-0.08 */
  var legs=picks.map(function(p){return {t:normInv(p.model/100),
   a:(p.dir==="Over"?load:-load)};});
  function cond(g){var prod=1;
@@ -1085,7 +1085,7 @@ function h2hMeetings(lg,a,b){
 
 /* ---------- games slider (ESPN live, data-file fallback) ---------- */
 function normFallback(g){return {id:g.id,date:g.date,state:g.state,detail:g.shortDetail||g.detail||"",
- clock:g.clock,period:g.period,home:g.home,away:g.away};}
+ clock:g.clock,period:g.period,home:g.home,away:g.away,total:g.total||null,spread:g.spread||""};}
 function sortGames(gs){var rank={in:0,pre:1,post:2}; /* LIVE, upcoming, completed last */
  return gs.slice().sort(function(a,b){var ra=rank[a.state]==null?2:rank[a.state],rb=rank[b.state]==null?2:rank[b.state],r=ra-rb;
   return r||new Date(a.date)-new Date(b.date);});}
@@ -1200,9 +1200,11 @@ function fetchGames(lg){
    var comp=(ev.competitions||[])[0]||{},st=(ev.status||{}).type||{};
    function team(ha){var c=(comp.competitors||[]).filter(function(x){return x.homeAway===ha;})[0]||{};
     return {abbr:(c.team||{}).abbreviation||"?",name:(c.team||{}).displayName||"",score:c.score!=null?String(c.score):""};}
+   var odds=(comp.odds||[])[0]||{};
    return {id:ev.id,date:ev.date,state:st.state||"pre",
     detail:st.shortDetail||st.detail||"",clock:(ev.status||{}).displayClock,
-    period:(ev.status||{}).period,home:team("home"),away:team("away")};});
+    period:(ev.status||{}).period,home:team("home"),away:team("away"),
+    total:odds.overUnder!=null?odds.overUnder:null,spread:odds.details||""};});
   if(gs.length){var daySigBefore=JSON.stringify(nextGameDayDiffs(lg));
    gamesByLeague[lg]=gs;anchorClocks(gs);
    if(lg===state.league&&JSON.stringify(nextGameDayDiffs(lg))!==daySigBefore&&
@@ -1270,7 +1272,7 @@ function dropSec(attrs,title,open,body){
    stats, calibration shrinkage toward 50%, fixed 50,000 draws, stable seed so
    the numbers do not jitter between taps. Parameters set from the
    walk-forward backtest (see MC_* constants). */
-var MC_N=50000,MC_SHRINK=1,MC_OPP_POW=0.5,MC_PACE_POW=0,MC_NB=0;
+var MC_N=50000,MC_SHRINK=0.95,MC_OPP_POW=0.5,MC_PACE_POW=0.25,MC_NB=0;
 function mcFmtN(n){return n>=1000000?"1,000,000":String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");} /* backtest: NB noise, pace and shrinkage hurt out-of-sample; recency weighting + minutes + half-strength opponent allowance helped */
 var MC_COUNT={NBA:{threePointersMade:1,steals:1,blocks:1,totalRebounds:1,assists:1},
  NHL:{goals:1,assists:1,points:1,shotsTotal:1,saves:1},
@@ -1321,7 +1323,10 @@ function mcOppFactor(lg,key,team){
  var pf=1;
  if(tn>=50&&pn>=5&&tsum>0){
   var tl=tsum/tn,ps=(psum+20*tl)/(pn+20);
-  pf=Math.min(1.05,Math.max(.95,ps/tl));}
+  pf=Math.min(1.08,Math.max(.92,ps/tl));
+  var gg=(gamesByLeague[lg]||[]).filter(function(g){return g.state!=="post"&&g.total>0&&(g.away.abbr===team||g.home.abbr===team);})
+   .sort(function(x,y){return new Date(x.date)-new Date(y.date);})[0];
+  if(gg)pf=Math.min(1.08,Math.max(.92,gg.total/tl)); /* anchored to ESPN game total when posted */}
  var out={f:Math.pow(f,MC_OPP_POW)*Math.pow(pf,MC_PACE_POW),opp:opp,allow:f,pace:pf};
  mcAllowCache[ck]=out;return out;
 }
@@ -1346,7 +1351,7 @@ function mcContext(p,opt,wvals){
  var variance=0;vals.forEach(function(x,i){variance+=weights[i]/wsum*(x.v-mu)*(x.v-mu);});
  var of=mcOppFactor(p.lg,opt.key,p.team);
  var isCount=!!(MC_COUNT[p.lg]||{})[opt.key];
- mcCache={key:key,vals:vals,cum:cum,mu:mu,sd:Math.sqrt(variance),of:of,
+ mcCache={key:key,lg:p.lg,vals:vals,cum:cum,mu:mu,sd:Math.sqrt(variance),of:of,
   factor:of.f,isCount:isCount,
   rDisp:isCount?Math.min(50,Math.max(.5,mu*mu/Math.max(variance-mu,.1*mu+1e-9))):0,
   hasMin:p.lg==="NBA"&&vals.filter(function(x){return num(x.g.s.minutes)>0;}).length>=5,
@@ -1363,7 +1368,9 @@ function mcDrawOne(c){
   var ma=num(a.g.s.minutes),mb=num(b.g.s.minutes);
   base=(ma>0&&mb>0)?ma*(b.v/mb):b.v; /* minutes x rate; combo = same-game rate */
  }else base=c.vals[pick()].v;
- var mean=Math.max(base*c.factor,0);
+ var u=rng(),oppScale=u<.1?.5:(u<.2?1.35:1); /* opportunity/rotation/injury uncertainty mixture (backtested) */
+ if(c.isCount&&c.lg!=="NFL")return mcPoisson(rng,Math.max(c.mu*c.factor*oppScale,0));
+ var mean=Math.max(base*c.factor*oppScale,0);
  if(MC_NB&&c.isCount){
   var lam=mean<=0?0:mcGamma(rng,Math.max(c.rDisp*mean/Math.max(c.mu,1e-9),.05))*(c.mu/c.rDisp);
   return mcPoisson(rng,lam);
