@@ -574,32 +574,6 @@
   },
   {
    "league": "NHL",
-   "snapshotDate": "2026-12-06",
-   "pid": "4565245",
-   "name": "Philip Tomasino",
-   "team": "OTT",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    10,
-    14
-   ],
-   "gameDate": "2026-12-06",
-   "opp": "MTL",
-   "pModel": 0.694
-  },
-  {
-   "league": "NHL",
    "snapshotDate": "2026-12-08",
    "pid": "4270247",
    "name": "Michael Eyssimont",
@@ -2183,32 +2157,6 @@
    "gameDate": "2026-12-20",
    "opp": "CAR",
    "pModel": 0.619
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-18",
-   "pid": "4565245",
-   "name": "Philip Tomasino",
-   "team": "OTT",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 0.5,
-   "l5": [
-    3,
-    5
-   ],
-   "l10": [
-    6,
-    10
-   ],
-   "l20": [
-    10,
-    14
-   ],
-   "gameDate": "2026-12-18",
-   "opp": "CHI",
-   "pModel": 0.66
   },
   {
    "league": "NBA",
@@ -29473,6 +29421,34 @@
     "pModel": 0.54,
     "value": null,
     "result": "DNP"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-06",
+    "pid": "4565245",
+    "name": "Philip Tomasino",
+    "team": "OTT",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     10,
+     14
+    ],
+    "gameDate": "2026-12-06",
+    "opp": "MTL",
+    "pModel": 0.694,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-07": [
@@ -43493,6 +43469,34 @@
     "pModel": 0.671,
     "value": 0,
     "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-18",
+    "pid": "4565245",
+    "name": "Philip Tomasino",
+    "team": "OTT",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 0.5,
+    "l5": [
+     3,
+     5
+    ],
+    "l10": [
+     6,
+     10
+    ],
+    "l20": [
+     10,
+     14
+    ],
+    "gameDate": "2026-12-18",
+    "opp": "CHI",
+    "pModel": 0.66,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-19": [
