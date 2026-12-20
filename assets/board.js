@@ -1383,9 +1383,8 @@ function mcRunAsync(c,target,popupRef){
   }
   var bar=document.getElementById("mcProgBar"),txt=document.getElementById("mcProgTxt");
   if(bar)bar.style.width=Math.round(c.done/target*100)+"%";
-  if(txt)txt.textContent="Running "+mcFmtN(target)+" simulations… "+
-   mcFmtN(Math.min(c.done,target))+" / "+mcFmtN(target)+
-   " ("+Math.round(Math.min(c.done,target)/target*100)+"%)";
+  if(txt)txt.textContent="Running simulation\u2026 "+
+   Math.round(Math.min(c.done,target)/target*100)+"%";
   if(c.done<target){setTimeout(chunk,0);return;}
   if(popup===popupRef&&popupRef.mcOpen)renderPlayer(true);
  }
@@ -1396,7 +1395,7 @@ function monteCarloHtml(p,opt,model,wvals,wlabel){
  if(!c)return "";
  var N=MC_N;
  var head='<div class="bsec"><button type="button" class="bmcbtn" id="mcToggle" aria-expanded="'+
-  !!p.mcOpen+'">Monte Carlo · '+mcFmtN(N)+' simulations <span class="bmcarrow">'+
+  !!p.mcOpen+'">Simulation <span class="bmcarrow">'+
   (p.mcOpen?"▴":"▾")+"</span></button></div>";
  if(!p.mcOpen)return head;
  if(c.done<N){
@@ -1404,8 +1403,8 @@ function monteCarloHtml(p,opt,model,wvals,wlabel){
   return head+'<div class="bmcbody"><div class="bmcprog">'+
    '<div class="bmcprogtrack"><div class="bmcprogbar" id="mcProgBar" style="width:'+
    Math.round(c.done/N*100)+'%"></div></div>'+
-   '<div class="bmcnote" id="mcProgTxt">Running '+mcFmtN(N)+' simulations… '+
-   mcFmtN(c.done)+" / "+mcFmtN(N)+" ("+Math.round(c.done/N*100)+"%)</div></div></div>";
+   '<div class="bmcnote" id="mcProgTxt">Running simulation\u2026 '+
+   Math.round(c.done/N*100)+'%</div></div></div>';
  }
  var draws=c.draws,overN=0,underN=0,sum=0,i,v;
  for(i=0;i<N;i++){v=draws[i];sum+=v;if(v>=p.line)overN++;if(v<=p.line)underN++;}
