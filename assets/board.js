@@ -1783,11 +1783,12 @@ function renderPlayer(keepScroll){
     return '<div class="bbar'+(hit?" hit":"")+'" style="height:'+
      Math.max(4,x.v/maxV*100)+'%" title="'+esc(x.g.d)+" "+esc(x.g.opp)+": "+fmt(x.v)+'"></div>';}).join("")+
   '</div><div class="bchartlab">'+esc(wlabel)+' · last '+chart.length+' games (oldest → newest) · dashed line = '+fmtLine(p.line)+"</div>"+
-  vsOppHtml(p,opt,a,over)+monteCarloHtml(p,opt,model,wvals,wlabel)+
+  vsOppHtml(p,opt,a,over)+
   dropSec('id="logToggle"','Game log · '+esc(wlabel),p.logOpen,'<table class="blog"><tr><th>Date</th><th>Opp</th><th>'+esc(opt.label)+"</th><th></th></tr>"+
    (p.win==="long"?opt.vals.slice(0,20):wvals).map(function(x){var hit=over?x.v>=p.line:x.v<=p.line;
     return "<tr><td>"+esc(x.g.d)+"</td><td>"+esc(x.g.opp)+'</td><td class="'+(hit?"hit":"miss")+'">'+
-     fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>");
+     fmt(x.v)+"</td><td>"+(x.season==="prev"?"prev season":"")+"</td></tr>";}).join("")+"</table>")+
+  monteCarloHtml(p,opt,model,wvals,wlabel);
  openModal(html,keepScroll);
  $$("#popStatChips .bchip").forEach(function(b){b.addEventListener("click",function(){
   var o=p.opts.filter(function(x){return x.key===b.dataset.stat;})[0];
