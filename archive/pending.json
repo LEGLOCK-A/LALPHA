@@ -34,7 +34,8 @@
   "2026-12-21",
   "2026-12-22",
   "2026-12-23",
-  "2026-12-24"
+  "2026-12-24",
+  "2026-12-25"
  ],
  "pending": [
   {
@@ -3279,6 +3280,1280 @@
    "gameDate": "2026-12-25",
    "opp": "LAR",
    "pModel": 0.498
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4433188",
+   "name": "Devin Carter",
+   "team": "BOS",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    4,
+    4
+   ],
+   "l10": [
+    4,
+    4
+   ],
+   "l20": [
+    4,
+    4
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "MIA",
+   "pModel": 0.229
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4251",
+   "name": "Paul George",
+   "team": "BOS",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    10,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "MIA",
+   "pModel": 0.697
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4709138",
+   "name": "Brandin Podziemski",
+   "team": "GS",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    17,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "DEN",
+   "pModel": 0.745
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "3934719",
+   "name": "OG Anunoby",
+   "team": "NY",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "SA",
+   "pModel": 0.653
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "2991139",
+   "name": "Kris Dunn",
+   "team": "DEN",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.624
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "3936299",
+   "name": "Jamal Murray",
+   "team": "DEN",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.674
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "2991139",
+   "name": "Kris Dunn",
+   "team": "DEN",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.57
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4431767",
+   "name": "Christian Braun",
+   "team": "DEN",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.611
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4592479",
+   "name": "Julian Champagnie",
+   "team": "SA",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "NY",
+   "pModel": 0.524
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4397424",
+   "name": "Neemias Queta",
+   "team": "BOS",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Under",
+   "line": 7.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "MIA",
+   "pModel": 0.448
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4066354",
+   "name": "Payton Pritchard",
+   "team": "BOS",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "MIA",
+   "pModel": 0.57
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4431767",
+   "name": "Christian Braun",
+   "team": "DEN",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.524
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4433188",
+   "name": "Devin Carter",
+   "team": "BOS",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    3,
+    4
+   ],
+   "l10": [
+    3,
+    4
+   ],
+   "l20": [
+    3,
+    4
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "MIA",
+   "pModel": 0.188
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4433137",
+   "name": "Ziaire Williams",
+   "team": "LAL",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "PHI",
+   "pModel": 0.716
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "3062679",
+   "name": "Josh Hart",
+   "team": "NY",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    14,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "SA",
+   "pModel": 0.655
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4278053",
+   "name": "Davion Mitchell",
+   "team": "MIA",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "BOS",
+   "pModel": 0.603
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4395630",
+   "name": "Devin Vassell",
+   "team": "SA",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "NY",
+   "pModel": 0.629
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "3136195",
+   "name": "Karl-Anthony Towns",
+   "team": "NY",
+   "key": "blocks",
+   "stat": "Blocks",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    13,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "SA",
+   "pModel": 0.606
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4066648",
+   "name": "Rui Hachimura",
+   "team": "DEN",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Over",
+   "line": 5.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.6
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4592479",
+   "name": "Julian Champagnie",
+   "team": "SA",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    12,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "NY",
+   "pModel": 0.571
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4431767",
+   "name": "Christian Braun",
+   "team": "DEN",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GS",
+   "pModel": 0.771
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4431678",
+   "name": "Tyrese Maxey",
+   "team": "PHI",
+   "key": "assists",
+   "stat": "Assists",
+   "dir": "Over",
+   "line": 3.5,
+   "l5": [
+    1,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    16,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "LAL",
+   "pModel": 0.701
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4601025",
+   "name": "Pelle Larsson",
+   "team": "MIA",
+   "key": "threePointersMade",
+   "stat": "3PM",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "BOS",
+   "pModel": 0.742
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "4432816",
+   "name": "LaMelo Ball",
+   "team": "MIN",
+   "key": "steals",
+   "stat": "Steals",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "OKC",
+   "pModel": 0.695
+  },
+  {
+   "league": "NBA",
+   "snapshotDate": "2026-12-25",
+   "pid": "5175737",
+   "name": "Yaxel Lendeborg",
+   "team": "GS",
+   "key": "totalRebounds",
+   "stat": "Rebounds",
+   "dir": "Over",
+   "line": 6.5,
+   "l5": [
+    1,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    15,
+    20
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "DEN",
+   "pModel": 0.596
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4379399",
+   "name": "James Cook III",
+   "team": "BUF",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    9,
+    10
+   ],
+   "l20": [
+    13,
+    14
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "DEN",
+   "pModel": 0.781
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4702555",
+   "name": "Jonah Coleman",
+   "team": "DEN",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    9
+   ],
+   "l20": [
+    8,
+    9
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "BUF",
+   "pModel": 0.617
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4567048",
+   "name": "Kenneth Walker III",
+   "team": "KC",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    8,
+    11
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "SF",
+   "pModel": 0.656
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "5083076",
+   "name": "Harold Fannin Jr.",
+   "team": "CLE",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "BAL",
+   "pModel": 0.619
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "15847",
+   "name": "Travis Kelce",
+   "team": "KC",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "SF",
+   "pModel": 0.611
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4569618",
+   "name": "Garrett Wilson",
+   "team": "NYJ",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    8,
+    10
+   ],
+   "l20": [
+    9,
+    13
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "NE",
+   "pModel": 0.626
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4362921",
+   "name": "Tyquan Thornton",
+   "team": "KC",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    3,
+    4
+   ],
+   "l10": [
+    3,
+    4
+   ],
+   "l20": [
+    3,
+    4
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "SF",
+   "pModel": 0.608
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "3117251",
+   "name": "Christian McCaffrey",
+   "team": "SF",
+   "key": "receivingYards",
+   "stat": "Rec Yds",
+   "dir": "Under",
+   "line": 54.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    11,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "KC",
+   "pModel": 0.647
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4038941",
+   "name": "Justin Herbert",
+   "team": "LAC",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Under",
+   "line": 1.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    13
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "MIA",
+   "pModel": 0.69
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4426388",
+   "name": "Jameson Williams",
+   "team": "DET",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 3.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-28",
+   "opp": "NYG",
+   "pModel": 0.674
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "3046779",
+   "name": "Jared Goff",
+   "team": "DET",
+   "key": "passingYards",
+   "stat": "Pass Yds",
+   "dir": "Over",
+   "line": 252.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-28",
+   "opp": "NYG",
+   "pModel": 0.648
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4361579",
+   "name": "Javonte Williams",
+   "team": "DAL",
+   "key": "rushingYards",
+   "stat": "Rush Yds",
+   "dir": "Under",
+   "line": 72.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "JAX",
+   "pModel": 0.633
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4430878",
+   "name": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "LAR",
+   "pModel": 0.661
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "3916148",
+   "name": "Tony Pollard",
+   "team": "TEN",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "LV",
+   "pModel": 0.521
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4890973",
+   "name": "Ashton Jeanty",
+   "team": "LV",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Under",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "TEN",
+   "pModel": 0.605
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "2577417",
+   "name": "Dak Prescott",
+   "team": "DAL",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Under",
+   "line": 2.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "JAX",
+   "pModel": 0.644
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4429096",
+   "name": "Blake Corum",
+   "team": "LAR",
+   "key": "rushingTouchdowns",
+   "stat": "Rush TD",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    7,
+    10
+   ],
+   "l20": [
+    7,
+    14
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "SEA",
+   "pModel": 0.464
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4427366",
+   "name": "Breece Hall",
+   "team": "NYJ",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 2.5,
+   "l5": [
+    3,
+    5
+   ],
+   "l10": [
+    6,
+    9
+   ],
+   "l20": [
+    6,
+    9
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "NE",
+   "pModel": 0.417
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4361307",
+   "name": "Trey McBride",
+   "team": "ARI",
+   "key": "receptions",
+   "stat": "Receptions",
+   "dir": "Over",
+   "line": 6.5,
+   "l5": [
+    1,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    10,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "NO",
+   "pModel": 0.555
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "14880",
+   "name": "Kirk Cousins",
+   "team": "MIN",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    2,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    10,
+    15
+   ],
+   "gameDate": "2026-12-26",
+   "opp": "WSH",
+   "pModel": 0.545
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "3040151",
+   "name": "George Kittle",
+   "team": "SF",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    5,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    9,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "KC",
+   "pModel": 0.548
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4431611",
+   "name": "Caleb Williams",
+   "team": "CHI",
+   "key": "passingTouchdowns",
+   "stat": "Pass TD",
+   "dir": "Over",
+   "line": 1.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    7,
+    11
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "GB",
+   "pModel": 0.655
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "4248528",
+   "name": "Christian Watson",
+   "team": "GB",
+   "key": "receivingTouchdowns",
+   "stat": "Rec TD",
+   "dir": "Over",
+   "line": 0.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    9,
+    14
+   ],
+   "gameDate": "2026-12-25",
+   "opp": "CHI",
+   "pModel": 0.673
+  },
+  {
+   "league": "NFL",
+   "snapshotDate": "2026-12-25",
+   "pid": "15847",
+   "name": "Travis Kelce",
+   "team": "KC",
+   "key": "receivingYards",
+   "stat": "Rec Yds",
+   "dir": "Over",
+   "line": 58.5,
+   "l5": [
+    4,
+    5
+   ],
+   "l10": [
+    6,
+    10
+   ],
+   "l20": [
+    9,
+    14
+   ],
+   "gameDate": "2026-12-27",
+   "opp": "SF",
+   "pModel": 0.552
   }
  ],
  "graded": {
