@@ -372,32 +372,6 @@
   },
   {
    "league": "NHL",
-   "snapshotDate": "2026-11-28",
-   "pid": "4065019",
-   "name": "Brandon Hagel",
-   "team": "TB",
-   "key": "shotsTotal",
-   "stat": "Shots",
-   "dir": "Over",
-   "line": 2.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    7,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-11-28",
-   "opp": "FLA",
-   "pModel": 0.635
-  },
-  {
-   "league": "NHL",
    "snapshotDate": "2026-11-29",
    "pid": "4270247",
    "name": "Michael Eyssimont",
@@ -17771,6 +17745,34 @@
     "gameDate": "2026-11-28",
     "opp": "MTL",
     "pModel": 0.62,
+    "value": null,
+    "result": "DNP"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-11-28",
+    "pid": "4065019",
+    "name": "Brandon Hagel",
+    "team": "TB",
+    "key": "shotsTotal",
+    "stat": "Shots",
+    "dir": "Over",
+    "line": 2.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     7,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-11-28",
+    "opp": "FLA",
+    "pModel": 0.635,
     "value": null,
     "result": "DNP"
    }
