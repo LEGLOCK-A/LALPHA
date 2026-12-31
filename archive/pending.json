@@ -1547,32 +1547,6 @@
   {
    "league": "NHL",
    "snapshotDate": "2026-12-26",
-   "pid": "4062251",
-   "name": "Jordan Kyrou",
-   "team": "WSH",
-   "key": "goals",
-   "stat": "Goals",
-   "dir": "Under",
-   "line": 0.5,
-   "l5": [
-    4,
-    5
-   ],
-   "l10": [
-    9,
-    10
-   ],
-   "l20": [
-    15,
-    20
-   ],
-   "gameDate": "2026-12-26",
-   "opp": "CBJ",
-   "pModel": 0.675
-  },
-  {
-   "league": "NHL",
-   "snapshotDate": "2026-12-26",
    "pid": "4270247",
    "name": "Michael Eyssimont",
    "team": "BOS",
@@ -52319,6 +52293,34 @@
     "pModel": 0.655,
     "value": 0,
     "result": "HIT"
+   },
+   {
+    "league": "NHL",
+    "snapshotDate": "2026-12-26",
+    "pid": "4062251",
+    "name": "Jordan Kyrou",
+    "team": "WSH",
+    "key": "goals",
+    "stat": "Goals",
+    "dir": "Under",
+    "line": 0.5,
+    "l5": [
+     4,
+     5
+    ],
+    "l10": [
+     9,
+     10
+    ],
+    "l20": [
+     15,
+     20
+    ],
+    "gameDate": "2026-12-26",
+    "opp": "CBJ",
+    "pModel": 0.675,
+    "value": null,
+    "result": "DNP"
    }
   ],
   "2026-12-27": [
